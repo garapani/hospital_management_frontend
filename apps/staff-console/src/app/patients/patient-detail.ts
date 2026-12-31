@@ -18,7 +18,7 @@ import { PaginatorModule } from 'primeng/paginator';
 import { SelectModule } from 'primeng/select';
 import { AuthService } from '@org/auth';
 
-import { PatientsApiService, Patient, CreatePatientDto } from './patients-api.service.js';
+import { PatientsApiService, Patient, CreatePatientDto, CreatePortalInviteDto, PortalInviteResult } from './patients-api.service.js';
 import { openPdfBlobInNewTab } from '../shared/pdf-blob.util.js';
 import { calculateAge, isValidEmail, isValidPhoneNumber } from './patient.model.js';
 import { BrandingService } from '../branding/branding.service.js';
@@ -126,6 +126,12 @@ export class PatientDetail implements OnInit {
 
   readonly printingLabel = signal(false);
   readonly demographicsExpanded = signal(false);
+
+  readonly showPortalInviteModal = signal(false);
+  readonly portalInviteForm = signal<CreatePortalInviteDto>({ username: '', email: '' });
+  readonly portalInviteSaving = signal(false);
+  readonly portalInviteResult = signal<PortalInviteResult | null>(null);
+  readonly portalPasswordCopied = signal(false);
 
   toggleDemographics(): void {
     this.demographicsExpanded.update((expanded) => !expanded);
@@ -305,6 +311,57 @@ export class PatientDetail implements OnInit {
   startEncounter() {
     this.activeTab.set('notes');
     this.openNoteModal();
+  }
+
+  // --- Portal Invite ---
+  openPortalInviteModal() {
+    const p = this.patient();
+    if (!p) return;
+    this.portalInviteForm.set({
+      username: p.patientNo ? p.patientNo.toLowerCase() : '',
+      email: p.email ?? '',
+    });
+    this.portalInviteResult.set(null);
+    this.portalPasswordCopied.set(false);
+    this.showPortalInviteModal.set(true);
+  }
+
+  closePortalInviteModal() {
+    this.showPortalInviteModal.set(false);
+    this.portalInviteResult.set(null);
+    this.portalPasswordCopied.set(false);
+  }
+
+  submitPortalInvite() {
+    const patientId = this.patient()?.id;
+    if (!patientId) return;
+    const form = this.portalInviteForm();
+    const username = form.username.trim();
+    if (!username) return;
+
+    this.portalInviteSaving.set(true);
+    const payload: CreatePortalInviteDto = {
+      username,
+      email: form.email?.trim() || undefined,
+    };
+    this.api.inviteToPortal(patientId, payload).subscribe({
+      next: (result) => {
+        this.portalInviteSaving.set(false);
+        this.portalInviteResult.set(result);
+        this.portalPasswordCopied.set(false);
+      },
+      error: () => {
+        this.portalInviteSaving.set(false);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to create portal invite.' });
+      },
+    });
+  }
+
+  copyPortalPassword() {
+    const password = this.portalInviteResult()?.initialPassword;
+    if (!password) return;
+    navigator.clipboard?.writeText(password);
+    this.portalPasswordCopied.set(true);
   }
 
   // --- Edit Profile ---

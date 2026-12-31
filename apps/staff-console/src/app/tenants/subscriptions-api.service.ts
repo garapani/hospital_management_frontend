@@ -1,7 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClientService } from '@org/api-client';
 import { Observable } from 'rxjs';
-import { BillingCycle, Subscription, SubscriptionInvoice } from './subscription.model.js';
+import { BillingCycle, Subscription, SubscriptionInvoice, SubscriptionListResult } from './subscription.model.js';
+
+export interface ListSubscriptionsParams {
+  page?: number;
+  limit?: number;
+}
 
 /** Platform-side billing: the vendor's own SaaS subscriptions/invoices for hospital tenants
  *  (public schema, `system-admin.tenants.manage`-gated) — distinct from `TenantsApiService`,
@@ -9,6 +14,20 @@ import { BillingCycle, Subscription, SubscriptionInvoice } from './subscription.
 @Injectable({ providedIn: 'root' })
 export class SubscriptionsApiService {
   private readonly api = inject(ApiClientService);
+
+  /** Lists subscriptions across all hospital tenants (paginated). */
+  listAllSubscriptions(params: ListSubscriptionsParams = {}): Observable<SubscriptionListResult> {
+    const query: Record<string, number> = {};
+    if (params.page !== undefined) {
+      query['page'] = params.page;
+    }
+    if (params.limit !== undefined) {
+      query['limit'] = params.limit;
+    }
+    return this.api.get<SubscriptionListResult>('/platform/billing/subscriptions', {
+      params: query,
+    });
+  }
 
   /** Active subscription for the tenant, or `null` if it has never subscribed. */
   getSubscription(hospitalId: string): Observable<Subscription | null> {

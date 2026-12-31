@@ -15,6 +15,16 @@ export interface Subscription {
   createdAt: string;
 }
 
+export interface SubscriptionListResult {
+  data: Subscription[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
 export type InvoiceStatus = 'open' | 'paid';
 
 /** A platform billing invoice for one subscription period. */

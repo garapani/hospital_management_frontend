@@ -1,130 +1,525 @@
-<p-toast></p-toast>
 <div class="flex flex-col gap-6">
-  <div class="surface-panel p-6 flex flex-col gap-6">
-    <div>
-      <h1 class="page-title">Invoices</h1>
-      <p class="page-subtitle">Filter invoices by patient</p>
-    </div>
-
-    <div class="flex items-end gap-3 flex-wrap">
-      <label for="invoicePatientFilter" class="flex flex-col gap-2">
-        <span class="text-sm font-medium text-slate-700">Patient</span>
-        <p-select
-          inputId="invoicePatientFilter"
-          [options]="patientOptions()"
-          [ngModel]="patientIdFilter()"
-          (ngModelChange)="patientIdFilter.set($event)"
-          [filter]="true"
-          (onFilter)="onPatientFilterSearch($event.filter)"
-          [loading]="patientSearching()"
-          filterPlaceholder="Search by name, number or phone"
-          emptyFilterMessage="Type at least 2 characters to search"
-          placeholder="Search for a patient"
-          [showClear]="true"
-          styleClass="w-64"
-        ></p-select>
-      </label>
-      <p-button
-        label="Filter"
-        (onClick)="applyPatientFilter()"
-        styleClass="accent-bg rounded-lg border-none shadow-md px-6"
-      />
-      @if (patientIdFilter()) {
-      <p-button
-        label="Reset"
-        severity="secondary"
-        [text]="true"
-        (onClick)="resetPatientFilter()"
-      />
-      }
-    </div>
+  <div>
+    <h1 class="page-title">Billing</h1>
+    <p class="page-subtitle">Manage patient invoices, charge recovery, and advance deposits.</p>
   </div>
 
   <div class="surface-panel overflow-hidden">
-    <p-table
-      [value]="invoices()"
-      [lazy]="true"
-      [lazyLoadOnInit]="false"
-      (onLazyLoad)="onLazyLoad($event)"
-      [paginator]="true"
-      [rows]="pageSize()"
-      [first]="firstRecord()"
-      [totalRecords]="totalRecords()"
-      [loading]="loading()"
-      dataKey="id"
-      styleClass="p-datatable-sm"
-    >
-      <ng-template pTemplate="header">
-        <tr>
-          <th class="table-header-cell">
-            Reference
-          </th>
-          <th class="table-header-cell">
-            Patient
-          </th>
-          <th class="table-header-cell">
-            Total
-          </th>
-          <th class="table-header-cell">
-            Paid
-          </th>
-          <th class="table-header-cell">
-            Status
-          </th>
-          <th class="table-header-cell">
-            Updated
-          </th>
-          <th
-            class="table-header-cell"
-          ></th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-invoice>
-        <tr
-          class="hover:bg-slate-100 transition-colors"
-          [class]="'status-rail-' + statusSeverity(invoice.status)"
-        >
-          <td class="font-mono font-semibold text-slate-700 border-b border-slate-200">
-            {{ reference(invoice) }}
-          </td>
-          <td class="border-b border-slate-200">
-            <a [routerLink]="['/clinical/patients', invoice.patientId]" class="text-sky-600 hover:text-sky-800">
-              <hms-entity-name type="patient" [id]="invoice.patientId"></hms-entity-name>
-            </a>
-          </td>
-          <td class="font-mono font-medium text-slate-700 border-b border-slate-200">
-            {{ invoice.totalAmount | number: '1.2-2' }}
-          </td>
-          <td class="font-mono text-slate-600 border-b border-slate-200">
-            {{ invoice.paidAmount | number: '1.2-2' }}
-          </td>
-          <td class="border-b border-slate-200">
-            <p-tag
-              [value]="invoice.status"
-              [severity]="statusSeverity(invoice.status)"
-              [rounded]="true"
-              styleClass="px-3"
-            />
-          </td>
-          <td class="text-slate-600 border-b border-slate-200">
-            {{ invoice.updatedAt | date: 'short' }}
-          </td>
-          <td class="border-b border-slate-200">
-            <a
-              [routerLink]="['/billing/invoices', invoice.id]"
-              class="text-sm font-semibold accent-text hover:opacity-80"
-              >View</a
+    <p-tabs value="0">
+      <p-tablist>
+        <p-tab value="0">Invoices</p-tab>
+        <p-tab value="1">Deposits</p-tab>
+      </p-tablist>
+
+      <p-tabpanels styleClass="p-0">
+        <!-- Invoices Tab -->
+        <p-tabpanel value="0">
+          <div class="p-6 flex flex-col gap-6">
+            <div class="flex items-end justify-between gap-4 flex-wrap">
+              <div class="flex items-end gap-3 flex-wrap">
+                <label for="invoicePatientFilter" class="flex flex-col gap-2">
+                  <span class="text-sm font-medium text-slate-700">Patient</span>
+                  <p-select
+                    inputId="invoicePatientFilter"
+                    [options]="patientOptions()"
+                    [ngModel]="patientIdFilter()"
+                    (ngModelChange)="patientIdFilter.set($event)"
+                    [filter]="true"
+                    (onFilter)="onPatientFilterSearch($event.filter)"
+                    [loading]="patientSearching()"
+                    filterPlaceholder="Search by name, number or phone"
+                    emptyFilterMessage="Type at least 2 characters to search"
+                    placeholder="Search for a patient"
+                    [showClear]="true"
+                    styleClass="w-64"
+                  ></p-select>
+                </label>
+                <p-button
+                  label="Filter"
+                  (onClick)="applyPatientFilter()"
+                  styleClass="accent-bg rounded-lg border-none shadow-md px-6"
+                />
+                @if (patientIdFilter()) {
+                <p-button
+                  label="Reset"
+                  severity="secondary"
+                  [text]="true"
+                  (onClick)="resetPatientFilter()"
+                />
+                }
+              </div>
+
+              @if (canManage) {
+              <div class="flex gap-2">
+                <p-button
+                  label="Recover Charge"
+                  icon="pi pi-refresh"
+                  severity="secondary"
+                  [outlined]="true"
+                  size="small"
+                  (onClick)="openChargeCaptureModal()"
+                />
+                <p-button
+                  label="Create Invoice"
+                  icon="pi pi-plus"
+                  size="small"
+                  (onClick)="openCreateInvoiceModal()"
+                />
+              </div>
+              }
+            </div>
+
+            <p-table
+              [value]="invoices()"
+              [lazy]="true"
+              [lazyLoadOnInit]="false"
+              (onLazyLoad)="onLazyLoad($event)"
+              [paginator]="true"
+              [rows]="pageSize()"
+              [first]="firstRecord()"
+              [totalRecords]="totalRecords()"
+              [loading]="loading()"
+              dataKey="id"
+              styleClass="p-datatable-sm"
             >
-          </td>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="emptymessage">
-        <tr>
-          <td colspan="7" class="py-8 text-center text-sm text-slate-500">
-            No invoices found.
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+              <ng-template pTemplate="header">
+                <tr>
+                  <th class="table-header-cell">Reference</th>
+                  <th class="table-header-cell">Patient</th>
+                  <th class="table-header-cell">Total</th>
+                  <th class="table-header-cell">Paid</th>
+                  <th class="table-header-cell">Status</th>
+                  <th class="table-header-cell">Updated</th>
+                  <th class="table-header-cell"></th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-invoice>
+                <tr
+                  class="hover:bg-slate-100 transition-colors"
+                  [class]="'status-rail-' + statusSeverity(invoice.status)"
+                >
+                  <td class="font-mono font-semibold text-slate-700 border-b border-slate-200">
+                    {{ reference(invoice) }}
+                  </td>
+                  <td class="border-b border-slate-200">
+                    <a [routerLink]="['/clinical/patients', invoice.patientId]" class="text-sky-600 hover:text-sky-800">
+                      <hms-entity-name type="patient" [id]="invoice.patientId"></hms-entity-name>
+                    </a>
+                  </td>
+                  <td class="font-mono font-medium text-slate-700 border-b border-slate-200">
+                    {{ invoice.totalAmount | number: '1.2-2' }}
+                  </td>
+                  <td class="font-mono text-slate-600 border-b border-slate-200">
+                    {{ invoice.paidAmount | number: '1.2-2' }}
+                  </td>
+                  <td class="border-b border-slate-200">
+                    <p-tag
+                      [value]="invoice.status"
+                      [severity]="statusSeverity(invoice.status)"
+                      [rounded]="true"
+                      styleClass="px-3"
+                    />
+                  </td>
+                  <td class="text-slate-600 border-b border-slate-200">
+                    {{ invoice.updatedAt | date: 'short' }}
+                  </td>
+                  <td class="border-b border-slate-200">
+                    <a
+                      [routerLink]="['/billing/invoices', invoice.id]"
+                      class="text-sm font-semibold accent-text hover:opacity-80"
+                      >View</a
+                    >
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="7" class="py-8 text-center text-sm text-slate-500">
+                    No invoices found.
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabpanel>
+
+        <!-- Deposits Tab -->
+        <p-tabpanel value="1">
+          <div class="p-6 flex flex-col gap-6">
+            <div class="flex items-end justify-between gap-4 flex-wrap">
+              <div class="flex items-end gap-3 flex-wrap">
+                <label for="depositPatientFilter" class="flex flex-col gap-2">
+                  <span class="text-sm font-medium text-slate-700">Patient</span>
+                  <p-select
+                    inputId="depositPatientFilter"
+                    [options]="patientOptions()"
+                    [ngModel]="depositsPatientIdFilter()"
+                    (ngModelChange)="depositsPatientIdFilter.set($event)"
+                    [filter]="true"
+                    (onFilter)="onPatientFilterSearch($event.filter)"
+                    [loading]="patientSearching()"
+                    filterPlaceholder="Search by name, number or phone"
+                    emptyFilterMessage="Type at least 2 characters to search"
+                    placeholder="Search for a patient"
+                    [showClear]="true"
+                    styleClass="w-64"
+                  ></p-select>
+                </label>
+                <p-button
+                  label="Filter"
+                  (onClick)="applyDepositsPatientFilter()"
+                  styleClass="accent-bg rounded-lg border-none shadow-md px-6"
+                />
+                @if (depositsPatientIdFilter()) {
+                <p-button
+                  label="Reset"
+                  severity="secondary"
+                  [text]="true"
+                  (onClick)="resetDepositsPatientFilter()"
+                />
+                }
+              </div>
+
+              @if (canManage) {
+              <p-button
+                label="Record Deposit"
+                icon="pi pi-plus"
+                size="small"
+                (onClick)="openCreateDepositModal()"
+              />
+              }
+            </div>
+
+            <p-table
+              [value]="deposits()"
+              [lazy]="true"
+              [lazyLoadOnInit]="false"
+              (onLazyLoad)="onDepositsLazyLoad($event)"
+              [paginator]="true"
+              [rows]="depositsPageSize()"
+              [first]="depositsFirstRecord()"
+              [totalRecords]="depositsTotalRecords()"
+              [loading]="depositsLoading()"
+              dataKey="id"
+              styleClass="p-datatable-sm"
+            >
+              <ng-template pTemplate="header">
+                <tr>
+                  <th class="table-header-cell">Patient</th>
+                  <th class="table-header-cell text-right">Amount</th>
+                  <th class="table-header-cell text-right">Balance</th>
+                  <th class="table-header-cell">Received</th>
+                  <th class="table-header-cell">Notes</th>
+                  <th class="table-header-cell">Refunded</th>
+                  <th class="table-header-cell w-28">Actions</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-deposit>
+                <tr class="hover:bg-slate-100 transition-colors">
+                  <td class="border-b border-slate-200">
+                    <a [routerLink]="['/clinical/patients', deposit.patientId]" class="text-sky-600 hover:text-sky-800">
+                      <hms-entity-name type="patient" [id]="deposit.patientId"></hms-entity-name>
+                    </a>
+                  </td>
+                  <td class="text-right font-mono font-medium text-slate-700 border-b border-slate-200">
+                    {{ deposit.amount | number: '1.2-2' }}
+                  </td>
+                  <td class="text-right font-mono font-semibold text-slate-700 border-b border-slate-200">
+                    {{ deposit.balance | number: '1.2-2' }}
+                  </td>
+                  <td class="text-slate-600 border-b border-slate-200">
+                    {{ deposit.receivedAt | date: 'short' }}
+                  </td>
+                  <td class="text-slate-600 border-b border-slate-200">
+                    {{ deposit.notes || '—' }}
+                  </td>
+                  <td class="text-slate-600 border-b border-slate-200">
+                    {{ deposit.refundedAt ? (deposit.refundedAt | date: 'short') : '—' }}
+                  </td>
+                  <td class="border-b border-slate-200">
+                    @if (canManage && deposit.balance > 0) {
+                    <p-button
+                      label="Refund"
+                      [text]="true"
+                      severity="danger"
+                      size="small"
+                      (onClick)="openRefundDepositModal(deposit)"
+                    />
+                    }
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="7" class="py-8 text-center text-sm text-slate-500">
+                    No deposits found.
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
   </div>
 </div>
+
+<!-- Create Invoice Modal -->
+<p-dialog header="Create Invoice" [(visible)]="showCreateInvoiceModal" [modal]="true" [style]="{ width: '680px' }" styleClass="surface-modal">
+  <div class="flex flex-col gap-4 py-4">
+    @if (createInvoiceError()) {
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+      <i class="pi pi-exclamation-circle"></i>
+      {{ createInvoiceError() }}
+    </div>
+    }
+    <div class="flex flex-col gap-2">
+      <label for="createInvoicePatient" class="text-sm font-medium text-slate-700">Patient</label>
+      <p-select
+        inputId="createInvoicePatient"
+        [options]="patientOptions()"
+        [ngModel]="createInvoicePatientId()"
+        (ngModelChange)="createInvoicePatientId.set($event)"
+        [filter]="true"
+        (onFilter)="onPatientFilterSearch($event.filter)"
+        [loading]="patientSearching()"
+        filterPlaceholder="Search by name, number or phone"
+        emptyFilterMessage="Type at least 2 characters to search"
+        placeholder="Search for a patient"
+        styleClass="w-full"
+        [appendTo]="'body'"
+      ></p-select>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-medium text-slate-700">Line Items</span>
+        <p-button label="Add Line" icon="pi pi-plus" [text]="true" size="small" (onClick)="addInvoiceItem()"></p-button>
+      </div>
+      @for (item of createInvoiceItems(); track $index) {
+      <div class="grid grid-cols-12 gap-2 items-end p-3 bg-slate-50 rounded-lg border border-slate-200">
+        <div class="col-span-12 sm:col-span-4 flex flex-col gap-1">
+          <label [for]="'itemDesc' + $index" class="text-xs text-slate-600">Description</label>
+          <input
+            pInputText
+            [id]="'itemDesc' + $index"
+            [ngModel]="item.description"
+            (ngModelChange)="updateInvoiceItem($index, { description: $event })"
+            class="w-full"
+          />
+        </div>
+        <div class="col-span-4 sm:col-span-2 flex flex-col gap-1">
+          <label [for]="'itemQty' + $index" class="text-xs text-slate-600">Qty</label>
+          <p-inputNumber
+            [inputId]="'itemQty' + $index"
+            [ngModel]="item.quantity"
+            (ngModelChange)="updateInvoiceItem($index, { quantity: $event ?? 1 })"
+            [min]="1"
+            styleClass="w-full"
+          />
+        </div>
+        <div class="col-span-4 sm:col-span-2 flex flex-col gap-1">
+          <label [for]="'itemPrice' + $index" class="text-xs text-slate-600">Unit Price</label>
+          <p-inputNumber
+            [inputId]="'itemPrice' + $index"
+            [ngModel]="item.unitPrice"
+            (ngModelChange)="updateInvoiceItem($index, { unitPrice: $event ?? 0 })"
+            [min]="0"
+            mode="decimal"
+            [minFractionDigits]="2"
+            styleClass="w-full"
+          />
+        </div>
+        <div class="col-span-4 sm:col-span-2 flex flex-col gap-1">
+          <label [for]="'itemDiscount' + $index" class="text-xs text-slate-600">Discount</label>
+          <p-inputNumber
+            [inputId]="'itemDiscount' + $index"
+            [ngModel]="item.discountAmount"
+            (ngModelChange)="updateInvoiceItem($index, { discountAmount: $event ?? 0 })"
+            [min]="0"
+            mode="decimal"
+            [minFractionDigits]="2"
+            styleClass="w-full"
+          />
+        </div>
+        <div class="col-span-10 sm:col-span-1 flex flex-col gap-1">
+          <label [for]="'itemTax' + $index" class="text-xs text-slate-600">Tax %</label>
+          <p-inputNumber
+            [inputId]="'itemTax' + $index"
+            [ngModel]="item.taxPercent"
+            (ngModelChange)="updateInvoiceItem($index, { taxPercent: $event ?? 0 })"
+            [min]="0"
+            [max]="100"
+            styleClass="w-full"
+          />
+        </div>
+        <div class="col-span-2 sm:col-span-1 flex justify-end">
+          <p-button
+            icon="pi pi-trash"
+            severity="danger"
+            [text]="true"
+            size="small"
+            [disabled]="createInvoiceItems().length <= 1"
+            (onClick)="removeInvoiceItem($index)"
+          ></p-button>
+        </div>
+      </div>
+      }
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="createInvoiceNotes" class="text-sm font-medium text-slate-700">Notes (optional)</label>
+      <input pInputText id="createInvoiceNotes" [ngModel]="createInvoiceNotes()" (ngModelChange)="createInvoiceNotes.set($event)" class="w-full" />
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showCreateInvoiceModal.set(false)"></p-button>
+      <p-button
+        label="Create Invoice"
+        [loading]="createInvoiceSaving()"
+        (onClick)="submitCreateInvoice()"
+        [disabled]="!canSubmitInvoice"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Recover Charge Capture Modal -->
+<p-dialog header="Recover Charge Capture" [(visible)]="showChargeCaptureModal" [modal]="true" [style]="{ width: '440px' }" styleClass="surface-modal">
+  <div class="flex flex-col gap-4 py-4">
+    @if (chargeCaptureError()) {
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+      <i class="pi pi-exclamation-circle"></i>
+      {{ chargeCaptureError() }}
+    </div>
+    }
+    <p class="text-sm text-slate-600">Re-attempt automatic charge capture for a completed order item that was skipped or failed.</p>
+    <div class="flex flex-col gap-2">
+      <label for="chargeCaptureOrderItemId" class="text-sm font-medium text-slate-700">Order Item ID</label>
+      <input
+        pInputText
+        id="chargeCaptureOrderItemId"
+        [ngModel]="chargeCaptureOrderItemId()"
+        (ngModelChange)="chargeCaptureOrderItemId.set($event)"
+        placeholder="UUID of completed order item"
+        class="w-full font-mono"
+      />
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showChargeCaptureModal.set(false)"></p-button>
+      <p-button
+        label="Recover Charge"
+        [loading]="chargeCaptureSaving()"
+        (onClick)="submitChargeCapture()"
+        [disabled]="!chargeCaptureOrderItemId().trim()"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Record Deposit Modal -->
+<p-dialog header="Record Deposit" [(visible)]="showCreateDepositModal" [modal]="true" [style]="{ width: '440px' }" styleClass="surface-modal">
+  <div class="flex flex-col gap-4 py-4">
+    @if (createDepositError()) {
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+      <i class="pi pi-exclamation-circle"></i>
+      {{ createDepositError() }}
+    </div>
+    }
+    <div class="flex flex-col gap-2">
+      <label for="createDepositPatient" class="text-sm font-medium text-slate-700">Patient</label>
+      <p-select
+        inputId="createDepositPatient"
+        [options]="patientOptions()"
+        [ngModel]="createDepositPatientId()"
+        (ngModelChange)="createDepositPatientId.set($event)"
+        [filter]="true"
+        (onFilter)="onPatientFilterSearch($event.filter)"
+        [loading]="patientSearching()"
+        filterPlaceholder="Search by name, number or phone"
+        emptyFilterMessage="Type at least 2 characters to search"
+        placeholder="Search for a patient"
+        styleClass="w-full"
+        [appendTo]="'body'"
+      ></p-select>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="createDepositAmount" class="text-sm font-medium text-slate-700">Amount</label>
+      <p-inputNumber
+        inputId="createDepositAmount"
+        [ngModel]="createDepositAmount()"
+        (ngModelChange)="createDepositAmount.set($event)"
+        [min]="0.01"
+        mode="decimal"
+        [minFractionDigits]="2"
+        styleClass="w-full"
+      />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="createDepositNotes" class="text-sm font-medium text-slate-700">Notes (optional)</label>
+      <input
+        pInputText
+        id="createDepositNotes"
+        [ngModel]="createDepositNotes()"
+        (ngModelChange)="createDepositNotes.set($event)"
+        class="w-full"
+      />
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showCreateDepositModal.set(false)"></p-button>
+      <p-button
+        label="Save Deposit"
+        [loading]="createDepositSaving()"
+        (onClick)="submitCreateDeposit()"
+        [disabled]="!createDepositPatientId() || !createDepositAmount() || createDepositAmount()! <= 0"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Refund Deposit Modal -->
+<p-dialog header="Refund Deposit" [(visible)]="showRefundDepositModal" [modal]="true" [style]="{ width: '400px' }" styleClass="surface-modal">
+  <div class="flex flex-col gap-4 py-4">
+    @if (refundError()) {
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+      <i class="pi pi-exclamation-circle"></i>
+      {{ refundError() }}
+    </div>
+    }
+    @if (refundTarget(); as dep) {
+    <p class="text-sm text-slate-600">
+      Available balance: <span class="font-mono font-semibold">{{ dep.balance | number: '1.2-2' }}</span>
+    </p>
+    <div class="flex flex-col gap-2">
+      <label for="refundDepositAmount" class="text-sm font-medium text-slate-700">Refund Amount</label>
+      <p-inputNumber
+        inputId="refundDepositAmount"
+        [ngModel]="refundAmount()"
+        (ngModelChange)="refundAmount.set($event)"
+        [min]="0.01"
+        [max]="dep.balance"
+        mode="decimal"
+        [minFractionDigits]="2"
+        styleClass="w-full"
+      />
+    </div>
+    }
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showRefundDepositModal.set(false)"></p-button>
+      <p-button
+        label="Refund"
+        severity="danger"
+        [loading]="refundSaving()"
+        (onClick)="submitRefundDeposit()"
+        [disabled]="!refundTarget() || !refundAmount() || refundAmount()! <= 0 || refundAmount()! > refundTarget()!.balance"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>

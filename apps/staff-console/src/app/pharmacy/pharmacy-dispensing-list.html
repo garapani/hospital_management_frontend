@@ -5,9 +5,14 @@
       <h1 class="page-title">Pharmacy Dispensings</h1>
       <p class="text-sm text-slate-500 mt-1">Create and track pharmacy dispensing records.</p>
     </div>
-    @if (auth.hasPermission('pharmacy.dispensing.create')) {
-    <p-button label="New Dispensing" icon="pi pi-plus" (onClick)="openCreateModal()"></p-button>
-    }
+    <div class="flex items-center gap-2 flex-wrap">
+      @if (auth.hasPermission('pharmacy.dispensing.dispense')) {
+      <p-button label="Walk-in / OTC Sale" icon="pi pi-shopping-bag" severity="secondary" (onClick)="openWalkInModal()"></p-button>
+      }
+      @if (auth.hasPermission('pharmacy.dispensing.create')) {
+      <p-button label="New Dispensing" icon="pi pi-plus" (onClick)="openCreateModal()"></p-button>
+      }
+    </div>
   </div>
 
   <div class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3">
@@ -68,7 +73,7 @@
       <ng-template pTemplate="body" let-d>
         <tr [class]="'status-rail-' + statusSeverity(d.status)">
           <td class="font-medium font-mono text-xs">{{ d.dispensingNumber }}</td>
-          <td>{{ d.orderItem?.itemDescription ?? d.orderItemId }}</td>
+          <td>{{ d.orderItem?.itemDescription ?? d.orderItemId ?? 'Walk-in Sale' }}</td>
           <td>{{ d.quantity }}</td>
           <td><p-tag [value]="d.status" [severity]="statusSeverity(d.status)" [rounded]="true"></p-tag></td>
           <td>{{ d.createdAt | date }}</td>
@@ -163,6 +168,99 @@
         [loading]="saving()"
         (onClick)="submitCreate()"
         [disabled]="!createForm().orderItemId || !createForm().inventoryItemId || !createForm().quantity || createForm().quantity <= 0"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Walk-in / OTC Sale Modal -->
+<p-dialog header="Walk-in / OTC Sale" [(visible)]="showWalkInModal" [modal]="true" [style]="{ width: '520px' }" styleClass="surface-modal">
+  <div class="flex flex-col gap-4 py-4">
+    <div class="flex flex-col gap-2">
+      @if (auth.hasPermission('patients.read')) {
+      <label for="walkInPatient" class="text-sm font-medium text-slate-700">Patient</label>
+      <p-select
+        inputId="walkInPatient"
+        [options]="patientOptions()"
+        [ngModel]="walkInForm().patientId"
+        (ngModelChange)="onWalkInPatientChange($event)"
+        [loading]="patientsLoading()"
+        [filter]="true"
+        filterPlaceholder="Search patient"
+        placeholder="Select a patient"
+        styleClass="w-full"
+        [appendTo]="'body'"
+      ></p-select>
+      } @else {
+      <label for="walkInPatientId" class="text-sm font-medium text-slate-700">Patient ID</label>
+      <input
+        id="walkInPatientId"
+        pInputText
+        [ngModel]="walkInForm().patientId"
+        (ngModelChange)="onWalkInPatientChange($event)"
+        placeholder="Enter patient UUID..."
+        class="w-full font-mono text-sm"
+      />
+      }
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="walkInCategory" class="text-sm font-medium text-slate-700">Category</label>
+      <p-select
+        inputId="walkInCategory"
+        [options]="dialogCategories()"
+        optionLabel="name"
+        optionValue="id"
+        [ngModel]="categoryId()"
+        (ngModelChange)="onCategoryChange($event)"
+        placeholder="Select a category"
+        styleClass="w-full"
+        [appendTo]="'body'"
+      ></p-select>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="walkInSubCategory" class="text-sm font-medium text-slate-700">Sub-category</label>
+      <p-select
+        inputId="walkInSubCategory"
+        [options]="dialogSubCategories()"
+        optionLabel="name"
+        optionValue="id"
+        [ngModel]="subCategoryId()"
+        (ngModelChange)="onSubCategoryChange($event)"
+        placeholder="Select a sub-category"
+        [disabled]="!categoryId()"
+        styleClass="w-full"
+        [appendTo]="'body'"
+      ></p-select>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="walkInInventoryItem" class="text-sm font-medium text-slate-700">Inventory Item</label>
+      <p-select
+        inputId="walkInInventoryItem"
+        [options]="dialogInventoryItems()"
+        optionLabel="name"
+        optionValue="id"
+        [ngModel]="walkInForm().inventoryItemId"
+        (ngModelChange)="onWalkInInventoryItemChange($event)"
+        [loading]="dialogInventoryItemsLoading()"
+        placeholder="Select an item"
+        [disabled]="!subCategoryId()"
+        styleClass="w-full"
+        [appendTo]="'body'"
+      ></p-select>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="walkInQuantity" class="text-sm font-medium text-slate-700">Quantity</label>
+      <input id="walkInQuantity" pInputText type="number" min="1" [ngModel]="walkInForm().quantity" (ngModelChange)="setWalkInQuantity($event)" class="w-full" />
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showWalkInModal.set(false)"></p-button>
+      <p-button
+        label="Complete Sale"
+        [loading]="walkInSaving()"
+        (onClick)="submitWalkInSale()"
+        [disabled]="!walkInForm().patientId || !walkInForm().inventoryItemId || !walkInForm().quantity || walkInForm().quantity <= 0"
       ></p-button>
     </div>
   </ng-template>

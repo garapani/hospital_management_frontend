@@ -1,0 +1,505 @@
+<div class="flex flex-col gap-6">
+  <!-- Header -->
+  <div class="surface-panel p-6 flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-start">
+    <div>
+      <h1 class="page-title">Marketing</h1>
+      <p class="page-subtitle">Manage referral sources and track patient referrals.</p>
+    </div>
+    <div class="flex gap-2 flex-wrap">
+      @if (canManage && activeTab() === '0') {
+      <p-button
+        label="New Source"
+        icon="pi pi-plus"
+        (onClick)="openCreateSourceModal()"
+        styleClass="accent-bg rounded-lg border-none shadow-md px-6"
+      ></p-button>
+      }
+      @if (canCreateReferral && activeTab() === '1') {
+      <p-button
+        label="Record Referral"
+        icon="pi pi-plus"
+        (onClick)="openCreateReferralModal()"
+        styleClass="accent-bg rounded-lg border-none shadow-md px-6"
+      ></p-button>
+      }
+    </div>
+  </div>
+
+  <!-- Tabbed Content -->
+  <div class="surface-panel overflow-hidden">
+    <p-tabs [value]="activeTab()" (valueChange)="activeTab.set($event + '')">
+      <p-tablist>
+        <p-tab value="0">Sources</p-tab>
+        <p-tab value="1">Referrals</p-tab>
+      </p-tablist>
+
+      <p-tabpanels styleClass="p-0">
+        <!-- Sources Tab -->
+        <p-tabpanel value="0">
+          <div class="p-4">
+            <p-table
+              [value]="sources()"
+              [loading]="sourcesLoading()"
+              dataKey="id"
+              styleClass="p-datatable-sm"
+            >
+              <ng-template pTemplate="header">
+                <tr>
+                  <th class="table-header-cell">Name</th>
+                  <th class="table-header-cell">Type</th>
+                  <th class="table-header-cell">Status</th>
+                  <th class="table-header-cell w-44">Actions</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-source>
+                <tr class="hover:bg-slate-100 transition-colors" [class]="'status-rail-' + sourceActiveSeverity(source.isActive)">
+                  <td class="font-medium text-slate-800 border-b border-slate-200">{{ source.name }}</td>
+                  <td class="border-b border-slate-200 text-slate-700">{{ source.sourceType }}</td>
+                  <td class="border-b border-slate-200">
+                    <p-tag
+                      [value]="source.isActive ? 'Active' : 'Inactive'"
+                      [severity]="sourceActiveSeverity(source.isActive)"
+                      styleClass="rounded-full px-3"
+                    ></p-tag>
+                  </td>
+                  <td class="border-b border-slate-200">
+                    @if (canManage) {
+                      @if (source.isActive) {
+                      <p-button
+                        label="Deactivate"
+                        [text]="true"
+                        size="small"
+                        severity="danger"
+                        [loading]="sourceToggleLoadingId() === source.id"
+                        (onClick)="deactivateSource(source)"
+                      ></p-button>
+                      } @else {
+                      <p-button
+                        label="Reactivate"
+                        [text]="true"
+                        size="small"
+                        severity="success"
+                        [loading]="sourceToggleLoadingId() === source.id"
+                        (onClick)="reactivateSource(source)"
+                      ></p-button>
+                      }
+                    } @else {
+                    <span class="text-xs text-slate-400">View only</span>
+                    }
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="4" class="py-8 text-center text-sm text-slate-500">No referral sources found.</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabpanel>
+
+        <!-- Referrals Tab -->
+        <p-tabpanel value="1">
+          <div class="p-4 flex flex-col gap-4">
+            <div class="flex items-end gap-3 flex-wrap">
+              <label class="flex flex-col gap-2">
+                <span class="text-sm font-medium text-slate-700">Patient ID</span>
+                <input
+                  pInputText
+                  [ngModel]="patientFilter()"
+                  (ngModelChange)="patientFilter.set($event)"
+                  (keyup.enter)="applyReferralFilters()"
+                  placeholder="Filter by Patient ID"
+                  class="w-64"
+                />
+              </label>
+              <label for="marketingSourceFilter" class="flex flex-col gap-2">
+                <span class="text-sm font-medium text-slate-700">Source</span>
+                <p-select
+                  inputId="marketingSourceFilter"
+                  [options]="sourceFilterOptions()"
+                  [ngModel]="sourceFilter()"
+                  (ngModelChange)="sourceFilter.set($event); applyReferralFilters()"
+                  [showClear]="true"
+                  placeholder="All sources"
+                  styleClass="w-56"
+                ></p-select>
+              </label>
+              <p-button
+                label="Filter"
+                (onClick)="applyReferralFilters()"
+                styleClass="accent-bg rounded-lg border-none shadow-md px-6"
+              ></p-button>
+              @if (patientFilter() || sourceFilter()) {
+              <p-button
+                label="Reset"
+                size="small"
+                [text]="true"
+                severity="secondary"
+                (onClick)="resetReferralFilters()"
+              ></p-button>
+              }
+            </div>
+
+            <p-table
+              [value]="referrals()"
+              [lazy]="true"
+              [lazyLoadOnInit]="false"
+              (onLazyLoad)="onReferralsLazyLoad($event)"
+              [paginator]="true"
+              [rows]="pageSize()"
+              [first]="firstRecord()"
+              [totalRecords]="totalRecords()"
+              [loading]="referralsLoading()"
+              dataKey="id"
+              styleClass="p-datatable-sm"
+            >
+              <ng-template pTemplate="header">
+                <tr>
+                  <th class="table-header-cell">Patient</th>
+                  <th class="table-header-cell">Source</th>
+                  <th class="table-header-cell">Referring Doctor</th>
+                  <th class="table-header-cell">Referred At</th>
+                  <th class="table-header-cell">Notes</th>
+                  <th class="table-header-cell w-28">Actions</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-referral>
+                <tr class="hover:bg-slate-100 transition-colors">
+                  <td class="border-b border-slate-200">
+                    <hms-entity-name type="patient" [id]="referral.patientId"></hms-entity-name>
+                  </td>
+                  <td class="border-b border-slate-200 font-medium text-slate-800">
+                    {{ sourceName(referral.sourceId) }}
+                  </td>
+                  <td class="border-b border-slate-200">
+                    @if (referral.referredByDoctorId) {
+                    <hms-entity-name type="doctor" [id]="referral.referredByDoctorId"></hms-entity-name>
+                    } @else {
+                    <span class="text-slate-400">—</span>
+                    }
+                  </td>
+                  <td class="border-b border-slate-200 text-sm text-slate-700">
+                    {{ referral.referredAt | date: 'medium' }}
+                  </td>
+                  <td class="border-b border-slate-200 text-sm text-slate-600">
+                    @if (referral.notes) {
+                    <span>{{ referral.notes }}</span>
+                    } @else {
+                    <span class="text-slate-400">—</span>
+                    }
+                  </td>
+                  <td class="border-b border-slate-200">
+                    <p-button
+                      label="View"
+                      [text]="true"
+                      size="small"
+                      (onClick)="openReferralDetail(referral)"
+                    ></p-button>
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="6" class="py-8 text-center text-sm text-slate-500">No patient referrals found.</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+  </div>
+</div>
+
+<!-- Create Source Modal -->
+<p-dialog
+  header="New Referral Source"
+  [(visible)]="showCreateSourceModal"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+  styleClass="surface-modal"
+>
+  <div class="flex flex-col gap-4 py-4">
+    @if (sourceError()) {
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+      <i class="pi pi-exclamation-circle"></i>
+      {{ sourceError() }}
+    </div>
+    }
+
+    <div class="flex flex-col gap-2">
+      <label for="marketingSourceName" class="text-sm font-medium text-slate-700">
+        Source Name <span class="text-red-500">*</span>
+      </label>
+      <input
+        id="marketingSourceName"
+        pInputText
+        [ngModel]="sourceForm().name"
+        (ngModelChange)="sourceForm.set({ ...sourceForm(), name: $event })"
+        placeholder="e.g. City Clinic Referral, Google Ads"
+        class="w-full"
+      />
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="marketingSourceType" class="text-sm font-medium text-slate-700">Source Type</label>
+      <p-select
+        inputId="marketingSourceType"
+        [options]="sourceTypeOptions"
+        [ngModel]="sourceForm().sourceType"
+        (ngModelChange)="sourceForm.set({ ...sourceForm(), sourceType: $event })"
+        styleClass="w-full"
+      ></p-select>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showCreateSourceModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Create Source"
+        [loading]="sourceSaving()"
+        [disabled]="!sourceForm().name.trim() || sourceSaving()"
+        (onClick)="submitCreateSource()"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Record Referral Modal -->
+<p-dialog
+  header="Record Patient Referral"
+  [(visible)]="showCreateReferralModal"
+  [modal]="true"
+  [style]="{ width: '560px' }"
+  styleClass="surface-modal"
+>
+  <div class="flex flex-col gap-4 py-4">
+    @if (referralError()) {
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+      <i class="pi pi-exclamation-circle"></i>
+      {{ referralError() }}
+    </div>
+    }
+
+    <!-- Patient Picker -->
+    <div class="flex flex-col gap-2">
+      <label for="marketingPatientSearch" class="text-sm font-medium text-slate-700">
+        Patient <span class="text-red-500">*</span>
+      </label>
+      @if (selectedPatient()) {
+      <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between">
+        <div>
+          <div class="font-medium text-slate-800">
+            {{ selectedPatient()?.firstName }} {{ selectedPatient()?.lastName }}
+          </div>
+          <div class="text-xs font-mono text-slate-500">
+            ID: {{ selectedPatient()?.patientNo }}
+          </div>
+        </div>
+        <p-button label="Change" [text]="true" size="small" (onClick)="clearSelectedPatient()"></p-button>
+      </div>
+      } @else {
+      <div class="flex gap-2">
+        <input
+          id="marketingPatientSearch"
+          pInputText
+          [ngModel]="patientSearchQuery()"
+          (ngModelChange)="patientSearchQuery.set($event)"
+          (keyup.enter)="searchPatients()"
+          placeholder="Search by patient name, number or phone"
+          class="w-full"
+        />
+        <p-button
+          label="Search"
+          icon="pi pi-search"
+          [loading]="patientSearching()"
+          (onClick)="searchPatients()"
+          styleClass="px-4"
+        ></p-button>
+      </div>
+
+      @if (patientResults().length > 0) {
+      <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100">
+        @for (pat of patientResults(); track pat.id) {
+        <div
+          class="p-2.5 hover:bg-slate-50 flex items-center justify-between cursor-pointer transition-colors"
+          role="button"
+          tabindex="0"
+          (keydown.enter)="selectPatient(pat)"
+          (keydown.space)="selectPatient(pat); $event.preventDefault()"
+        >
+          <div>
+            <span class="font-medium text-slate-800 text-sm">{{ pat.firstName }} {{ pat.lastName }}</span>
+            <span class="text-xs text-slate-500 ml-2 font-mono">({{ pat.patientNo }})</span>
+          </div>
+          <p-button label="Select" size="small" [text]="true" (onClick)="selectPatient(pat)"></p-button>
+        </div>
+        }
+      </div>
+      }
+
+      <div class="flex items-center gap-2 mt-1">
+        <span class="text-xs text-slate-500">Or enter Patient ID directly:</span>
+        <input
+          pInputText
+          [ngModel]="referralForm().patientId"
+          (ngModelChange)="referralForm.set({ ...referralForm(), patientId: $event })"
+          placeholder="e.g. uuid"
+          class="flex-1 text-xs"
+        />
+      </div>
+      }
+    </div>
+
+    <!-- Referral Source -->
+    <div class="flex flex-col gap-2">
+      <label for="marketingReferralSource" class="text-sm font-medium text-slate-700">
+        Referral Source <span class="text-red-500">*</span>
+      </label>
+      <p-select
+        inputId="marketingReferralSource"
+        [options]="activeSourceOptions()"
+        [ngModel]="referralForm().sourceId"
+        (ngModelChange)="referralForm.set({ ...referralForm(), sourceId: $event ?? '' })"
+        placeholder="Select an active source"
+        styleClass="w-full"
+      ></p-select>
+    </div>
+
+    <!-- Referring Doctor ID (optional) -->
+    <div class="flex flex-col gap-2">
+      <label for="marketingReferringDoctor" class="text-sm font-medium text-slate-700">
+        Referring Doctor ID (optional)
+      </label>
+      <input
+        id="marketingReferringDoctor"
+        pInputText
+        [ngModel]="referralForm().referredByDoctorId"
+        (ngModelChange)="referralForm.set({ ...referralForm(), referredByDoctorId: $event })"
+        placeholder="Doctor UUID"
+        class="w-full"
+      />
+    </div>
+
+    <!-- Referred At (optional) -->
+    <div class="flex flex-col gap-2">
+      <label for="marketingReferredAt" class="text-sm font-medium text-slate-700">
+        Referred At (optional)
+      </label>
+      <input
+        id="marketingReferredAt"
+        type="datetime-local"
+        pInputText
+        [ngModel]="referralForm().referredAt"
+        (ngModelChange)="referralForm.set({ ...referralForm(), referredAt: $event })"
+        class="w-full"
+      />
+    </div>
+
+    <!-- Notes (optional) -->
+    <div class="flex flex-col gap-2">
+      <label for="marketingReferralNotes" class="text-sm font-medium text-slate-700">Notes</label>
+      <textarea
+        id="marketingReferralNotes"
+        pTextarea
+        [ngModel]="referralForm().notes"
+        (ngModelChange)="referralForm.set({ ...referralForm(), notes: $event })"
+        rows="3"
+        placeholder="Referral context, campaign code, etc."
+        class="w-full"
+      ></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showCreateReferralModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Record Referral"
+        [loading]="referralSaving()"
+        [disabled]="!referralForm().patientId || !referralForm().sourceId || referralSaving()"
+        (onClick)="submitCreateReferral()"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Referral Detail Dialog -->
+<p-dialog
+  header="Referral Details"
+  [(visible)]="showReferralDetailModal"
+  [modal]="true"
+  [style]="{ width: '500px' }"
+  styleClass="surface-modal"
+>
+  @if (referralDetailLoading()) {
+  <div class="py-6 text-center text-sm text-slate-500">Loading referral details...</div>
+  } @else if (selectedReferral(); as ref) {
+  <div class="grid grid-cols-1 gap-4 py-2 text-sm">
+    <div>
+      <div class="text-xs uppercase tracking-wide text-slate-500">Referral ID</div>
+      <div class="font-mono text-slate-800 mt-0.5">{{ ref.id }}</div>
+    </div>
+    <div>
+      <div class="text-xs uppercase tracking-wide text-slate-500">Patient</div>
+      <div class="font-medium text-slate-800 mt-0.5">
+        <hms-entity-name type="patient" [id]="ref.patientId"></hms-entity-name>
+      </div>
+    </div>
+    <div>
+      <div class="text-xs uppercase tracking-wide text-slate-500">Source</div>
+      <div class="font-medium text-slate-800 mt-0.5">{{ sourceName(ref.sourceId) }}</div>
+    </div>
+    <div>
+      <div class="text-xs uppercase tracking-wide text-slate-500">Referring Doctor</div>
+      <div class="text-slate-800 mt-0.5">
+        @if (ref.referredByDoctorId) {
+        <hms-entity-name type="doctor" [id]="ref.referredByDoctorId"></hms-entity-name>
+        } @else {
+        <span class="text-slate-400">—</span>
+        }
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <div class="text-xs uppercase tracking-wide text-slate-500">Referred At</div>
+        <div class="text-slate-800 mt-0.5">{{ ref.referredAt | date: 'medium' }}</div>
+      </div>
+      <div>
+        <div class="text-xs uppercase tracking-wide text-slate-500">Created At</div>
+        <div class="text-slate-800 mt-0.5">{{ ref.createdAt | date: 'medium' }}</div>
+      </div>
+    </div>
+    <div>
+      <div class="text-xs uppercase tracking-wide text-slate-500">Recorded By</div>
+      <div class="font-mono text-xs text-slate-700 mt-0.5">{{ ref.recordedBy }}</div>
+    </div>
+    <div>
+      <div class="text-xs uppercase tracking-wide text-slate-500">Notes</div>
+      <div class="text-slate-700 mt-0.5 whitespace-pre-wrap">{{ ref.notes || '—' }}</div>
+    </div>
+  </div>
+  }
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end mt-4">
+      <p-button
+        label="Close"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showReferralDetailModal.set(false)"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>

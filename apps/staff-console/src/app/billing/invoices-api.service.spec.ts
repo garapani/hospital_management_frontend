@@ -108,4 +108,34 @@ describe('InvoicesApiService', () => {
     req.flush(returnRecord);
     expect(result).toEqual(returnRecord);
   });
+
+  it('creates an invoice via POST /billing/invoices', () => {
+    const dto = {
+      patientId: 'patient-1',
+      notes: 'OPD visit',
+      items: [{ description: 'Consultation', quantity: 1, unitPrice: 500 }],
+    };
+    let result: unknown;
+    service.create(dto).subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne('https://gateway.example/api/billing/invoices');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(dto);
+    const created = { id: 'invoice-new', patientId: 'patient-1', returns: [], payments: [] };
+    req.flush(created);
+    expect(result).toEqual(created);
+  });
+
+  it('re-runs charge capture via POST /billing/invoices/charge-capture', () => {
+    const dto = { orderItemId: 'order-item-1' };
+    let result: unknown;
+    service.captureCharge(dto).subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne('https://gateway.example/api/billing/invoices/charge-capture');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(dto);
+    const body = { captured: true };
+    req.flush(body);
+    expect(result).toEqual(body);
+  });
 });

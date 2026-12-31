@@ -62,4 +62,27 @@ describe('PatientsApiService', () => {
     req.flush(blob);
     expect(result).toBe(blob);
   });
+
+  it('posts portal invite payload and returns the one-time initial password', () => {
+    let result: unknown;
+    service
+      .inviteToPortal('patient-1', { username: 'pmi-1', email: 'jane@example.com' })
+      .subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne('https://gateway.example/api/patients/patient-1/portal-invite');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ username: 'pmi-1', email: 'jane@example.com' });
+    req.flush({
+      id: 'acc-1',
+      accountType: 'patient',
+      username: 'pmi-1',
+      email: 'jane@example.com',
+      displayName: 'Jane Doe',
+      isActive: true,
+      needsPasswordUpdate: true,
+      patientId: 'patient-1',
+      initialPassword: 'TempPassword123!',
+    });
+    expect(result).toEqual(expect.objectContaining({ initialPassword: 'TempPassword123!' }));
+  });
 });

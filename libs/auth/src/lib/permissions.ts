@@ -124,6 +124,11 @@ export const Permissions = {
   // Social Service Unit (SSU)
   SSU_READ: 'ssu.read' as const,
   SSU_MANAGE: 'ssu.manage' as const,
+
+  // Marketing
+  MARKETING_READ: 'marketing.read' as const,
+  MARKETING_MANAGE: 'marketing.manage' as const,
+  MARKETING_CREATE: 'marketing.create' as const,
 } as const;
 
 export type Permission = (typeof Permissions)[keyof typeof Permissions];

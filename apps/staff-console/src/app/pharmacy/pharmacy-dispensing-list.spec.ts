@@ -6,21 +6,28 @@ import { PharmacyDispensingList } from './pharmacy-dispensing-list.js';
 import { PharmacyDispensingApiService } from './pharmacy-dispensing-api.service.js';
 import { InventoryApiService } from '../inventory/inventory-api.service.js';
 import { DirectoryResolverService } from '../directory/directory-resolver.service.js';
+import { PatientsApiService } from '../patients/patients-api.service.js';
 
 describe('PharmacyDispensingList', () => {
-  function setup() {
+  function setup(permissions?: string[]) {
     const pharmacyApi = {
       list: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })),
       listPendingItems: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 50, totalPages: 0 } })),
       create: jest.fn().mockReturnValue(of({})),
+      createWalkInSale: jest.fn().mockReturnValue(of({ id: 'disp-walk-1' })),
     } as unknown as PharmacyDispensingApiService;
-    const auth = { hasPermission: () => true } as unknown as AuthService;
+    const auth = {
+      hasPermission: (p: string) => (permissions ? permissions.includes(p) : true),
+    } as unknown as AuthService;
     const inventoryApi = {
       listCategories: jest.fn().mockReturnValue(of([])),
       listSubCategories: jest.fn().mockReturnValue(of([])),
       listItemsBySubCategory: jest.fn().mockReturnValue(of([])),
     } as unknown as InventoryApiService;
     const directoryResolver = { resolve: jest.fn().mockReturnValue(of(null)) } as unknown as DirectoryResolverService;
+    const patientsApi = {
+      search: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 50, totalPages: 0 } })),
+    } as unknown as PatientsApiService;
 
     TestBed.configureTestingModule({
       imports: [PharmacyDispensingList],
@@ -30,11 +37,12 @@ describe('PharmacyDispensingList', () => {
         { provide: AuthService, useValue: auth },
         { provide: InventoryApiService, useValue: inventoryApi },
         { provide: DirectoryResolverService, useValue: directoryResolver },
+        { provide: PatientsApiService, useValue: patientsApi },
       ],
     });
 
     const fixture = TestBed.createComponent(PharmacyDispensingList);
-    return { fixture, pharmacyApi, inventoryApi, directoryResolver };
+    return { fixture, pharmacyApi, inventoryApi, directoryResolver, patientsApi };
   }
 
   it('loads the first page of dispensings on init', async () => {
@@ -203,6 +211,74 @@ describe('PharmacyDispensingList', () => {
     expect(lastCall.orderItemId).toBeUndefined();
     expect(lastCall.status).toBeUndefined();
     expect(lastCall.page).toBe(1);
+  });
+
+  describe('Walk-in / OTC Sale', () => {
+    it('loads categories and patients when opened with patients.read permission', async () => {
+      const { fixture, inventoryApi, patientsApi } = setup(['pharmacy.dispensing.dispense', 'patients.read']);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      (patientsApi.search as jest.Mock).mockReturnValue(
+        of({
+          data: [{ id: 'pat-1', firstName: 'Jane', lastName: 'Doe', patientNo: 'PMI-1' }],
+          meta: { total: 1, page: 1, limit: 50, totalPages: 1 },
+        }),
+      );
+
+      fixture.componentInstance.openWalkInModal();
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.showWalkInModal()).toBe(true);
+      expect(inventoryApi.listCategories).toHaveBeenCalledTimes(1);
+      expect(patientsApi.search).toHaveBeenCalledWith({ page: 1, limit: 50 });
+      expect(fixture.componentInstance.patientOptions()).toEqual([{ label: 'Jane Doe (PMI-1)', value: 'pat-1' }]);
+    });
+
+    it('skips patient search when user lacks patients.read permission', async () => {
+      const { fixture, inventoryApi, patientsApi } = setup(['pharmacy.dispensing.dispense']);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.openWalkInModal();
+      await fixture.whenStable();
+
+      expect(inventoryApi.listCategories).toHaveBeenCalledTimes(1);
+      expect(patientsApi.search).not.toHaveBeenCalled();
+    });
+
+    it('submits a walk-in sale, closes the modal, and reloads the first page', async () => {
+      const { fixture, pharmacyApi } = setup(['pharmacy.dispensing.dispense']);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.openWalkInModal();
+      fixture.componentInstance.onWalkInPatientChange('pat-1');
+      fixture.componentInstance.onWalkInInventoryItemChange('inv-1');
+      fixture.componentInstance.setWalkInQuantity('3');
+      fixture.componentInstance.submitWalkInSale();
+
+      expect(pharmacyApi.createWalkInSale).toHaveBeenCalledWith({
+        patientId: 'pat-1',
+        inventoryItemId: 'inv-1',
+        quantity: 3,
+      });
+      expect(fixture.componentInstance.showWalkInModal()).toBe(false);
+      expect(fixture.componentInstance.firstRecord()).toBe(0);
+      expect(pharmacyApi.list).toHaveBeenCalledTimes(2);
+    });
+
+    it('clears walkInSaving and keeps the modal open when walk-in sale errors', async () => {
+      const { fixture, pharmacyApi } = setup(['pharmacy.dispensing.dispense']);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      (pharmacyApi.createWalkInSale as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+
+      fixture.componentInstance.openWalkInModal();
+      fixture.componentInstance.submitWalkInSale();
+
+      expect(fixture.componentInstance.walkInSaving()).toBe(false);
+      expect(fixture.componentInstance.showWalkInModal()).toBe(true);
+    });
   });
 });
 

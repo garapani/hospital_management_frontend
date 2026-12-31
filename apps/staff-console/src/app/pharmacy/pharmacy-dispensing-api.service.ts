@@ -9,6 +9,12 @@ export interface CreatePharmacyDispensingDto {
   quantity: number;
 }
 
+export interface CreateWalkInSaleDto {
+  patientId: string;
+  inventoryItemId: string;
+  quantity: number;
+}
+
 export interface PharmacyDispensingFilters {
   orderItemId?: string;
   status?: string;
@@ -61,6 +67,10 @@ export class PharmacyDispensingApiService {
 
   create(data: CreatePharmacyDispensingDto) {
     return this.apiClient.post<PharmacyDispensing>('/pharmacy/dispensings', data);
+  }
+
+  createWalkInSale(data: CreateWalkInSaleDto) {
+    return this.apiClient.post<PharmacyDispensing>('/pharmacy/dispensings/walk-in-sale', data);
   }
 
   dispense(id: string) {

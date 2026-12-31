@@ -13,9 +13,34 @@ import { MessageService, ConfirmationService } from 'primeng/api';
 import { ApiError } from '@org/api-client';
 import { AuthService } from '@org/auth';
 import { FixedAssetsApiService } from './fixed-assets-api.service.js';
-import { CreateFixedAssetDto, FixedAsset, FixedAssetCategory, FixedAssetValuation, fixedAssetStatusSeverity } from './fixed-assets.model.js';
+import {
+  AssetDepreciationEntry,
+  CreateFixedAssetDto,
+  FIXED_ASSET_CONDITIONS,
+  FixedAsset,
+  FixedAssetCategory,
+  FixedAssetValuation,
+  RunDepreciationDto,
+  UpdateFixedAssetDto,
+  fixedAssetStatusSeverity,
+} from './fixed-assets.model.js';
 
 const EMPTY_ASSET_FORM: CreateFixedAssetDto = { categoryId: '', name: '', purchaseDate: '', purchaseCost: 0 };
+
+const MONTH_OPTIONS = [
+  { label: 'January', value: 1 },
+  { label: 'February', value: 2 },
+  { label: 'March', value: 3 },
+  { label: 'April', value: 4 },
+  { label: 'May', value: 5 },
+  { label: 'June', value: 6 },
+  { label: 'July', value: 7 },
+  { label: 'August', value: 8 },
+  { label: 'September', value: 9 },
+  { label: 'October', value: 10 },
+  { label: 'November', value: 11 },
+  { label: 'December', value: 12 },
+];
 
 @Component({
   imports: [CurrencyPipe, FormsModule, TableModule, ButtonModule, TagModule, DialogModule, InputTextModule, InputNumberModule, SelectModule, TabsModule],
@@ -50,6 +75,31 @@ export class FixedAssetsConsole {
   readonly valuationLoading = signal(false);
   readonly valuationAssetName = signal('');
 
+  readonly conditionOptions = FIXED_ASSET_CONDITIONS.map((c) => ({ label: c, value: c }));
+  readonly showEditModal = signal(false);
+  readonly editingAssetId = signal<string | null>(null);
+  readonly editingAssetCode = signal('');
+  readonly editForm = signal<UpdateFixedAssetDto>({});
+  readonly editSaving = signal(false);
+  readonly editError = signal<string | null>(null);
+
+  readonly monthOptions = MONTH_OPTIONS;
+  readonly depreciationEntries = signal<AssetDepreciationEntry[]>([]);
+  readonly depreciationTotalRecords = signal(0);
+  readonly depreciationPageSize = signal(20);
+  readonly depreciationFirstRecord = signal(0);
+  readonly depreciationLoading = signal(false);
+  readonly depreciationMonthFilter = signal<number | null>(null);
+  readonly depreciationYearFilter = signal<number | null>(null);
+
+  readonly showRunDepreciationModal = signal(false);
+  readonly runDepreciationForm = signal<RunDepreciationDto>({
+    month: new Date().getMonth() + 1,
+    year: new Date().getFullYear(),
+  });
+  readonly runDepreciationSaving = signal(false);
+  readonly runDepreciationError = signal<string | null>(null);
+
   get categoryOptions(): { label: string; value: string }[] {
     return this.categories()
       .filter((c) => c.isActive)
@@ -60,9 +110,15 @@ export class FixedAssetsConsole {
     return this.categories().find((c) => c.id === categoryId)?.name ?? categoryId;
   }
 
+  assetLabelFor(assetId: string): string {
+    const asset = this.assets().find((a) => a.id === assetId);
+    return asset ? `${asset.assetCode} — ${asset.name}` : assetId;
+  }
+
   constructor() {
     this.loadCategories();
     this.loadAssets(1, this.assetsPageSize());
+    this.loadDepreciation(1, this.depreciationPageSize());
   }
 
   // --- Categories ---
@@ -223,6 +279,116 @@ export class FixedAssetsConsole {
       error: () => {
         this.valuationLoading.set(false);
         this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load the valuation.' });
+      },
+    });
+  }
+
+  // --- Edit Asset ---
+
+  openEditModal(asset: FixedAsset): void {
+    this.editingAssetId.set(asset.id);
+    this.editingAssetCode.set(asset.assetCode);
+    this.editForm.set({
+      name: asset.name,
+      description: asset.description ?? undefined,
+      purchaseDate: asset.purchaseDate,
+      purchaseCost: asset.purchaseCost,
+      supplierName: asset.supplierName ?? undefined,
+      condition: asset.condition,
+      usefulLifeYears: asset.usefulLifeYears ?? undefined,
+      salvageValue: asset.salvageValue,
+    });
+    this.editError.set(null);
+    this.showEditModal.set(true);
+  }
+
+  submitEdit(): void {
+    const id = this.editingAssetId();
+    if (!id) return;
+    this.editSaving.set(true);
+    this.editError.set(null);
+    const currentPage = Math.floor(this.assetsFirstRecord() / this.assetsPageSize()) + 1;
+    this.api.updateAsset(id, this.editForm()).subscribe({
+      next: (updated) => {
+        this.editSaving.set(false);
+        this.showEditModal.set(false);
+        this.loadAssets(currentPage, this.assetsPageSize());
+        this.messageService.add({ severity: 'success', summary: 'Asset updated', detail: updated.assetCode });
+      },
+      error: (err: ApiError) => {
+        this.editSaving.set(false);
+        this.editError.set(err.message || 'Failed to update the asset.');
+      },
+    });
+  }
+
+  // --- Depreciation ---
+
+  onDepreciationLazyLoad(event: TableLazyLoadEvent): void {
+    const rows = event.rows ?? this.depreciationPageSize();
+    const page = Math.floor((event.first ?? 0) / rows) + 1;
+    this.loadDepreciation(page, rows);
+  }
+
+  applyDepreciationFilters(): void {
+    this.loadDepreciation(1, this.depreciationPageSize());
+  }
+
+  resetDepreciationFilters(): void {
+    this.depreciationMonthFilter.set(null);
+    this.depreciationYearFilter.set(null);
+    this.loadDepreciation(1, this.depreciationPageSize());
+  }
+
+  loadDepreciation(page: number, limit: number): void {
+    this.depreciationLoading.set(true);
+    this.depreciationFirstRecord.set((page - 1) * limit);
+    this.api
+      .listDepreciation({
+        month: this.depreciationMonthFilter() ?? undefined,
+        year: this.depreciationYearFilter() ?? undefined,
+        page,
+        limit,
+      })
+      .subscribe({
+        next: (result) => {
+          this.depreciationEntries.set(result.data);
+          this.depreciationTotalRecords.set(result.meta.total);
+          this.depreciationLoading.set(false);
+        },
+        error: () => {
+          this.depreciationLoading.set(false);
+          this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load depreciation history.' });
+        },
+      });
+  }
+
+  openRunDepreciationModal(): void {
+    const now = new Date();
+    this.runDepreciationForm.set({ month: now.getMonth() + 1, year: now.getFullYear() });
+    this.runDepreciationError.set(null);
+    this.showRunDepreciationModal.set(true);
+  }
+
+  submitRunDepreciation(): void {
+    const form = this.runDepreciationForm();
+    if (!form.month || form.month < 1 || form.month > 12 || !form.year) return;
+    this.runDepreciationSaving.set(true);
+    this.runDepreciationError.set(null);
+    this.api.runDepreciation(form).subscribe({
+      next: (entries) => {
+        this.runDepreciationSaving.set(false);
+        this.showRunDepreciationModal.set(false);
+        this.loadDepreciation(1, this.depreciationPageSize());
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Depreciation accrued',
+          detail: `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} posted for ${String(form.month).padStart(2, '0')}/${form.year}.`,
+        });
+      },
+      error: (err: ApiError) => {
+        this.runDepreciationSaving.set(false);
+        this.runDepreciationError.set(err.message || 'Failed to run depreciation accrual.');
       },
     });
   }

@@ -2,17 +2,28 @@ import { Injectable, inject } from '@angular/core';
 import { ApiClientService } from '@org/api-client';
 import { Observable } from 'rxjs';
 import {
+  AssetDepreciationEntry,
   CreateFixedAssetDto,
   FixedAsset,
   FixedAssetCategory,
   FixedAssetCondition,
   FixedAssetValuation,
   PaginatedResult,
+  RunDepreciationDto,
+  UpdateFixedAssetDto,
 } from './fixed-assets.model.js';
 
 export interface ListAssetsParams {
   categoryId?: string;
   condition?: FixedAssetCondition;
+  page?: number;
+  limit?: number;
+}
+
+export interface ListDepreciationParams {
+  assetId?: string;
+  month?: number;
+  year?: number;
   page?: number;
   limit?: number;
 }
@@ -52,6 +63,24 @@ export class FixedAssetsApiService {
 
   getValuation(id: string): Observable<FixedAssetValuation> {
     return this.apiClient.get<FixedAssetValuation>(`/fixed-assets/${id}/valuation`);
+  }
+
+  updateAsset(id: string, dto: UpdateFixedAssetDto): Observable<FixedAsset> {
+    return this.apiClient.patch<FixedAsset>(`/fixed-assets/${id}`, dto);
+  }
+
+  runDepreciation(dto: RunDepreciationDto): Observable<AssetDepreciationEntry[]> {
+    return this.apiClient.post<AssetDepreciationEntry[]>('/fixed-assets/depreciation/run', dto);
+  }
+
+  listDepreciation(params: ListDepreciationParams = {}): Observable<PaginatedResult<AssetDepreciationEntry>> {
+    const query: Record<string, string | number> = {};
+    if (params.assetId) query['assetId'] = params.assetId;
+    if (params.month !== undefined) query['month'] = params.month;
+    if (params.year !== undefined) query['year'] = params.year;
+    if (params.page !== undefined) query['page'] = params.page;
+    if (params.limit !== undefined) query['limit'] = params.limit;
+    return this.apiClient.get<PaginatedResult<AssetDepreciationEntry>>('/fixed-assets/depreciation', { params: query });
   }
 
   deactivateAsset(id: string): Observable<FixedAsset> {

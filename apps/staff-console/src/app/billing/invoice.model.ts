@@ -57,6 +57,35 @@ export interface RecordPaymentDto {
   bankName?: string;
 }
 
+export interface CreateInvoiceItemDto {
+  description: string;
+  hsnSacCode?: string;
+  quantity?: number;
+  unitPrice: number;
+  discountAmount?: number;
+  taxPercent?: number;
+  sourceOrderItemId?: string;
+}
+
+export interface CreateInvoiceDto {
+  patientId: string;
+  /** Deprecated — ignored when a tenant context with an accountId is active. */
+  createdBy?: string;
+  sourceAppointmentId?: string;
+  sourceAdmissionId?: string;
+  notes?: string;
+  items: CreateInvoiceItemDto[];
+}
+
+export interface ReRunChargeCaptureDto {
+  orderItemId: string;
+}
+
+export interface ChargeCaptureResult {
+  captured: boolean;
+  reason?: string;
+}
+
 export interface CreateReturnDto {
   amount: number;
   reason: string;

@@ -643,6 +643,98 @@ describe('PatientDetail', () => {
       expect(printSpy).toHaveBeenCalled();
     });
   });
+
+  describe('Portal Invite', () => {
+    const inviteResponse = {
+      id: 'acc-1',
+      accountType: 'patient' as const,
+      username: 'pmi-1',
+      email: 'jane@example.com',
+      displayName: 'Jane Doe',
+      isActive: true,
+      needsPasswordUpdate: true,
+      patientId: 'patient-1',
+      initialPassword: 'OneTimeSecretPassword!',
+    };
+
+    it('shows the Portal Invite button only when user holds patients.portal-invite', async () => {
+      const { fixture } = setup([]);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Portal Invite');
+    });
+
+    it('renders the Portal Invite button when user holds patients.portal-invite', async () => {
+      const { fixture } = setup(['patients.portal-invite']);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Portal Invite');
+    });
+
+    it('pre-fills username and email when opening the modal', async () => {
+      const withEmail: Patient = { ...patient, email: 'jane@example.com' };
+      const { fixture } = setup(['patients.portal-invite'], { getById: jest.fn().mockReturnValue(of(withEmail)) });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.openPortalInviteModal();
+
+      expect(fixture.componentInstance.showPortalInviteModal()).toBe(true);
+      expect(fixture.componentInstance.portalInviteForm()).toEqual({ username: 'pmi-1', email: 'jane@example.com' });
+      expect(fixture.componentInstance.portalInviteResult()).toBeNull();
+    });
+
+    it('submits the invite, sends undefined for blank email, and keeps the one-time password in the modal', async () => {
+      const inviteToPortal = jest.fn().mockReturnValue(of(inviteResponse));
+      const { fixture } = setup(['patients.portal-invite'], { inviteToPortal });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.openPortalInviteModal();
+      fixture.componentInstance.portalInviteForm.set({ username: ' pmi-1 ', email: '' });
+      fixture.componentInstance.submitPortalInvite();
+
+      expect(inviteToPortal).toHaveBeenCalledWith('patient-1', { username: 'pmi-1', email: undefined });
+      expect(fixture.componentInstance.portalInviteSaving()).toBe(false);
+      expect(fixture.componentInstance.showPortalInviteModal()).toBe(true);
+      expect(fixture.componentInstance.portalInviteResult()?.initialPassword).toBe('OneTimeSecretPassword!');
+    });
+
+    it('copies the one-time password to clipboard and clears state on close', async () => {
+      const inviteToPortal = jest.fn().mockReturnValue(of(inviteResponse));
+      const { fixture } = setup(['patients.portal-invite'], { inviteToPortal });
+      const writeText = jest.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.componentInstance.openPortalInviteModal();
+      fixture.componentInstance.submitPortalInvite();
+      fixture.componentInstance.copyPortalPassword();
+
+      expect(writeText).toHaveBeenCalledWith('OneTimeSecretPassword!');
+      expect(fixture.componentInstance.portalPasswordCopied()).toBe(true);
+
+      fixture.componentInstance.closePortalInviteModal();
+      expect(fixture.componentInstance.showPortalInviteModal()).toBe(false);
+      expect(fixture.componentInstance.portalInviteResult()).toBeNull();
+      expect(fixture.componentInstance.portalPasswordCopied()).toBe(false);
+    });
+
+    it('clears saving flag and keeps modal open when portal invite fails', async () => {
+      const inviteToPortal = jest.fn().mockReturnValue(throwError(() => new Error('boom')));
+      const { fixture } = setup(['patients.portal-invite'], { inviteToPortal });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.openPortalInviteModal();
+      fixture.componentInstance.submitPortalInvite();
+
+      expect(fixture.componentInstance.portalInviteSaving()).toBe(false);
+      expect(fixture.componentInstance.showPortalInviteModal()).toBe(true);
+      expect(fixture.componentInstance.portalInviteResult()).toBeNull();
+    });
+  });
 });
 
 

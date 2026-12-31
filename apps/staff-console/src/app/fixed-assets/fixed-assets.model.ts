@@ -55,6 +55,38 @@ export interface CreateFixedAssetDto {
   salvageValue?: number;
 }
 
+export interface UpdateFixedAssetDto {
+  name?: string;
+  description?: string;
+  purchaseDate?: string;
+  purchaseCost?: number;
+  supplierName?: string;
+  departmentId?: string;
+  condition?: FixedAssetCondition;
+  usefulLifeYears?: number;
+  salvageValue?: number;
+}
+
+export interface RunDepreciationDto {
+  /** 1-12. */
+  month: number;
+  /** Valid 4-digit year. */
+  year: number;
+}
+
+export interface AssetDepreciationEntry {
+  id: string;
+  assetId: string;
+  periodMonth: number;
+  periodYear: number;
+  depreciationAmount: number;
+  accumulatedDepreciation: number;
+  bookValue: number;
+  accruedBy: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface FixedAssetValuation {
   purchaseCost: number;
   salvageValue: number;

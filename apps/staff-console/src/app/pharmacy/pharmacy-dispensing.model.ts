@@ -25,7 +25,8 @@ export interface PharmacyDispensingOrderItem {
  */
 export interface PharmacyDispensing {
   id: string;
-  orderItemId: string;
+  orderItemId: string | null;
+  patientId?: string | null;
   inventoryItemId: string;
   dispensingNumber: string;
   quantity: string;

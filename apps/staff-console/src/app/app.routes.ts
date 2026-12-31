@@ -161,6 +161,11 @@ export const appRoutes: Route[] = [
         canActivate: [permissionGuard(Permissions.SSU_READ)],
       },
       {
+        path: 'marketing',
+        loadComponent: () => import('./marketing/marketing-list.js').then((m) => m.MarketingList),
+        canActivate: [permissionGuard(Permissions.MARKETING_READ)],
+      },
+      {
         path: 'admin/users',
         loadComponent: () => import('./users/user-list.js').then((m) => m.UserList),
         canActivate: [permissionGuard(Permissions.IDENTITY_ACCOUNTS_MANAGE)],

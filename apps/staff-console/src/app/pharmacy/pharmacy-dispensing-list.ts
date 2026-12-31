@@ -14,10 +14,11 @@ import { ToastModule } from 'primeng/toast';
 import { AuthService } from '@org/auth';
 import { EMPTY, Subject, catchError, forkJoin, of, switchMap } from 'rxjs';
 
-import { CreatePharmacyDispensingDto, PharmacyDispensingApiService } from './pharmacy-dispensing-api.service.js';
+import { CreatePharmacyDispensingDto, CreateWalkInSaleDto, PharmacyDispensingApiService } from './pharmacy-dispensing-api.service.js';
 import { DISPENSING_STATUSES, dispensingStatusSeverity, PendingPharmacyItem, PharmacyDispensing } from './pharmacy-dispensing.model.js';
 import { InventoryApiService, InventoryItem, InventoryItemCategory, InventoryItemSubCategory } from '../inventory/inventory-api.service.js';
 import { DirectoryResolverService } from '../directory/directory-resolver.service.js';
+import { PatientsApiService } from '../patients/patients-api.service.js';
 
 @Component({
   selector: 'hms-pharmacy-dispensing-list',
@@ -41,6 +42,7 @@ export class PharmacyDispensingList {
   private readonly pharmacyApi = inject(PharmacyDispensingApiService);
   private readonly inventoryApi = inject(InventoryApiService);
   private readonly directoryResolver = inject(DirectoryResolverService);
+  private readonly patientsApi = inject(PatientsApiService);
   private readonly messageService = inject(MessageService);
   readonly auth = inject(AuthService);
 
@@ -60,6 +62,16 @@ export class PharmacyDispensingList {
     quantity: 1,
   });
   readonly saving = signal(false);
+
+  readonly showWalkInModal = signal(false);
+  readonly walkInForm = signal<CreateWalkInSaleDto>({
+    patientId: '',
+    inventoryItemId: '',
+    quantity: 1,
+  });
+  readonly walkInSaving = signal(false);
+  readonly patientOptions = signal<{ label: string; value: string }[]>([]);
+  readonly patientsLoading = signal(false);
 
   readonly statuses = DISPENSING_STATUSES.map((s) => ({ label: s, value: s }));
   readonly statusSeverity = dispensingStatusSeverity;
@@ -94,7 +106,12 @@ export class PharmacyDispensingList {
           if (!categoryId) {
             return EMPTY;
           }
-          return this.inventoryApi.listSubCategories(categoryId).pipe(catchError(() => EMPTY));
+          return this.inventoryApi.listSubCategories(categoryId).pipe(
+            catchError(() => {
+              this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load sub-categories.' });
+              return EMPTY;
+            }),
+          );
         }),
         takeUntilDestroyed(),
       )
@@ -110,6 +127,7 @@ export class PharmacyDispensingList {
           return this.inventoryApi.listItemsBySubCategory(subCategoryId).pipe(
             catchError(() => {
               this.dialogInventoryItemsLoading.set(false);
+              this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load inventory items.' });
               return EMPTY;
             }),
           );
@@ -179,6 +197,7 @@ export class PharmacyDispensingList {
       error: () => {
         this.orderItemsLoading.set(false);
         this.orderItemOptions.set([]);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load pending order items.' });
       },
     });
   }
@@ -209,7 +228,10 @@ export class PharmacyDispensingList {
   private loadDialogCategories(): void {
     this.inventoryApi.listCategories().subscribe({
       next: (categories) => this.dialogCategories.set(categories),
-      error: () => this.dialogCategories.set([]),
+      error: () => {
+        this.dialogCategories.set([]);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load categories.' });
+      },
     });
   }
 
@@ -221,6 +243,7 @@ export class PharmacyDispensingList {
     this.categoryId.set(categoryId ?? '');
     this.subCategoryId.set('');
     this.createForm.set({ ...this.createForm(), inventoryItemId: '' });
+    this.walkInForm.set({ ...this.walkInForm(), inventoryItemId: '' });
     this.dialogSubCategories.set([]);
     this.dialogInventoryItems.set([]);
     this.categoryChangeTrigger.next(categoryId ?? '');
@@ -229,6 +252,7 @@ export class PharmacyDispensingList {
   onSubCategoryChange(subCategoryId: string | null): void {
     this.subCategoryId.set(subCategoryId ?? '');
     this.createForm.set({ ...this.createForm(), inventoryItemId: '' });
+    this.walkInForm.set({ ...this.walkInForm(), inventoryItemId: '' });
     this.dialogInventoryItems.set([]);
     this.subCategoryChangeTrigger.next(subCategoryId ?? '');
   }
@@ -254,6 +278,69 @@ export class PharmacyDispensingList {
       error: () => {
         this.saving.set(false);
         this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to create the dispensing.' });
+      },
+    });
+  }
+
+  openWalkInModal(): void {
+    this.walkInForm.set({ patientId: '', inventoryItemId: '', quantity: 1 });
+    this.categoryId.set('');
+    this.subCategoryId.set('');
+    this.dialogSubCategories.set([]);
+    this.dialogInventoryItems.set([]);
+    this.showWalkInModal.set(true);
+    this.loadDialogCategories();
+    if (this.auth.hasPermission('patients.read')) {
+      this.loadPatientOptions();
+    }
+  }
+
+  private loadPatientOptions(): void {
+    this.patientsLoading.set(true);
+    this.patientsApi.search({ page: 1, limit: 50 }).subscribe({
+      next: (res) => {
+        this.patientOptions.set(
+          res.data.map((p) => ({
+            label: `${p.firstName} ${p.lastName} (${p.patientNo})`,
+            value: p.id,
+          })),
+        );
+        this.patientsLoading.set(false);
+      },
+      error: () => {
+        this.patientsLoading.set(false);
+        this.patientOptions.set([]);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load patients.' });
+      },
+    });
+  }
+
+  onWalkInPatientChange(patientId: string | null): void {
+    this.walkInForm.set({ ...this.walkInForm(), patientId: (patientId ?? '').trim() });
+  }
+
+  onWalkInInventoryItemChange(inventoryItemId: string | null): void {
+    this.walkInForm.set({ ...this.walkInForm(), inventoryItemId: inventoryItemId ?? '' });
+  }
+
+  setWalkInQuantity(value: string): void {
+    const quantity = Number(value);
+    this.walkInForm.set({ ...this.walkInForm(), quantity: Number.isFinite(quantity) ? quantity : 0 });
+  }
+
+  submitWalkInSale(): void {
+    this.walkInSaving.set(true);
+    this.pharmacyApi.createWalkInSale(this.walkInForm()).subscribe({
+      next: () => {
+        this.walkInSaving.set(false);
+        this.showWalkInModal.set(false);
+        this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Walk-in sale recorded.' });
+        this.firstRecord.set(0);
+        this.load(0);
+      },
+      error: () => {
+        this.walkInSaving.set(false);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to record walk-in sale.' });
       },
     });
   }

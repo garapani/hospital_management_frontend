@@ -64,6 +64,23 @@ export interface CreatePatientDto {
   allowDuplicate?: boolean;
 }
 
+export interface CreatePortalInviteDto {
+  username: string;
+  email?: string;
+}
+
+export interface PortalInviteResult {
+  id: string;
+  accountType: 'patient';
+  username: string | null;
+  email: string | null;
+  displayName: string;
+  isActive: boolean;
+  needsPasswordUpdate: boolean;
+  patientId: string | null;
+  initialPassword: string;
+}
+
 export interface PaginatedResponse<T> {
   data: T[];
   meta: {
@@ -108,5 +125,9 @@ export class PatientsApiService {
 
   getIdLabelPdf(id: string) {
     return this.apiClient.getBlob(`/patients/${id}/id-label.pdf`);
+  }
+
+  inviteToPortal(id: string, data: CreatePortalInviteDto) {
+    return this.apiClient.post<PortalInviteResult>(`/patients/${id}/portal-invite`, data);
   }
 }

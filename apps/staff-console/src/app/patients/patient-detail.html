@@ -36,6 +36,9 @@
     </div>
     <div class="flex items-center gap-2 flex-wrap">
       <p-button label="Print ID Label" icon="pi pi-print" severity="secondary" [text]="true" [loading]="printingLabel()" (onClick)="printIdLabel()"></p-button>
+      @if (auth.hasPermission('patients.portal-invite')) {
+      <p-button label="Portal Invite" icon="pi pi-user-plus" severity="secondary" (onClick)="openPortalInviteModal()"></p-button>
+      }
       @if (auth.hasPermission('patients.update')) {
       <p-button label="Edit Profile" icon="pi pi-pencil" severity="secondary" (onClick)="openEditModal()"></p-button>
       }
@@ -923,6 +926,91 @@
     <div class="flex justify-end gap-2 mt-4">
       <p-button label="Close" severity="secondary" [text]="true" (onClick)="showRxPrintModal.set(false)"></p-button>
       <p-button label="Print Slip" icon="pi pi-print" (onClick)="printRxSlip()"></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Patient Portal Invite Modal -->
+<p-dialog
+  header="Patient Portal Invite"
+  [(visible)]="showPortalInviteModal"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+  styleClass="surface-modal"
+  (onHide)="closePortalInviteModal()"
+>
+  @if (portalInviteResult(); as invite) {
+  <div class="flex flex-col gap-4 py-4">
+    <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 flex items-start gap-2">
+      <i class="pi pi-exclamation-triangle text-amber-600 mt-0.5"></i>
+      <span>Share this one-time initial password with the patient now. It will not be shown again after you close this dialog.</span>
+    </div>
+    <div class="flex flex-col gap-1">
+      <span class="text-xs font-medium text-slate-500">Username</span>
+      <span class="font-mono text-sm font-semibold text-slate-900">{{ invite.username }}</span>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="portalInitialPassword" class="text-xs font-medium text-slate-500">One-time Initial Password</label>
+      <div class="flex items-center gap-2">
+        <input
+          id="portalInitialPassword"
+          pInputText
+          readonly
+          [value]="invite.initialPassword"
+          class="flex-1 font-mono text-sm bg-slate-50"
+        />
+        <p-button
+          [label]="portalPasswordCopied() ? 'Copied' : 'Copy'"
+          [icon]="portalPasswordCopied() ? 'pi pi-check' : 'pi pi-copy'"
+          severity="secondary"
+          (onClick)="copyPortalPassword()"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+  } @else {
+  <div class="flex flex-col gap-4 py-4">
+    <div class="flex flex-col gap-2">
+      <label for="portalUsername" class="text-sm font-medium text-slate-700">Username</label>
+      <input
+        id="portalUsername"
+        pInputText
+        [ngModel]="portalInviteForm().username"
+        (ngModelChange)="portalInviteForm.set({ ...portalInviteForm(), username: $event })"
+        placeholder="e.g. pmi-1001"
+        class="w-full"
+      />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="portalEmail" class="text-sm font-medium text-slate-700">Email (Optional)</label>
+      <input
+        id="portalEmail"
+        pInputText
+        [ngModel]="portalInviteForm().email"
+        (ngModelChange)="portalInviteForm.set({ ...portalInviteForm(), email: $event })"
+        placeholder="Defaults to patient's email"
+        class="w-full"
+      />
+      @if (!isValidEmail(portalInviteForm().email)) {
+      <span class="text-xs text-red-600">Enter a valid email address</span>
+      }
+    </div>
+  </div>
+  }
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      @if (portalInviteResult()) {
+      <p-button label="Done" (onClick)="closePortalInviteModal()"></p-button>
+      } @else {
+      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="closePortalInviteModal()"></p-button>
+      <p-button
+        label="Create Invite"
+        icon="pi pi-user-plus"
+        [loading]="portalInviteSaving()"
+        (onClick)="submitPortalInvite()"
+        [disabled]="!portalInviteForm().username.trim() || !isValidEmail(portalInviteForm().email)"
+      ></p-button>
+      }
     </div>
   </ng-template>
 </p-dialog>

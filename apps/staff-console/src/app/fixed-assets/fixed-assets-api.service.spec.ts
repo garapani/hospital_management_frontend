@@ -67,4 +67,56 @@ describe('FixedAssetsApiService', () => {
     service.getValuation('a1').subscribe();
     httpMock.expectOne('https://gateway.example/api/fixed-assets/a1/valuation').flush({});
   });
+
+  it('updates an asset via PATCH', () => {
+    const dto = { name: 'MRI Machine v2', condition: 'Under Repair' as const };
+    let result: unknown;
+    service.updateAsset('a1', dto).subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne('https://gateway.example/api/fixed-assets/a1');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual(dto);
+    const updated = { id: 'a1', ...dto };
+    req.flush(updated);
+    expect(result).toEqual(updated);
+  });
+
+  it('runs depreciation accrual for a period via POST', () => {
+    const dto = { month: 8, year: 2026 };
+    let result: unknown;
+    service.runDepreciation(dto).subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne('https://gateway.example/api/fixed-assets/depreciation/run');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(dto);
+    const entries = [{ id: 'd1', assetId: 'a1', periodMonth: 8, periodYear: 2026, depreciationAmount: 1000, accumulatedDepreciation: 1000, bookValue: 9000, accruedBy: 'u1' }];
+    req.flush(entries);
+    expect(result).toEqual(entries);
+  });
+
+  it('lists depreciation entries with provided params and omits undefined ones', () => {
+    service.listDepreciation({ page: 1, limit: 10 }).subscribe();
+
+    const emptyReq = httpMock.expectOne(
+      (r: HttpRequest<unknown>) => r.url === 'https://gateway.example/api/fixed-assets/depreciation',
+    );
+    expect(emptyReq.request.params.get('page')).toBe('1');
+    expect(emptyReq.request.params.get('limit')).toBe('10');
+    expect(emptyReq.request.params.has('assetId')).toBe(false);
+    expect(emptyReq.request.params.has('month')).toBe(false);
+    expect(emptyReq.request.params.has('year')).toBe(false);
+    emptyReq.flush({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } });
+
+    service.listDepreciation({ assetId: 'a1', month: 8, year: 2026, page: 2, limit: 5 }).subscribe();
+
+    const filteredReq = httpMock.expectOne(
+      (r: HttpRequest<unknown>) => r.url === 'https://gateway.example/api/fixed-assets/depreciation',
+    );
+    expect(filteredReq.request.params.get('assetId')).toBe('a1');
+    expect(filteredReq.request.params.get('month')).toBe('8');
+    expect(filteredReq.request.params.get('year')).toBe('2026');
+    expect(filteredReq.request.params.get('page')).toBe('2');
+    expect(filteredReq.request.params.get('limit')).toBe('5');
+    filteredReq.flush({ data: [], meta: { total: 0, page: 2, limit: 5, totalPages: 0 } });
+  });
 });

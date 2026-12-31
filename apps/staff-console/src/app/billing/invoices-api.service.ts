@@ -1,7 +1,18 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClientService } from '@org/api-client';
 import { Observable } from 'rxjs';
-import { CreateReturnDto, Invoice, InvoiceListResult, InvoiceReturn, InvoiceWithReturns, Payment, RecordPaymentDto } from './invoice.model.js';
+import {
+  ChargeCaptureResult,
+  CreateInvoiceDto,
+  CreateReturnDto,
+  Invoice,
+  InvoiceListResult,
+  InvoiceReturn,
+  InvoiceWithReturns,
+  Payment,
+  RecordPaymentDto,
+  ReRunChargeCaptureDto,
+} from './invoice.model.js';
 
 export interface ListInvoicesParams {
   patientId?: string;
@@ -12,6 +23,14 @@ export interface ListInvoicesParams {
 @Injectable({ providedIn: 'root' })
 export class InvoicesApiService {
   private readonly apiClient = inject(ApiClientService);
+
+  create(dto: CreateInvoiceDto): Observable<InvoiceWithReturns> {
+    return this.apiClient.post<InvoiceWithReturns>('/billing/invoices', dto);
+  }
+
+  captureCharge(dto: ReRunChargeCaptureDto): Observable<ChargeCaptureResult> {
+    return this.apiClient.post<ChargeCaptureResult>('/billing/invoices/charge-capture', dto);
+  }
 
   list(params: ListInvoicesParams = {}): Observable<InvoiceListResult> {
     const query: Record<string, string | number> = {};
