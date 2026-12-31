@@ -20,12 +20,10 @@
     "../../libs/auth/src/**/*.spec.ts",
     "../../libs/api-client/src/**/*.spec.ts"
   ],
-  "references": [
-    {
-      "path": "../../libs/auth/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/api-client/tsconfig.lib.json"
+  "references": [],
+  "nx": {
+    "sync": {
+      "ignoredDependencies": ["auth", "api-client"]
     }
-  ]
+  }
 }
