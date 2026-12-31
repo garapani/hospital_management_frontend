@@ -84,7 +84,7 @@ describe('AdmissionList', () => {
   });
 
   it('detects active filters and resets back to default view', async () => {
-    const { fixture, admissionsApi } = setup();
+    const { fixture } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
 

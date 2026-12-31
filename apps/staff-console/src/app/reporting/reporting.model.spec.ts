@@ -37,9 +37,9 @@ describe('reporting date and count helpers', () => {
     expect(
       eventTypeCount(
         [
-          { eventType: 'PaymentRecorded', count: 3 },
-          { eventType: 'OrderPlaced', count: 2 },
-          { eventType: 'PaymentRecorded', count: 5 },
+          { date: '2026-01-01', eventType: 'PaymentRecorded', count: 3 },
+          { date: '2026-01-02', eventType: 'OrderPlaced', count: 2 },
+          { date: '2026-01-02', eventType: 'PaymentRecorded', count: 5 },
         ],
         'PaymentRecorded',
       ),

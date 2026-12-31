@@ -148,7 +148,7 @@ describe('EncounterList', () => {
   });
 
   it('resets patient search via resetPatientSearch()', async () => {
-    const { fixture, patientsApi } = setup();
+    const { fixture } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -160,4 +160,3 @@ describe('EncounterList', () => {
     expect(fixture.componentInstance.patientResults()).toEqual([]);
   });
 });
-

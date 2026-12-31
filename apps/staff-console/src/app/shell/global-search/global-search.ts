@@ -97,7 +97,11 @@ export class GlobalSearchComponent {
   }
 
   toggle(): void {
-    this.open() ? this.close() : this.openPalette();
+    if (this.open()) {
+      this.close();
+    } else {
+      this.openPalette();
+    }
   }
 
   private openPalette(): void {

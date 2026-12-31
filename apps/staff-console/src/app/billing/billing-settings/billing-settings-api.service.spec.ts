@@ -34,13 +34,13 @@ describe('BillingSettingsApiService', () => {
 
     const req = httpMock.expectOne('https://gateway.example/api/billing/settings');
     expect(req.request.method).toBe('GET');
-    const body = { legalName: 'City Hospital', taxRate: 18 };
+    const body = { gstin: '29ABCDE1234F1Z5', stateCode: '29', hospitalLegalName: 'City Hospital' };
     req.flush(body);
     expect(result).toEqual(body);
   });
 
   it('updates billing settings via PATCH /billing/settings', () => {
-    const dto = { legalName: 'City Hospital Pvt Ltd' };
+    const dto = { hospitalLegalName: 'City Hospital Pvt Ltd' };
     let result: unknown;
     service.updateSettings(dto).subscribe((res) => (result = res));
 

@@ -32,10 +32,10 @@ describe('InsuranceApiService', () => {
     service.listPayers().subscribe();
     httpMock.expectOne('https://gateway.example/api/insurance/payers').flush([]);
 
-    service.createPayer({ name: 'Star Health' }).subscribe();
+    service.createPayer({ name: 'Star Health', type: 'Private' }).subscribe();
     const createReq = httpMock.expectOne('https://gateway.example/api/insurance/payers');
     expect(createReq.request.method).toBe('POST');
-    expect(createReq.request.body).toEqual({ name: 'Star Health' });
+    expect(createReq.request.body).toEqual({ name: 'Star Health', type: 'Private' });
     createReq.flush({});
   });
 

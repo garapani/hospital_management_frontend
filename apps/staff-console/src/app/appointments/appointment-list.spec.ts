@@ -141,7 +141,7 @@ describe('AppointmentList', () => {
   });
 
   it('detects active filters and resets back to default values', async () => {
-    const { fixture, appointmentsApi } = setup();
+    const { fixture } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -629,4 +629,3 @@ describe('AppointmentList', () => {
     });
   });
 });
-

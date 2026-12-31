@@ -88,7 +88,7 @@ describe('PurchaseOrderList', () => {
   });
 
   it('resets vendor filter via resetFilter()', async () => {
-    const { fixture, inventoryApi } = setup();
+    const { fixture } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
 

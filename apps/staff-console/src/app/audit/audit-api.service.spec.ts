@@ -29,7 +29,7 @@ describe('AuditApiService', () => {
   });
 
   it('searches audit records with only provided filters and pagination', () => {
-    service.search({ page: 1, limit: 20, tableName: 'patients', action: 'UPDATE' }).subscribe();
+    service.search({ page: 1, limit: 20, tableName: 'patients', action: 'update' }).subscribe();
 
     const req = httpMock.expectOne(
       (r: HttpRequest<unknown>) => r.url === 'https://gateway.example/api/audit',
@@ -38,7 +38,7 @@ describe('AuditApiService', () => {
     expect(req.request.params.get('page')).toBe('1');
     expect(req.request.params.get('limit')).toBe('20');
     expect(req.request.params.get('tableName')).toBe('patients');
-    expect(req.request.params.get('action')).toBe('UPDATE');
+    expect(req.request.params.get('action')).toBe('update');
     expect(req.request.params.has('startDate')).toBe(false);
     expect(req.request.params.has('recordId')).toBe(false);
     req.flush({ data: [], meta: { total: 0, page: 1, limit: 20, totalPages: 0 } });
