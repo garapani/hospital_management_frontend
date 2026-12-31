@@ -741,18 +741,21 @@ employee, departments→department; unmapped → raw recordId. Uses `shared/date
 
 ### reporting
 Operational metrics + event history. `reporting-api.service.ts`: `GET /reporting/dashboard/
-event-counts`; `GET /reporting/dashboard/revenue`; `GET /reporting/events` (eventType/page/limit —
-response `{items, total}`, **not** the usual `{data, meta}` envelope); exports `getBlob GET
-/reporting/events/export.csv|.pdf|.xlsx` (optional eventType) and `GET /reporting/dashboard/
-revenue/export.csv|.xlsx` (**no revenue PDF**). `reporting-dashboard.ts`: `<p-tabs>` Overview /
-Events; Overview = Total Events / Total Revenue stat cards + **two plain `p-table`s** (Events-by-
-Type counts, Revenue-by-Day) — not charts; Events tab = lazy table
+overview` (date-filtered KPI + series read model used by the screen); `GET /reporting/dashboard/
+event-counts`; `GET /reporting/dashboard/revenue`; `GET /reporting/events` (eventType/page/limit/
+from/to — response follows the shared `{data, meta}` envelope); conditional query params;
+exports `getBlob GET /reporting/events/export.csv|.pdf|.xlsx` (filters object: eventType/from/to)
+and `GET /reporting/dashboard/revenue/export.csv|.xlsx` (from/to, **no revenue PDF**).
+`reporting-dashboard.ts`: a date-range toolbar (local-calendar `yy-mm-dd` pickers) applies to the
+overview, event list, and all exports; `<p-tabs>` Overview / Events; Overview = four KPI cards
+(Total Events, Net Revenue, Admissions, Orders) plus Chart.js net-revenue line and horizontal
+event-mix bar charts (`p-chart`) and the type/revenue breakdown tables; Events tab = lazy table
 (`[lazyLoadOnInit]="false"`, constructor load) with Event type tag (`eventTypeSeverity`), Subject
 resolved via directory (`reportingEventSubjectRef`: patientId/invoiceId/toBedId → patient/invoice/
 bed, fallback raw entityId), payload `| json`, Occurred At, correlation id; export buttons —
 Events: CSV/PDF/Excel; Revenue: CSV/Excel → `downloadBlob`/`openPdfBlobInNewTab`; body gated
 `reporting.read`. `reporting.model.ts`: REPORTING_EVENT_TYPES = OrderPlaced, InvoiceCreated,
-PaymentRecorded, DepositReceived, PatientAdmitted, BedTransferred.
+PaymentRecorded, DepositReceived, InvoiceReturned, PatientAdmitted, BedTransferred.
 
 ---
 
