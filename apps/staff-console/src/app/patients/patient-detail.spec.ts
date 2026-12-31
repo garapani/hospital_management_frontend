@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { PatientDetail } from './patient-detail.js';
@@ -31,6 +31,7 @@ describe('PatientDetail', () => {
     permissions: string[],
     patientsApiOverrides: Partial<PatientsApiService> = {},
     vitalsApiOverrides: Partial<VitalsApiService> = {},
+    encountersApiOverrides: Partial<EncountersApiService> = {},
   ) {
     const patientsApi = {
       getById: jest.fn().mockReturnValue(of(patient)),
@@ -49,6 +50,7 @@ describe('PatientDetail', () => {
       updateNote: jest.fn().mockReturnValue(of({})),
       deleteDiagnosis: jest.fn().mockReturnValue(of({ success: true })),
       deletePrescription: jest.fn().mockReturnValue(of({ success: true })),
+      ...encountersApiOverrides,
     } as unknown as EncountersApiService;
     const appointmentsApi = {
       list: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })),
@@ -640,7 +642,7 @@ describe('PatientDetail', () => {
 
       fixture.componentInstance.patient.set(patient);
       jest.spyOn(window, 'open').mockReturnValue(null);
-      const printSpy = jest.spyOn(window, 'print').mockImplementation(() => {});
+      const printSpy = jest.spyOn(window, 'print').mockImplementation(() => undefined);
 
       fixture.componentInstance.printRxSlip();
 
@@ -739,6 +741,154 @@ describe('PatientDetail', () => {
       expect(fixture.componentInstance.portalInviteResult()).toBeNull();
     });
   });
+
+  describe('Accessibility', () => {
+    it('announces the patient loading state and hides the decorative spinner', () => {
+      const pendingPatient = new Subject<Patient>();
+      const { fixture } = setup([], { getById: jest.fn().mockReturnValue(pendingPatient.asObservable()) });
+
+      fixture.detectChanges();
+
+      const host = fixture.nativeElement as HTMLElement;
+      const status = host.querySelector('div[role="status"][aria-label="Loading patient profile"]');
+      expect(status).not.toBeNull();
+      expect(status?.querySelector('i.pi-spinner')?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('hides decorative icons in the allergy alert, demographics toggle and tab bar', async () => {
+      const { fixture } = setup([
+        'appointment.read',
+        'admission.read',
+        'vitals.read',
+        'encounter.read',
+        'billing.manage',
+      ]);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const host = fixture.nativeElement as HTMLElement;
+      const allergyAlertIcon = host.querySelector('div[role="alert"] i.pi-exclamation-triangle');
+      expect(allergyAlertIcon?.getAttribute('aria-hidden')).toBe('true');
+
+      const chevron = host.querySelector('button i.pi-chevron-down');
+      expect(chevron?.getAttribute('aria-hidden')).toBe('true');
+
+      const tabIcons = Array.from(host.querySelectorAll('p-tab i.pi'));
+      expect(tabIcons).toHaveLength(7);
+      expect(tabIcons.every((icon) => icon.getAttribute('aria-hidden') === 'true')).toBe(true);
+    });
+
+    it('announces the clinical notes loading state and hides its spinner', () => {
+      const pendingNotes = new Subject<{
+        data: ClinicalNote[];
+        meta: { total: number; page: number; limit: number; totalPages: number };
+      }>();
+      const { fixture } = setup(['encounter.read'], {}, {}, {
+        getNotesByPatient: jest.fn().mockReturnValue(pendingNotes.asObservable()),
+      });
+      fixture.detectChanges();
+      fixture.componentInstance.activeTab.set('notes');
+      fixture.detectChanges();
+
+      const host = fixture.nativeElement as HTMLElement;
+      const status = host.querySelector('div[role="status"][aria-label="Loading clinical notes"]');
+      expect(status).not.toBeNull();
+      expect(status?.querySelector('i.pi-spinner')?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('hides the empty-notes placeholder icon from assistive technology', async () => {
+      const { fixture } = setup(['encounter.read']);
+      fixture.detectChanges();
+      fixture.componentInstance.activeTab.set('notes');
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.querySelector('i.pi-file.text-4xl')?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('hides the lock icon beside a signed note from assistive technology', async () => {
+      const signedNote = {
+        id: 'note-1',
+        patientId: 'patient-1',
+        doctorId: 'doctor-1',
+        status: 'Signed',
+        createdAt: '2026-08-01T00:00:00Z',
+        updatedAt: '2026-08-01T00:00:00Z',
+      } as ClinicalNote;
+      const { fixture } = setup(['encounter.read', 'encounter.manage'], {}, {}, {
+        getNotesByPatient: jest.fn().mockReturnValue(
+          of({ data: [signedNote], meta: { total: 1, page: 1, limit: 200, totalPages: 1 } }),
+        ),
+      });
+      fixture.detectChanges();
+      fixture.componentInstance.activeTab.set('notes');
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.querySelector('span i.pi-lock')?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('associates the order-item Type, Priority and Description labels with their controls', () => {
+      const { fixture } = setup(['order.read', 'order.manage']);
+      fixture.detectChanges();
+      fixture.componentInstance.openOrderModal();
+      fixture.detectChanges();
+
+      const host = fixture.nativeElement as HTMLElement;
+      const labelFor = (text: string) =>
+        Array.from(host.querySelectorAll('label')).find((label) => label.textContent?.trim() === text);
+
+      expect(labelFor('Type')?.getAttribute('for')).toBe('orderItemType-0');
+      expect(labelFor('Priority')?.getAttribute('for')).toBe('orderItemPriority-0');
+      expect(labelFor('Description')?.getAttribute('for')).toBe('orderItemDesc-0');
+      expect(host.querySelector('#orderItemType-0')).not.toBeNull();
+      expect(host.querySelector('#orderItemPriority-0')).not.toBeNull();
+      expect(host.querySelector('#orderItemDesc-0')).not.toBeNull();
+    });
+
+    it('hides the allergy icon in the prescription slip preview', async () => {
+      const { fixture } = setup(['encounter.read']);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.showRxPrintModal.set(true);
+      fixture.detectChanges();
+
+      const host = fixture.nativeElement as HTMLElement;
+      const slipIcon = host.querySelector('#rx-slip-content i.pi-exclamation-triangle');
+      expect(slipIcon?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('marks the one-time password warning as an alert and hides its icon', async () => {
+      const inviteResponse = {
+        id: 'acc-1',
+        accountType: 'patient' as const,
+        username: 'pmi-1',
+        email: 'jane@example.com',
+        displayName: 'Jane Doe',
+        isActive: true,
+        needsPasswordUpdate: true,
+        patientId: 'patient-1',
+        initialPassword: 'OneTimeSecretPassword!',
+      };
+      const { fixture } = setup(['patients.portal-invite'], {
+        inviteToPortal: jest.fn().mockReturnValue(of(inviteResponse)),
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.openPortalInviteModal();
+      fixture.componentInstance.submitPortalInvite();
+      fixture.detectChanges();
+
+      const host = fixture.nativeElement as HTMLElement;
+      const inviteAlert = Array.from(host.querySelectorAll('[role="alert"]')).find((element) =>
+        element.textContent?.includes('one-time initial password'),
+      );
+      expect(inviteAlert).toBeDefined();
+      expect(inviteAlert?.querySelector('i.pi-exclamation-triangle')?.getAttribute('aria-hidden')).toBe('true');
+    });
+  });
 });
-
-
