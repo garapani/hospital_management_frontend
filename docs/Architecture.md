@@ -204,6 +204,14 @@ root singletons). Layering:
 Canonical example: `billing/invoice-list/invoice-list.ts` (list) and
 `billing/invoices-api.service.ts` (wrapper).
 
+**API contract check:** every literal `this.apiClient.<method>('...')` call in a
+`*-api.service.ts` must match a method+path operation in the live NestJS Swagger document. From the
+sibling backend checkout (with its normal DB env):
+`pnpm exec nx run api:openapi-contract`. `getBlob` counts as GET; `/api` is stripped because
+`API_BASE_URL` carries it; non-literal path arguments fail the check rather than being skipped. The
+check is operation-level only — Swagger DTO schemas currently have no field metadata, so it does
+not yet verify request/response property shapes. See backend `Development-Standards.md` §145.
+
 Server-paginated `p-table` pattern (canonical: `billing/invoice-list/invoice-list.html` +
 `invoice-list.ts`): template sets `[lazyLoadOnInit]="false"` and `(onLazyLoad)`, component computes
 page from the event (`floor(first / rows) + 1`), calls the service, and **triggers the first load

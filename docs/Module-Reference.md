@@ -330,15 +330,23 @@ constructor); self-provides `MessageService`/`ConfirmationService` + local `<p-t
 Patient Master Index + full patient chart. `patients-api.service.ts` (complete):
 `GET /patients` (named `search`; `page/limit` + conditional `q/phoneNumber/patientNo`) →
 `PaginatedResponse<Patient>`; `GET /patients/:id`; `POST /patients` (`CreatePatientDto` has
-`allowDuplicate?: boolean`); `PATCH /patients/:id`; `POST /patients/check-duplicates` →
-`Patient[]`; `getBlob GET /patients/:id/id-label.pdf` (`getIdLabelPdf`).
+`allowDuplicate?: boolean` and optional `consents`); `PATCH /patients/:id`;
+`POST /patients/check-duplicates` → `Patient[]`; `getBlob GET /patients/:id/id-label.pdf`
+(`getIdLabelPdf`); `GET /patients/:id/consents` (`getConsents` → `PatientConsent[]` and
+`PUT /patients/:id/consents` (`updateConsents`) for DPDP Registration/Treatment/Marketing
+decisions.
 - `patient-list.ts` (`PatientList`): lazy `p-table` (`[lazyLoadOnInit]="false"`; **first load in
   `ngOnInit`, not the constructor** — the exception to the convention); single free-text `q` search;
-  Register Patient dialog (demographics + optional insurance provider/policy + govt ID) gated
+  Register Patient dialog (demographics + optional insurance provider/policy + govt ID + three
+  explicit DPDP consent checkboxes, all unchecked by default) gated
   `patients.create`; duplicate-check flow — submit first POSTs `/patients/check-duplicates`; on
   matches an amber "Possible Duplicate Found" panel lists them (View Profile links) with "Register
   as New Patient Anyway" (re-submits with `allowDuplicate: true`); a failed check warns and
-  proceeds.
+  proceeds. Patient rows with `patients.update` also have a shield action opening the consent
+  management dialog: loads stored decisions/timestamps, saves all three purposes via PUT, and
+  closes without allowing edits if the load fails (so an empty state can't be mistaken for
+  withdrawal). Consent helpers/display copy live in `patient.model.ts`
+  (`PATIENT_CONSENT_OPTIONS`, `consentDecisionMap`, `consentDecisionPayload`).
 - `patient-detail.ts` (`PatientDetail`): demographics + tabbed chart (`<p-tabs>`: Appointments,
   Admissions, Vitals, Notes, Diagnoses, Prescriptions, Billing & Orders); subscribes
   `route.paramMap`; each tab loads its downstream service gated by the matching permission
