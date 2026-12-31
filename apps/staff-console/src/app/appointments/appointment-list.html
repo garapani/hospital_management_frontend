@@ -7,6 +7,7 @@
     <div class="flex items-center gap-2 flex-wrap">
       <p-button label="Schedule" icon="pi pi-calendar" severity="secondary" (onClick)="openScheduleModal()"></p-button>
       @if (auth.hasPermission('appointment.manage')) {
+      <p-button label="Shifts & Leaves" icon="pi pi-clock" severity="secondary" (onClick)="openAvailabilityModal()"></p-button>
       <p-button label="New Appointment" icon="pi pi-plus" (onClick)="openCreateModal()"></p-button>
       }
     </div>
@@ -368,14 +369,24 @@
           {{ ds.bookedSlots.length }} / {{ ds.totalSlots }} slots booked
         </span>
         <p-tag
-          [value]="ds.available ? 'Available' : 'Full'"
-          [severity]="ds.available ? 'success' : 'danger'"
+          [value]="ds.onLeave ? 'On Leave' : (ds.available ? 'Available' : 'Full')"
+          [severity]="ds.onLeave ? 'warn' : (ds.available ? 'success' : 'danger')"
           [rounded]="true"
         ></p-tag>
       </div>
       <div class="text-xs text-slate-500">
         {{ ds.totalSlots - ds.bookedSlots.length > 0 ? (ds.totalSlots - ds.bookedSlots.length) + ' slots remaining' : 'No slots remaining' }}
       </div>
+      @if (ds.availableSlots && ds.availableSlots.length > 0) {
+      <div>
+        <div class="text-xs font-medium text-slate-600 mb-1.5">Available Slots</div>
+        <div class="flex flex-wrap gap-1.5">
+          @for (slot of ds.availableSlots; track slot) {
+          <span class="font-mono text-xs px-2 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-700">{{ slot }}</span>
+          }
+        </div>
+      </div>
+      }
       @if (ds.bookedSlots.length > 0) {
       <div>
         <div class="text-xs font-medium text-slate-600 mb-1.5">Booked Slots</div>
@@ -423,6 +434,155 @@
         [disabled]="scheduleMode() === 'doctor' ? !scheduleDoctorId() : !scheduleDepartmentId()"
         (onClick)="loadSchedule()"
       ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Doctor Working Hours & Leaves Modal -->
+<p-dialog header="Doctor Working Hours & Leaves" [(visible)]="showAvailabilityModal" [modal]="true" [style]="{ width: '640px', maxWidth: '95vw' }" styleClass="surface-modal">
+  <div class="flex flex-col gap-4 py-2">
+    <div class="flex flex-col gap-2">
+      <label for="availDoctor" class="text-sm font-medium text-slate-700">Doctor</label>
+      <p-select
+        inputId="availDoctor"
+        [options]="doctorOptions()"
+        [ngModel]="availabilityDoctorId()"
+        (ngModelChange)="availabilityDoctorId.set($event ?? ''); loadAvailability()"
+        placeholder="Select doctor"
+        [showClear]="true"
+        [filter]="true"
+        filterPlaceholder="Search doctors"
+        styleClass="w-full"
+        [appendTo]="'body'"
+      ></p-select>
+    </div>
+
+    @if (availabilityDoctorId()) {
+    <p-tabs value="shifts">
+      <p-tablist>
+        <p-tab value="shifts">Working Hours</p-tab>
+        <p-tab value="leaves">Leaves</p-tab>
+      </p-tablist>
+      <p-tabpanels>
+        <p-tabpanel value="shifts">
+          <div class="flex flex-col gap-4 pt-3">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <div class="flex flex-col gap-1">
+                <label for="shiftDay" class="text-xs font-medium text-slate-700">Day</label>
+                <p-select
+                  inputId="shiftDay"
+                  [options]="dayOfWeekOptions"
+                  [ngModel]="workingHoursForm().dayOfWeek"
+                  (ngModelChange)="workingHoursForm.set({ ...workingHoursForm(), dayOfWeek: $event })"
+                  styleClass="w-full"
+                  [appendTo]="'body'"
+                ></p-select>
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="shiftStart" class="text-xs font-medium text-slate-700">Start</label>
+                <input id="shiftStart" pInputText type="time" [ngModel]="workingHoursForm().startTime" (ngModelChange)="workingHoursForm.set({ ...workingHoursForm(), startTime: $event })" class="w-full" />
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="shiftEnd" class="text-xs font-medium text-slate-700">End</label>
+                <input id="shiftEnd" pInputText type="time" [ngModel]="workingHoursForm().endTime" (ngModelChange)="workingHoursForm.set({ ...workingHoursForm(), endTime: $event })" class="w-full" />
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="shiftDuration" class="text-xs font-medium text-slate-700">Slot (min)</label>
+                <p-inputNumber inputId="shiftDuration" [ngModel]="workingHoursForm().slotDurationMinutes" (ngModelChange)="workingHoursForm.set({ ...workingHoursForm(), slotDurationMinutes: $event ?? 30 })" [min]="5" [max]="240" styleClass="w-full"></p-inputNumber>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <p-button label="Add / Update Shift" icon="pi pi-plus" size="small" [loading]="workingHoursSaving()" [disabled]="!workingHoursForm().startTime || !workingHoursForm().endTime" (onClick)="submitWorkingHours()"></p-button>
+            </div>
+
+            <p-table [value]="workingHours()" [loading]="availabilityLoading()" styleClass="p-datatable-sm p-datatable-gridlines">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th class="table-header-cell">Day</th>
+                  <th class="table-header-cell">Hours</th>
+                  <th class="table-header-cell">Slot</th>
+                  <th class="table-header-cell w-20">Actions</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-shift>
+                <tr>
+                  <td>{{ dayLabel(shift.dayOfWeek) }}</td>
+                  <td class="font-mono text-xs">{{ shift.startTime }} – {{ shift.endTime }}</td>
+                  <td>{{ shift.slotDurationMinutes }} min</td>
+                  <td>
+                    <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small" ariaLabel="Remove shift" (onClick)="removeWorkingHours(shift)"></p-button>
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="4" class="text-center p-4 text-xs text-slate-500">No custom shifts configured (uses default 8h / 30m schedule).</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabpanel>
+
+        <p-tabpanel value="leaves">
+          <div class="flex flex-col gap-4 pt-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <div class="flex flex-col gap-1">
+                <label for="leaveDate" class="text-xs font-medium text-slate-700">Date</label>
+                <input id="leaveDate" pInputText type="date" [ngModel]="leaveForm().leaveDate" (ngModelChange)="leaveForm.set({ ...leaveForm(), leaveDate: $event })" class="w-full" />
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="leaveStart" class="text-xs font-medium text-slate-700">Start (Optional)</label>
+                <input id="leaveStart" pInputText type="time" [ngModel]="leaveForm().startTime" (ngModelChange)="leaveForm.set({ ...leaveForm(), startTime: $event })" class="w-full" />
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="leaveEnd" class="text-xs font-medium text-slate-700">End (Optional)</label>
+                <input id="leaveEnd" pInputText type="time" [ngModel]="leaveForm().endTime" (ngModelChange)="leaveForm.set({ ...leaveForm(), endTime: $event })" class="w-full" />
+              </div>
+            </div>
+            <div class="flex gap-2 items-end">
+              <div class="flex flex-col gap-1 flex-1">
+                <label for="leaveReason" class="text-xs font-medium text-slate-700">Reason (Optional)</label>
+                <input id="leaveReason" pInputText [ngModel]="leaveForm().reason" (ngModelChange)="leaveForm.set({ ...leaveForm(), reason: $event })" placeholder="e.g. Conference, personal leave" class="w-full" />
+              </div>
+              <p-button label="Add Leave" icon="pi pi-plus" size="small" [loading]="leaveSaving()" [disabled]="!leaveForm().leaveDate" (onClick)="submitLeave()"></p-button>
+            </div>
+
+            <p-table [value]="doctorLeaves()" [loading]="availabilityLoading()" styleClass="p-datatable-sm p-datatable-gridlines">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th class="table-header-cell">Date</th>
+                  <th class="table-header-cell">Time</th>
+                  <th class="table-header-cell">Reason</th>
+                  <th class="table-header-cell w-20">Actions</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-leave>
+                <tr>
+                  <td class="font-mono text-xs">{{ leave.leaveDate }}</td>
+                  <td class="font-mono text-xs">{{ leave.startTime && leave.endTime ? leave.startTime + ' – ' + leave.endTime : 'Full day' }}</td>
+                  <td>{{ leave.reason || '—' }}</td>
+                  <td>
+                    <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small" ariaLabel="Remove leave" (onClick)="removeLeave(leave)"></p-button>
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="4" class="text-center p-4 text-xs text-slate-500">No leaves recorded for this doctor.</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+    } @else {
+    <div class="text-center py-6 text-sm text-slate-500">Select a doctor to manage working hours and leaves.</div>
+    }
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end mt-4">
+      <p-button label="Close" severity="secondary" [text]="true" (onClick)="showAvailabilityModal.set(false)"></p-button>
     </div>
   </ng-template>
 </p-dialog>

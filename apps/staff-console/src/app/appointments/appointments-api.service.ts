@@ -60,6 +60,46 @@ export interface DoctorSchedule {
   available: boolean;
   bookedSlots: string[];
   totalSlots: number;
+  availableSlots?: string[];
+  onLeave?: boolean;
+}
+
+export interface DoctorWorkingHours {
+  id: string;
+  doctorId: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  slotDurationMinutes: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpsertDoctorWorkingHoursDto {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  slotDurationMinutes?: number;
+  isActive?: boolean;
+}
+
+export interface DoctorLeave {
+  id: string;
+  doctorId: string;
+  leaveDate: string;
+  startTime: string | null;
+  endTime: string | null;
+  reason: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateDoctorLeaveDto {
+  leaveDate: string;
+  startTime?: string;
+  endTime?: string;
+  reason?: string;
 }
 
 export interface DepartmentSchedule {
@@ -134,5 +174,29 @@ export class AppointmentsApiService {
     return this.apiClient.get<DepartmentSchedule>(`/appointments/departments/${departmentId}/schedule`, {
       params: { date },
     });
+  }
+
+  getDoctorWorkingHours(doctorId: string) {
+    return this.apiClient.get<DoctorWorkingHours[]>(`/appointments/doctors/${doctorId}/working-hours`);
+  }
+
+  upsertDoctorWorkingHours(doctorId: string, dto: UpsertDoctorWorkingHoursDto) {
+    return this.apiClient.post<DoctorWorkingHours>(`/appointments/doctors/${doctorId}/working-hours`, dto);
+  }
+
+  deleteDoctorWorkingHours(doctorId: string, scheduleId: string) {
+    return this.apiClient.delete<{ success: boolean }>(`/appointments/doctors/${doctorId}/working-hours/${scheduleId}`);
+  }
+
+  getDoctorLeaves(doctorId: string) {
+    return this.apiClient.get<DoctorLeave[]>(`/appointments/doctors/${doctorId}/leaves`);
+  }
+
+  createDoctorLeave(doctorId: string, dto: CreateDoctorLeaveDto) {
+    return this.apiClient.post<DoctorLeave>(`/appointments/doctors/${doctorId}/leaves`, dto);
+  }
+
+  deleteDoctorLeave(doctorId: string, leaveId: string) {
+    return this.apiClient.delete<{ success: boolean }>(`/appointments/doctors/${doctorId}/leaves/${leaveId}`);
   }
 }

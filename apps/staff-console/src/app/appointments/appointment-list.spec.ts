@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { AppointmentList } from './appointment-list.js';
 import { AppointmentsApiService, Appointment } from './appointments-api.service.js';
@@ -38,6 +38,12 @@ describe('AppointmentList', () => {
       markNoShow: jest.fn().mockReturnValue(of({ id: 'appt-1', status: 'NoShow' })),
       getDoctorSchedule: jest.fn().mockReturnValue(of({ available: true, bookedSlots: ['09:00'], totalSlots: 16 })),
       getDepartmentSchedule: jest.fn().mockReturnValue(of({ maxCapacity: 20, currentBookings: 5, available: true })),
+      getDoctorWorkingHours: jest.fn().mockReturnValue(of([])),
+      upsertDoctorWorkingHours: jest.fn().mockReturnValue(of({ id: 'sched-1', doctorId: 'doc-1', dayOfWeek: 1, startTime: '09:00', endTime: '17:00', slotDurationMinutes: 30, isActive: true })),
+      deleteDoctorWorkingHours: jest.fn().mockReturnValue(of({ success: true })),
+      getDoctorLeaves: jest.fn().mockReturnValue(of([])),
+      createDoctorLeave: jest.fn().mockReturnValue(of({ id: 'leave-1', doctorId: 'doc-1', leaveDate: '2026-08-20', startTime: null, endTime: null, reason: 'Conference' })),
+      deleteDoctorLeave: jest.fn().mockReturnValue(of({ success: true })),
     } as unknown as AppointmentsApiService;
     const usersApi = {
       listDirectory: jest.fn().mockReturnValue(of(overrides.doctors ?? [])),
@@ -65,6 +71,7 @@ describe('AppointmentList', () => {
       providers: [
         provideRouter([]),
         MessageService,
+        ConfirmationService,
         { provide: AppointmentsApiService, useValue: appointmentsApi },
         { provide: UsersApiService, useValue: usersApi },
         { provide: MasterDataApiService, useValue: masterDataApi },
@@ -403,6 +410,7 @@ describe('AppointmentList', () => {
       providers: [
         provideRouter([]),
         MessageService,
+        ConfirmationService,
         { provide: AppointmentsApiService, useValue: { list: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 20, totalPages: 0 } })) } },
         { provide: UsersApiService, useValue: usersApi },
         { provide: MasterDataApiService, useValue: masterDataApi },
@@ -559,6 +567,65 @@ describe('AppointmentList', () => {
 
       expect(fixture.componentInstance.scheduleLoading()).toBe(false);
       expect(fixture.componentInstance.doctorSchedule()).toBeNull();
+    });
+  });
+
+  describe('working hours & leaves dialog', () => {
+    it('loads working hours and leaves when opened with a doctor filter', async () => {
+      const { fixture, appointmentsApi } = setup();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.doctorIdFilter.set('doc-1');
+      fixture.componentInstance.openAvailabilityModal();
+
+      expect(fixture.componentInstance.showAvailabilityModal()).toBe(true);
+      expect(appointmentsApi.getDoctorWorkingHours).toHaveBeenCalledWith('doc-1');
+      expect(appointmentsApi.getDoctorLeaves).toHaveBeenCalledWith('doc-1');
+    });
+
+    it('saves working hours and creates a full-day leave (omitting blank start/end)', async () => {
+      const { fixture, appointmentsApi } = setup();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.availabilityDoctorId.set('doc-1');
+      fixture.componentInstance.workingHoursForm.set({ dayOfWeek: 2, startTime: '08:00', endTime: '14:00', slotDurationMinutes: 20, isActive: true });
+      fixture.componentInstance.submitWorkingHours();
+      expect(appointmentsApi.upsertDoctorWorkingHours).toHaveBeenCalledWith('doc-1', {
+        dayOfWeek: 2,
+        startTime: '08:00',
+        endTime: '14:00',
+        slotDurationMinutes: 20,
+        isActive: true,
+      });
+
+      fixture.componentInstance.leaveForm.set({ leaveDate: '2026-08-20', startTime: '', endTime: '', reason: ' Conference ' });
+      fixture.componentInstance.submitLeave();
+      expect(appointmentsApi.createDoctorLeave).toHaveBeenCalledWith('doc-1', {
+        leaveDate: '2026-08-20',
+        reason: 'Conference',
+      });
+    });
+
+    it('removes a shift and leave after confirmation', async () => {
+      const { fixture, appointmentsApi } = setup();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const confirmService = fixture.debugElement.injector.get(ConfirmationService);
+      const confirmSpy = jest.spyOn(confirmService, 'confirm').mockImplementation((c) => {
+        c.accept?.();
+        return confirmService;
+      });
+
+      fixture.componentInstance.availabilityDoctorId.set('doc-1');
+      fixture.componentInstance.removeWorkingHours({ id: 'sched-1', dayOfWeek: 1, startTime: '09:00', endTime: '17:00' } as never);
+      expect(appointmentsApi.deleteDoctorWorkingHours).toHaveBeenCalledWith('doc-1', 'sched-1');
+
+      fixture.componentInstance.removeLeave({ id: 'leave-1', leaveDate: '2026-08-20' } as never);
+      expect(appointmentsApi.deleteDoctorLeave).toHaveBeenCalledWith('doc-1', 'leave-1');
+      expect(confirmSpy).toHaveBeenCalledTimes(2);
     });
   });
 });

@@ -124,4 +124,42 @@ describe('AppointmentsApiService', () => {
     req.flush(schedule);
     expect(result).toEqual(schedule);
   });
+
+  it('lists, upserts, and deletes doctor working hours', () => {
+    service.getDoctorWorkingHours('doc-1').subscribe();
+    const listReq = httpMock.expectOne('https://gateway.example/api/appointments/doctors/doc-1/working-hours');
+    expect(listReq.request.method).toBe('GET');
+    listReq.flush([]);
+
+    const dto = { dayOfWeek: 1, startTime: '09:00', endTime: '17:00', slotDurationMinutes: 30 };
+    service.upsertDoctorWorkingHours('doc-1', dto).subscribe();
+    const postReq = httpMock.expectOne('https://gateway.example/api/appointments/doctors/doc-1/working-hours');
+    expect(postReq.request.method).toBe('POST');
+    expect(postReq.request.body).toEqual(dto);
+    postReq.flush({ id: 'sched-1', doctorId: 'doc-1', ...dto, isActive: true });
+
+    service.deleteDoctorWorkingHours('doc-1', 'sched-1').subscribe();
+    const delReq = httpMock.expectOne('https://gateway.example/api/appointments/doctors/doc-1/working-hours/sched-1');
+    expect(delReq.request.method).toBe('DELETE');
+    delReq.flush({ success: true });
+  });
+
+  it('lists, creates, and deletes doctor leaves', () => {
+    service.getDoctorLeaves('doc-1').subscribe();
+    const listReq = httpMock.expectOne('https://gateway.example/api/appointments/doctors/doc-1/leaves');
+    expect(listReq.request.method).toBe('GET');
+    listReq.flush([]);
+
+    const dto = { leaveDate: '2026-08-20', reason: 'Conference' };
+    service.createDoctorLeave('doc-1', dto).subscribe();
+    const postReq = httpMock.expectOne('https://gateway.example/api/appointments/doctors/doc-1/leaves');
+    expect(postReq.request.method).toBe('POST');
+    expect(postReq.request.body).toEqual(dto);
+    postReq.flush({ id: 'leave-1', doctorId: 'doc-1', ...dto, startTime: null, endTime: null });
+
+    service.deleteDoctorLeave('doc-1', 'leave-1').subscribe();
+    const delReq = httpMock.expectOne('https://gateway.example/api/appointments/doctors/doc-1/leaves/leave-1');
+    expect(delReq.request.method).toBe('DELETE');
+    delReq.flush({ success: true });
+  });
 });

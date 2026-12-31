@@ -9,7 +9,9 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { SelectButtonModule } from 'primeng/selectbutton';
-import { MessageService } from 'primeng/api';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { TabsModule } from 'primeng/tabs';
+import { MessageService, ConfirmationService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { ApiError } from '@org/api-client';
 
@@ -17,8 +19,12 @@ import {
   AppointmentsApiService,
   Appointment,
   CreateAppointmentDto,
+  CreateDoctorLeaveDto,
+  DoctorLeave,
   DoctorSchedule,
+  DoctorWorkingHours,
   DepartmentSchedule,
+  UpsertDoctorWorkingHoursDto,
 } from './appointments-api.service.js';
 import { appointmentDisplayName, appointmentStatusSeverity, APPOINTMENT_STATUSES, APPOINTMENT_TYPES } from './appointment.model.js';
 import { todayLocal as today } from '../shared/date.util.js';
@@ -58,6 +64,8 @@ function emptyCreateForm(defaults: Partial<CreateAppointmentDto> = {}): CreateAp
     InputTextModule,
     SelectModule,
     SelectButtonModule,
+    InputNumberModule,
+    TabsModule,
   ],
   templateUrl: './appointment-list.html',
 })
@@ -68,6 +76,7 @@ export class AppointmentList {
   private readonly patientsApi = inject(PatientsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly messageService = inject(MessageService);
+  private readonly confirmationService = inject(ConfirmationService);
   readonly auth = inject(AuthService);
 
   readonly appointments = signal<Appointment[]>([]);
@@ -131,6 +140,37 @@ export class AppointmentList {
   readonly scheduleLoading = signal(false);
   readonly doctorSchedule = signal<DoctorSchedule | null>(null);
   readonly departmentSchedule = signal<DepartmentSchedule | null>(null);
+
+  // Doctor Working Hours & Leaves management dialog
+  readonly dayOfWeekOptions = [
+    { label: 'Sunday', value: 0 },
+    { label: 'Monday', value: 1 },
+    { label: 'Tuesday', value: 2 },
+    { label: 'Wednesday', value: 3 },
+    { label: 'Thursday', value: 4 },
+    { label: 'Friday', value: 5 },
+    { label: 'Saturday', value: 6 },
+  ];
+  readonly showAvailabilityModal = signal(false);
+  readonly availabilityDoctorId = signal('');
+  readonly availabilityLoading = signal(false);
+  readonly workingHours = signal<DoctorWorkingHours[]>([]);
+  readonly workingHoursForm = signal<UpsertDoctorWorkingHoursDto>({
+    dayOfWeek: 1,
+    startTime: '09:00',
+    endTime: '17:00',
+    slotDurationMinutes: 30,
+    isActive: true,
+  });
+  readonly workingHoursSaving = signal(false);
+  readonly doctorLeaves = signal<DoctorLeave[]>([]);
+  readonly leaveForm = signal<CreateDoctorLeaveDto>({
+    leaveDate: today(),
+    startTime: '',
+    endTime: '',
+    reason: '',
+  });
+  readonly leaveSaving = signal(false);
 
   constructor() {
     const currentUserId = this.auth.currentUser?.()?.sub;
@@ -533,5 +573,135 @@ export class AppointmentList {
         },
       });
     }
+  }
+
+  dayLabel(dayOfWeek: number): string {
+    return this.dayOfWeekOptions.find((d) => d.value === dayOfWeek)?.label ?? String(dayOfWeek);
+  }
+
+  openAvailabilityModal(): void {
+    this.availabilityDoctorId.set(this.doctorIdFilter() || '');
+    this.workingHours.set([]);
+    this.doctorLeaves.set([]);
+    this.workingHoursForm.set({ dayOfWeek: 1, startTime: '09:00', endTime: '17:00', slotDurationMinutes: 30, isActive: true });
+    this.leaveForm.set({ leaveDate: today(), startTime: '', endTime: '', reason: '' });
+    this.showAvailabilityModal.set(true);
+    if (this.availabilityDoctorId()) {
+      this.loadAvailability();
+    }
+  }
+
+  loadAvailability(): void {
+    const doctorId = this.availabilityDoctorId();
+    if (!doctorId) {
+      this.workingHours.set([]);
+      this.doctorLeaves.set([]);
+      return;
+    }
+    this.availabilityLoading.set(true);
+    this.appointmentsApi.getDoctorWorkingHours(doctorId).subscribe({
+      next: (hours) => {
+        this.workingHours.set(hours);
+        this.availabilityLoading.set(false);
+      },
+      error: () => {
+        this.availabilityLoading.set(false);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load working hours.' });
+      },
+    });
+    this.appointmentsApi.getDoctorLeaves(doctorId).subscribe({
+      next: (leaves) => this.doctorLeaves.set(leaves),
+      error: () => {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load doctor leaves.' });
+      },
+    });
+  }
+
+  submitWorkingHours(): void {
+    const doctorId = this.availabilityDoctorId();
+    const form = this.workingHoursForm();
+    if (!doctorId || !form.startTime || !form.endTime) return;
+
+    this.workingHoursSaving.set(true);
+    this.appointmentsApi.upsertDoctorWorkingHours(doctorId, form).subscribe({
+      next: () => {
+        this.workingHoursSaving.set(false);
+        this.messageService.add({ severity: 'success', summary: 'Saved', detail: 'Working hours saved.' });
+        this.loadAvailability();
+      },
+      error: (err: ApiError) => {
+        this.workingHoursSaving.set(false);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: err.message || 'Failed to save working hours.' });
+      },
+    });
+  }
+
+  removeWorkingHours(schedule: DoctorWorkingHours): void {
+    const doctorId = this.availabilityDoctorId();
+    if (!doctorId) return;
+    this.confirmationService.confirm({
+      header: 'Remove Shift',
+      message: `Remove ${this.dayLabel(schedule.dayOfWeek)} (${schedule.startTime}–${schedule.endTime}) shift?`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonProps: { label: 'Remove', severity: 'danger' },
+      rejectButtonProps: { label: 'Cancel', severity: 'secondary', outlined: true },
+      accept: () => {
+        this.appointmentsApi.deleteDoctorWorkingHours(doctorId, schedule.id).subscribe({
+          next: () => {
+            this.messageService.add({ severity: 'success', summary: 'Removed', detail: 'Shift removed.' });
+            this.loadAvailability();
+          },
+          error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to remove shift.' }),
+        });
+      },
+    });
+  }
+
+  submitLeave(): void {
+    const doctorId = this.availabilityDoctorId();
+    const form = this.leaveForm();
+    if (!doctorId || !form.leaveDate) return;
+
+    const payload: CreateDoctorLeaveDto = {
+      leaveDate: form.leaveDate,
+      ...(form.startTime ? { startTime: form.startTime } : {}),
+      ...(form.endTime ? { endTime: form.endTime } : {}),
+      ...(form.reason?.trim() ? { reason: form.reason.trim() } : {}),
+    };
+
+    this.leaveSaving.set(true);
+    this.appointmentsApi.createDoctorLeave(doctorId, payload).subscribe({
+      next: () => {
+        this.leaveSaving.set(false);
+        this.leaveForm.set({ leaveDate: today(), startTime: '', endTime: '', reason: '' });
+        this.messageService.add({ severity: 'success', summary: 'Saved', detail: 'Leave recorded.' });
+        this.loadAvailability();
+      },
+      error: (err: ApiError) => {
+        this.leaveSaving.set(false);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: err.message || 'Failed to record leave.' });
+      },
+    });
+  }
+
+  removeLeave(leave: DoctorLeave): void {
+    const doctorId = this.availabilityDoctorId();
+    if (!doctorId) return;
+    this.confirmationService.confirm({
+      header: 'Remove Leave',
+      message: `Remove leave on ${leave.leaveDate}?`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonProps: { label: 'Remove', severity: 'danger' },
+      rejectButtonProps: { label: 'Cancel', severity: 'secondary', outlined: true },
+      accept: () => {
+        this.appointmentsApi.deleteDoctorLeave(doctorId, leave.id).subscribe({
+          next: () => {
+            this.messageService.add({ severity: 'success', summary: 'Removed', detail: 'Leave removed.' });
+            this.loadAvailability();
+          },
+          error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to remove leave.' }),
+        });
+      },
+    });
   }
 }
