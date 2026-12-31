@@ -42,7 +42,6 @@ export interface UpdateAppointmentDto {
   doctorId?: string;
   departmentId?: string;
   appointmentType?: string;
-  status?: string;
   reason?: string;
 }
 
@@ -149,7 +148,9 @@ export class AppointmentsApiService {
   }
 
   cancel(id: string, cancelledRemarks: string) {
-    return this.apiClient.post<Appointment>(`/appointments/${id}/cancel`, { cancelledRemarks });
+    return this.apiClient.post<Appointment>(`/appointments/${id}/cancel`, {
+      cancelledRemarks,
+    });
   }
 
   checkIn(id: string) {
@@ -165,38 +166,58 @@ export class AppointmentsApiService {
   }
 
   getDoctorSchedule(doctorId: string, date: string) {
-    return this.apiClient.get<DoctorSchedule>(`/appointments/doctors/${doctorId}/schedule`, {
-      params: { date },
-    });
+    return this.apiClient.get<DoctorSchedule>(
+      `/appointments/doctors/${doctorId}/schedule`,
+      {
+        params: { date },
+      },
+    );
   }
 
   getDepartmentSchedule(departmentId: string, date: string) {
-    return this.apiClient.get<DepartmentSchedule>(`/appointments/departments/${departmentId}/schedule`, {
-      params: { date },
-    });
+    return this.apiClient.get<DepartmentSchedule>(
+      `/appointments/departments/${departmentId}/schedule`,
+      {
+        params: { date },
+      },
+    );
   }
 
   getDoctorWorkingHours(doctorId: string) {
-    return this.apiClient.get<DoctorWorkingHours[]>(`/appointments/doctors/${doctorId}/working-hours`);
+    return this.apiClient.get<DoctorWorkingHours[]>(
+      `/appointments/doctors/${doctorId}/working-hours`,
+    );
   }
 
   upsertDoctorWorkingHours(doctorId: string, dto: UpsertDoctorWorkingHoursDto) {
-    return this.apiClient.post<DoctorWorkingHours>(`/appointments/doctors/${doctorId}/working-hours`, dto);
+    return this.apiClient.post<DoctorWorkingHours>(
+      `/appointments/doctors/${doctorId}/working-hours`,
+      dto,
+    );
   }
 
   deleteDoctorWorkingHours(doctorId: string, scheduleId: string) {
-    return this.apiClient.delete<{ success: boolean }>(`/appointments/doctors/${doctorId}/working-hours/${scheduleId}`);
+    return this.apiClient.delete<{ success: boolean }>(
+      `/appointments/doctors/${doctorId}/working-hours/${scheduleId}`,
+    );
   }
 
   getDoctorLeaves(doctorId: string) {
-    return this.apiClient.get<DoctorLeave[]>(`/appointments/doctors/${doctorId}/leaves`);
+    return this.apiClient.get<DoctorLeave[]>(
+      `/appointments/doctors/${doctorId}/leaves`,
+    );
   }
 
   createDoctorLeave(doctorId: string, dto: CreateDoctorLeaveDto) {
-    return this.apiClient.post<DoctorLeave>(`/appointments/doctors/${doctorId}/leaves`, dto);
+    return this.apiClient.post<DoctorLeave>(
+      `/appointments/doctors/${doctorId}/leaves`,
+      dto,
+    );
   }
 
   deleteDoctorLeave(doctorId: string, leaveId: string) {
-    return this.apiClient.delete<{ success: boolean }>(`/appointments/doctors/${doctorId}/leaves/${leaveId}`);
+    return this.apiClient.delete<{ success: boolean }>(
+      `/appointments/doctors/${doctorId}/leaves/${leaveId}`,
+    );
   }
 }

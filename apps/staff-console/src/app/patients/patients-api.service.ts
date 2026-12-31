@@ -66,6 +66,9 @@ export interface CreatePatientDto {
   consents?: PatientConsentDecision[];
 }
 
+/** Consents are changed through PUT /patients/:id/consents, never via the profile update. */
+export type UpdatePatientDto = Partial<Omit<CreatePatientDto, 'consents'>>;
+
 export interface CreatePortalInviteDto {
   username: string;
   email?: string;
@@ -97,7 +100,13 @@ export interface PaginatedResponse<T> {
 export class PatientsApiService {
   private apiClient = inject(ApiClientService);
 
-  search(params: { page: number; limit: number; q?: string; phoneNumber?: string; patientNo?: string }) {
+  search(params: {
+    page: number;
+    limit: number;
+    q?: string;
+    phoneNumber?: string;
+    patientNo?: string;
+  }) {
     return this.apiClient.get<PaginatedResponse<Patient>>('/patients', {
       params: {
         page: params.page,
@@ -117,11 +126,16 @@ export class PatientsApiService {
     return this.apiClient.post<Patient>('/patients', data);
   }
 
-  update(id: string, data: Partial<CreatePatientDto>) {
+  update(id: string, data: UpdatePatientDto) {
     return this.apiClient.patch<Patient>(`/patients/${id}`, data);
   }
 
-  checkDuplicates(data: { phoneNumber?: string; firstName?: string; lastName?: string; dateOfBirth?: string }) {
+  checkDuplicates(data: {
+    phoneNumber?: string;
+    firstName?: string;
+    lastName?: string;
+    dateOfBirth?: string;
+  }) {
     return this.apiClient.post<Patient[]>('/patients/check-duplicates', data);
   }
 
@@ -130,7 +144,10 @@ export class PatientsApiService {
   }
 
   inviteToPortal(id: string, data: CreatePortalInviteDto) {
-    return this.apiClient.post<PortalInviteResult>(`/patients/${id}/portal-invite`, data);
+    return this.apiClient.post<PortalInviteResult>(
+      `/patients/${id}/portal-invite`,
+      data,
+    );
   }
 
   getConsents(id: string) {
@@ -138,6 +155,9 @@ export class PatientsApiService {
   }
 
   updateConsents(id: string, data: { consents: PatientConsentDecision[] }) {
-    return this.apiClient.put<PatientConsent[]>(`/patients/${id}/consents`, data);
+    return this.apiClient.put<PatientConsent[]>(
+      `/patients/${id}/consents`,
+      data,
+    );
   }
 }

@@ -27,6 +27,9 @@ export interface StockMovementDto {
   patientId?: string;
   admissionId?: string;
   remarks?: string;
+}
+
+export interface ReceiveStockDto extends StockMovementDto {
   batchNumber?: string;
   expiryDate?: string;
 }

@@ -33,7 +33,6 @@ export interface CreateEntryDto {
   invoiceId: string;
   doctorId: string;
   ruleId?: string;
-  baseAmount?: number;
 }
 
 export interface PaginatedResult<T> {
