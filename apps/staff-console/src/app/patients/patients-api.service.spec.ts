@@ -85,4 +85,50 @@ describe('PatientsApiService', () => {
     });
     expect(result).toEqual(expect.objectContaining({ initialPassword: 'TempPassword123!' }));
   });
+
+  it('loads patient consents from the patient-scoped endpoint', () => {
+    let result: unknown;
+    service.getConsents('patient-1').subscribe((rows) => (result = rows));
+
+    const req = httpMock.expectOne('https://gateway.example/api/patients/patient-1/consents');
+    expect(req.request.method).toBe('GET');
+    req.flush([
+      {
+        id: 'consent-1',
+        patientId: 'patient-1',
+        consentType: 'Registration',
+        granted: true,
+        grantedAt: '2026-12-31T10:00:00.000Z',
+        withdrawnAt: null,
+      },
+    ]);
+    expect(result).toEqual([
+      expect.objectContaining({ consentType: 'Registration', granted: true }),
+    ]);
+  });
+
+  it('saves all consent decisions with PUT', () => {
+    let result: unknown;
+    service
+      .updateConsents('patient-1', {
+        consents: [
+          { consentType: 'Registration', granted: true },
+          { consentType: 'Treatment', granted: true },
+          { consentType: 'Marketing', granted: false },
+        ],
+      })
+      .subscribe((rows) => (result = rows));
+
+    const req = httpMock.expectOne('https://gateway.example/api/patients/patient-1/consents');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({
+      consents: [
+        { consentType: 'Registration', granted: true },
+        { consentType: 'Treatment', granted: true },
+        { consentType: 'Marketing', granted: false },
+      ],
+    });
+    req.flush([]);
+    expect(result).toEqual([]);
+  });
 });

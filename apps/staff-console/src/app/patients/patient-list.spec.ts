@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { AuthService } from '@org/auth';
 import { PatientList } from './patient-list.js';
 import { PatientsApiService, Patient } from './patients-api.service.js';
@@ -11,6 +11,8 @@ describe('PatientList', () => {
       search: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })),
       create: jest.fn().mockReturnValue(of({ id: 'patient-1' } as Patient)),
       checkDuplicates: jest.fn().mockReturnValue(of([])),
+      getConsents: jest.fn().mockReturnValue(of([])),
+      updateConsents: jest.fn().mockReturnValue(of([])),
       ...overrides,
     } as unknown as PatientsApiService;
     const auth = { hasPermission: () => true } as unknown as AuthService;
@@ -153,5 +155,112 @@ describe('PatientList', () => {
     expect(fixture.componentInstance.firstRecord()).toBe(0);
     expect(patientsApi.search).toHaveBeenCalledWith(expect.objectContaining({ q: undefined, page: 1 }));
   });
-});
 
+  it('captures all three explicit consent decisions in the registration payload', async () => {
+    const { fixture, patientsApi } = setup();
+    fixture.detectChanges();
+    fixture.componentInstance.openRegistration();
+    fixture.componentInstance.setRegistrationConsent('Registration', true);
+    fixture.componentInstance.setRegistrationConsent('Treatment', true);
+    fixture.componentInstance.patientForm.set({
+      firstName: 'Asha',
+      lastName: 'Rao',
+      gender: 'Female',
+      allowDuplicate: true,
+    });
+
+    await fixture.componentInstance.checkAndSubmit();
+
+    expect(patientsApi.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        consents: [
+          { consentType: 'Registration', granted: true },
+          { consentType: 'Treatment', granted: true },
+          { consentType: 'Marketing', granted: false },
+        ],
+      }),
+    );
+  });
+
+  it('resets registration consent decisions to not granted when the registration modal is reopened', () => {
+    const { fixture } = setup();
+    fixture.detectChanges();
+    fixture.componentInstance.openRegistration();
+    fixture.componentInstance.setRegistrationConsent('Registration', true);
+    fixture.componentInstance.setRegistrationConsent('Marketing', true);
+
+    fixture.componentInstance.openRegistration();
+
+    expect(fixture.componentInstance.registrationConsents()).toEqual({
+      Registration: false,
+      Treatment: false,
+      Marketing: false,
+    });
+  });
+
+  it('loads a patient consents into the management modal and saves explicit changes', async () => {
+    const patient = {
+      id: 'patient-1',
+      patientNo: 'PAT-1',
+      firstName: 'Asha',
+      lastName: 'Rao',
+      gender: 'Female',
+      isActive: true,
+    } as Patient;
+    const { fixture, patientsApi } = setup({
+      getConsents: jest.fn().mockReturnValue(
+        of([
+          { consentType: 'Registration', granted: true },
+          { consentType: 'Treatment', granted: true },
+          { consentType: 'Marketing', granted: false },
+        ]),
+      ),
+    });
+    fixture.detectChanges();
+
+    fixture.componentInstance.openConsents(patient);
+    await fixture.whenStable();
+
+    expect(patientsApi.getConsents).toHaveBeenCalledWith('patient-1');
+    expect(fixture.componentInstance.showConsentsModal()).toBe(true);
+    expect(fixture.componentInstance.consentForm()).toEqual({
+      Registration: true,
+      Treatment: true,
+      Marketing: false,
+    });
+
+    fixture.componentInstance.setConsent('Marketing', true);
+    fixture.componentInstance.saveConsents();
+    await fixture.whenStable();
+
+    expect(patientsApi.updateConsents).toHaveBeenCalledWith('patient-1', {
+      consents: [
+        { consentType: 'Registration', granted: true },
+        { consentType: 'Treatment', granted: true },
+        { consentType: 'Marketing', granted: true },
+      ],
+    });
+    expect(fixture.componentInstance.showConsentsModal()).toBe(false);
+  });
+
+  it('closes the consent modal when loading fails instead of presenting empty decisions as editable', async () => {
+    const patient = {
+      id: 'patient-1',
+      patientNo: 'PAT-1',
+      firstName: 'Asha',
+      lastName: 'Rao',
+      gender: 'Female',
+      isActive: true,
+    } as Patient;
+    const { fixture } = setup({
+      getConsents: jest.fn().mockReturnValue(throwError(() => new Error('boom'))),
+    });
+    fixture.detectChanges();
+
+    fixture.componentInstance.openConsents(patient);
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.consentsLoading()).toBe(false);
+    expect(fixture.componentInstance.showConsentsModal()).toBe(false);
+  });
+});

@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClientService } from '@org/api-client';
+import { PatientConsent, PatientConsentDecision } from './patient.model.js';
 
 export interface PatientAddress {
   addressType?: string;
@@ -62,6 +63,7 @@ export interface CreatePatientDto {
   addresses?: PatientAddress[];
   kins?: PatientKin[];
   allowDuplicate?: boolean;
+  consents?: PatientConsentDecision[];
 }
 
 export interface CreatePortalInviteDto {
@@ -129,5 +131,13 @@ export class PatientsApiService {
 
   inviteToPortal(id: string, data: CreatePortalInviteDto) {
     return this.apiClient.post<PortalInviteResult>(`/patients/${id}/portal-invite`, data);
+  }
+
+  getConsents(id: string) {
+    return this.apiClient.get<PatientConsent[]>(`/patients/${id}/consents`);
+  }
+
+  updateConsents(id: string, data: { consents: PatientConsentDecision[] }) {
+    return this.apiClient.put<PatientConsent[]>(`/patients/${id}/consents`, data);
   }
 }

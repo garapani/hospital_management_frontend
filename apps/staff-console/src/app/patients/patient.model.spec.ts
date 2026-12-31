@@ -1,4 +1,12 @@
-import { calculateAge, isValidEmail, isValidPhoneNumber } from './patient.model.js';
+import {
+  PATIENT_CONSENT_OPTIONS,
+  calculateAge,
+  consentDecisionMap,
+  consentDecisionPayload,
+  emptyConsentDecisions,
+  isValidEmail,
+  isValidPhoneNumber,
+} from './patient.model.js';
 
 describe('isValidPhoneNumber', () => {
   it('accepts a 10-digit number', () => {
@@ -59,5 +67,50 @@ describe('calculateAge', () => {
     const now = new Date();
     expect(calculateAge(isoDate(now.getFullYear() - 1, now.getMonth(), now.getDate()))).toBe(1);
     expect(calculateAge(isoDate(now.getFullYear() - 10, now.getMonth(), now.getDate() + 1))).toBe(9);
+  });
+});
+
+describe('patient consent helpers', () => {
+  it('covers registration, treatment, and marketing in the canonical order', () => {
+    expect(PATIENT_CONSENT_OPTIONS.map((option) => option.consentType)).toEqual([
+      'Registration',
+      'Treatment',
+      'Marketing',
+    ]);
+  });
+
+  it('defaults every purpose to not granted', () => {
+    expect(emptyConsentDecisions()).toEqual({
+      Registration: false,
+      Treatment: false,
+      Marketing: false,
+    });
+  });
+
+  it('maps stored rows onto decisions and fills missing purposes as not granted', () => {
+    expect(
+      consentDecisionMap([
+        { consentType: 'Treatment', granted: true },
+        { consentType: 'Marketing', granted: false },
+      ]),
+    ).toEqual({
+      Registration: false,
+      Treatment: true,
+      Marketing: false,
+    });
+  });
+
+  it('serializes every purpose, including explicit refusals', () => {
+    expect(
+      consentDecisionPayload({
+        Registration: true,
+        Treatment: true,
+        Marketing: false,
+      }),
+    ).toEqual([
+      { consentType: 'Registration', granted: true },
+      { consentType: 'Treatment', granted: true },
+      { consentType: 'Marketing', granted: false },
+    ]);
   });
 });
