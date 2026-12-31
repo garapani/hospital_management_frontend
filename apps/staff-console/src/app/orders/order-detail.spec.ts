@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { ConfirmationService, Confirmation } from 'primeng/api';
+import { ConfirmationService, Confirmation, MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { OrderDetail } from './order-detail.js';
 import { OrdersApiService, OrderWithItems } from './orders-api.service.js';
@@ -85,6 +85,8 @@ describe('OrderDetail', () => {
       imports: [OrderDetail],
       providers: [
         provideRouter([]),
+        MessageService,
+        ConfirmationService,
         { provide: OrdersApiService, useValue: ordersApi },
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: AuthService, useValue: auth },
@@ -118,6 +120,8 @@ describe('OrderDetail', () => {
       imports: [OrderDetail],
       providers: [
         provideRouter([]),
+        MessageService,
+        ConfirmationService,
         { provide: OrdersApiService, useValue: ordersApi },
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: AuthService, useValue: auth },
@@ -143,6 +147,8 @@ describe('OrderDetail', () => {
       imports: [OrderDetail],
       providers: [
         provideRouter([]),
+        MessageService,
+        ConfirmationService,
         { provide: OrdersApiService, useValue: ordersApi },
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: AuthService, useValue: auth },

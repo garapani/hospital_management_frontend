@@ -7,7 +7,6 @@ import { TagModule } from 'primeng/tag';
 import { SelectModule } from 'primeng/select';
 import { DialogModule } from 'primeng/dialog';
 import { MessageService } from 'primeng/api';
-import { ToastModule } from 'primeng/toast';
 import { AuthService } from '@org/auth';
 import { ApiError } from '@org/api-client';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -24,8 +23,7 @@ const ASSIGNABLE_ROLES = ['Helpdesk Agent', 'Hospital Admin', 'Super Admin'];
 @Component({
   selector: 'hms-helpdesk-ticket-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ButtonModule, TagModule, SelectModule, DialogModule, ToastModule],
-  providers: [MessageService],
+  imports: [CommonModule, RouterModule, FormsModule, ButtonModule, TagModule, SelectModule, DialogModule],
   templateUrl: './helpdesk-ticket-detail.html',
 })
 export class HelpdeskTicketDetail implements OnInit {

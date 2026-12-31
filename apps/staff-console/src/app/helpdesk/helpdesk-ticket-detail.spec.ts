@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { HelpdeskTicketDetail } from './helpdesk-ticket-detail.js';
 import { HelpdeskApiService } from './helpdesk-api.service.js';
@@ -44,6 +45,7 @@ describe('HelpdeskTicketDetail', () => {
       imports: [HelpdeskTicketDetail],
       providers: [
         provideRouter([]),
+        MessageService,
         { provide: HelpdeskApiService, useValue: api },
         { provide: UsersApiService, useValue: usersApi },
         { provide: AuthService, useValue: auth },

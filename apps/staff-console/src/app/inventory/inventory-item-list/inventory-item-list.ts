@@ -11,6 +11,7 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
+import { MessageService } from 'primeng/api';
 import { EMPTY, Subject, catchError, switchMap } from 'rxjs';
 import { ApiError } from '@org/api-client';
 import { AuthService } from '@org/auth';
@@ -62,6 +63,7 @@ const EMPTY_ITEM_FORM: NewItemForm = {
 })
 export class InventoryItemList {
   private readonly inventoryApi = inject(InventoryApiService);
+  private readonly messageService = inject(MessageService);
   readonly auth = inject(AuthService);
   readonly canManageCatalog = this.auth.hasPermission('inventory.catalog.manage');
 
@@ -114,6 +116,7 @@ export class InventoryItemList {
           return this.inventoryApi.listSubCategories(categoryId).pipe(
             catchError(() => {
               this.subCategoriesLoading.set(false);
+              this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load sub-categories.' });
               return EMPTY;
             }),
           );
@@ -135,6 +138,7 @@ export class InventoryItemList {
           return this.inventoryApi.listItemsBySubCategory(subCategoryId).pipe(
             catchError(() => {
               this.itemsLoading.set(false);
+              this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load inventory items.' });
               return EMPTY;
             }),
           );
@@ -154,7 +158,10 @@ export class InventoryItemList {
         this.categories.set(categories);
         this.categoriesLoading.set(false);
       },
-      error: () => this.categoriesLoading.set(false),
+      error: () => {
+        this.categoriesLoading.set(false);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load categories.' });
+      },
     });
   }
 

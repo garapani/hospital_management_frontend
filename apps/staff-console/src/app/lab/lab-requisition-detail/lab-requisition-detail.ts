@@ -9,8 +9,6 @@ import { TagModule } from 'primeng/tag';
 import { InputTextModule } from 'primeng/inputtext';
 import { DialogModule } from 'primeng/dialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ToastModule } from 'primeng/toast';
 import { AuthService } from '@org/auth';
 
 import { LabApiService, LabRequisition, LabResult, LabTestComponent } from '../lab-api.service.js';
@@ -26,8 +24,7 @@ export interface DisplayedResult {
 @Component({
   selector: 'hms-lab-requisition-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ButtonModule, TagModule, InputTextModule, DialogModule, ToastModule, ConfirmDialogModule, EntityName],
-  providers: [MessageService, ConfirmationService],
+  imports: [CommonModule, RouterModule, FormsModule, ButtonModule, TagModule, InputTextModule, DialogModule, EntityName],
   templateUrl: './lab-requisition-detail.html',
 })
 export class LabRequisitionDetail implements OnInit {

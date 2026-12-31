@@ -8,8 +8,6 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
 import { MessageModule } from 'primeng/message';
-import { ToastModule } from 'primeng/toast';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { PayrollApiService, Payslip, RunPayrollDto } from './payroll-api.service.js';
@@ -63,11 +61,8 @@ function currentYear(): number {
     SelectModule,
     TagModule,
     MessageModule,
-    ToastModule,
-    ConfirmDialogModule,
     EntityName,
   ],
-  providers: [MessageService, ConfirmationService],
   templateUrl: './payroll-list.html',
 })
 export class PayrollList {

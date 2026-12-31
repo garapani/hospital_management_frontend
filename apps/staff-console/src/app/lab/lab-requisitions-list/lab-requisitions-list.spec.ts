@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { LabRequisitionsList } from './lab-requisitions-list.js';
 import { LabApiService, LabRequisition } from '../lab-api.service.js';
@@ -41,6 +42,7 @@ describe('LabRequisitionsList', () => {
       imports: [LabRequisitionsList],
       providers: [
         provideRouter([]),
+        MessageService,
         { provide: LabApiService, useValue: labApi },
         { provide: AuthService, useValue: auth },
         directoryResolverProvider,
@@ -108,6 +110,7 @@ describe('LabRequisitionsList', () => {
       imports: [LabRequisitionsList],
       providers: [
         provideRouter([]),
+        MessageService,
         { provide: LabApiService, useValue: labApiFail },
         { provide: AuthService, useValue: auth },
         directoryResolverProvider,

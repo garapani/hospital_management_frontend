@@ -10,8 +10,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { ToastModule } from 'primeng/toast';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { AuthService } from '@org/auth';
 import { ApiError } from '@org/api-client';
 
@@ -37,10 +35,7 @@ import { RadiologyImagingItem, RadiologyImagingType } from '../radiology/radiolo
     InputTextModule,
     SelectModule,
     TextareaModule,
-    ToastModule,
-    ConfirmDialogModule,
   ],
-  providers: [MessageService, ConfirmationService],
   templateUrl: './order-detail.html',
 })
 export class OrderDetail implements OnInit {

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of, Subject } from 'rxjs';
-import { ConfirmationService, Confirmation } from 'primeng/api';
+import { ConfirmationService, Confirmation, MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { PayrollList } from './payroll-list.js';
 import { PayrollApiService } from './payroll-api.service.js';
@@ -20,6 +20,8 @@ describe('PayrollList', () => {
     TestBed.configureTestingModule({
       imports: [PayrollList],
       providers: [
+        MessageService,
+        ConfirmationService,
         { provide: PayrollApiService, useValue: payrollApi },
         { provide: AuthService, useValue: auth },
         { provide: DirectoryResolverService, useValue: { resolve: jest.fn().mockReturnValue(of(null)) } as unknown as DirectoryResolverService },

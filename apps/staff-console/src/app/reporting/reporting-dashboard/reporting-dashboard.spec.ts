@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
+import { MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { ReportingDashboard } from './reporting-dashboard.js';
 import { ReportingApiService } from '../reporting-api.service.js';
@@ -21,6 +22,7 @@ describe('ReportingDashboard', () => {
     TestBed.configureTestingModule({
       imports: [ReportingDashboard],
       providers: [
+        MessageService,
         { provide: ReportingApiService, useValue: reportingApi },
         { provide: AuthService, useValue: auth },
         { provide: DirectoryResolverService, useValue: { resolve: jest.fn().mockReturnValue(of(null)) } as unknown as DirectoryResolverService },

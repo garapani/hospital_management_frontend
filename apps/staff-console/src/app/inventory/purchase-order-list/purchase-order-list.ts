@@ -9,6 +9,7 @@ import { TagModule } from 'primeng/tag';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
+import { MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { ApiError } from '@org/api-client';
 import { EMPTY, Subject, catchError, switchMap } from 'rxjs';
@@ -50,6 +51,7 @@ interface CreateLine {
 })
 export class PurchaseOrderList {
   private readonly inventoryApi = inject(InventoryApiService);
+  private readonly messageService = inject(MessageService);
   readonly auth = inject(AuthService);
   readonly canManageCatalog = this.auth.hasPermission('inventory.catalog.manage');
 
@@ -106,7 +108,12 @@ export class PurchaseOrderList {
           if (!categoryId) {
             return EMPTY;
           }
-          return this.inventoryApi.listSubCategories(categoryId).pipe(catchError(() => EMPTY));
+          return this.inventoryApi.listSubCategories(categoryId).pipe(
+            catchError(() => {
+              this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load sub-categories.' });
+              return EMPTY;
+            }),
+          );
         }),
         takeUntilDestroyed(),
       )
@@ -122,6 +129,7 @@ export class PurchaseOrderList {
           return this.inventoryApi.listItemsBySubCategory(subCategoryId).pipe(
             catchError(() => {
               this.dialogItemsLoading.set(false);
+              this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load inventory items.' });
               return EMPTY;
             }),
           );
@@ -145,7 +153,10 @@ export class PurchaseOrderList {
         this.vendors.set(vendors);
         this.vendorsLoading.set(false);
       },
-      error: () => this.vendorsLoading.set(false),
+      error: () => {
+        this.vendorsLoading.set(false);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load vendors.' });
+      },
     });
   }
 
@@ -209,7 +220,10 @@ export class PurchaseOrderList {
   private loadDialogCategories(): void {
     this.inventoryApi.listCategories().subscribe({
       next: (categories) => this.dialogCategories.set(categories),
-      error: () => this.dialogCategories.set([]),
+      error: () => {
+        this.dialogCategories.set([]);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load categories.' });
+      },
     });
   }
 

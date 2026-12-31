@@ -9,7 +9,6 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { SelectButtonModule } from 'primeng/selectbutton';
-import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { ApiError } from '@org/api-client';
@@ -53,9 +52,7 @@ function emptyCreateForm(defaults: Partial<CreateAppointmentDto> = {}): CreateAp
     InputTextModule,
     SelectModule,
     SelectButtonModule,
-    ToastModule,
   ],
-  providers: [MessageService],
   templateUrl: './appointment-list.html',
 })
 export class AppointmentList {

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { AppointmentList } from './appointment-list.js';
 import { AppointmentsApiService, Appointment } from './appointments-api.service.js';
@@ -61,6 +62,7 @@ describe('AppointmentList', () => {
       imports: [AppointmentList],
       providers: [
         provideRouter([]),
+        MessageService,
         { provide: AppointmentsApiService, useValue: appointmentsApi },
         { provide: UsersApiService, useValue: usersApi },
         { provide: MasterDataApiService, useValue: masterDataApi },
@@ -398,6 +400,7 @@ describe('AppointmentList', () => {
       imports: [AppointmentList],
       providers: [
         provideRouter([]),
+        MessageService,
         { provide: AppointmentsApiService, useValue: { list: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 20, totalPages: 0 } })) } },
         { provide: UsersApiService, useValue: usersApi },
         { provide: MasterDataApiService, useValue: masterDataApi },

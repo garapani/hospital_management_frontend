@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { ConfirmationService, Confirmation } from 'primeng/api';
+import { ConfirmationService, Confirmation, MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { RadiologyRequisitionDetail } from './radiology-requisition-detail.js';
 import { RadiologyApiService } from './radiology-api.service.js';
@@ -65,6 +65,8 @@ describe('RadiologyRequisitionDetail', () => {
       imports: [RadiologyRequisitionDetail],
       providers: [
         provideRouter([]),
+        MessageService,
+        ConfirmationService,
         { provide: RadiologyApiService, useValue: radiologyApi },
         { provide: AuthService, useValue: auth },
         { provide: ActivatedRoute, useValue: activatedRoute },
@@ -96,6 +98,8 @@ describe('RadiologyRequisitionDetail', () => {
       imports: [RadiologyRequisitionDetail],
       providers: [
         provideRouter([]),
+        MessageService,
+        ConfirmationService,
         { provide: RadiologyApiService, useValue: radiologyApi },
         { provide: AuthService, useValue: auth },
         { provide: ActivatedRoute, useValue: activatedRoute },

@@ -101,7 +101,12 @@ export class WardSupplyConsole {
           if (!categoryId) {
             return EMPTY;
           }
-          return this.inventoryApi.listSubCategories(categoryId).pipe(catchError(() => EMPTY));
+          return this.inventoryApi.listSubCategories(categoryId).pipe(
+            catchError(() => {
+              this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load sub-categories.' });
+              return EMPTY;
+            }),
+          );
         }),
         takeUntilDestroyed(),
       )
@@ -117,6 +122,7 @@ export class WardSupplyConsole {
           return this.inventoryApi.listItemsBySubCategory(subCategoryId).pipe(
             catchError(() => {
               this.dialogItemsLoading.set(false);
+              this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load inventory items.' });
               return EMPTY;
             }),
           );
@@ -132,7 +138,10 @@ export class WardSupplyConsole {
   loadDepartments(): void {
     this.masterDataApi.listDepartments().subscribe({
       next: (departments) => this.departments.set(departments),
-      error: () => this.departments.set([]),
+      error: () => {
+        this.departments.set([]);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load departments.' });
+      },
     });
   }
 
@@ -196,7 +205,10 @@ export class WardSupplyConsole {
   private loadDialogCategories(): void {
     this.inventoryApi.listCategories().subscribe({
       next: (categories) => this.dialogCategories.set(categories),
-      error: () => this.dialogCategories.set([]),
+      error: () => {
+        this.dialogCategories.set([]);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load categories.' });
+      },
     });
   }
 

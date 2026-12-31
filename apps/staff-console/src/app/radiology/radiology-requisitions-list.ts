@@ -8,7 +8,6 @@ import { TagModule } from 'primeng/tag';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { MessageService } from 'primeng/api';
-import { ToastModule } from 'primeng/toast';
 import { AuthService } from '@org/auth';
 
 import { RadiologyApiService } from './radiology-api.service.js';
@@ -27,10 +26,8 @@ import { EntityName } from '../directory/entity-name.js';
     TagModule,
     InputTextModule,
     SelectModule,
-    ToastModule,
     EntityName,
   ],
-  providers: [MessageService],
   templateUrl: './radiology-requisitions-list.html',
 })
 export class RadiologyRequisitionsList {

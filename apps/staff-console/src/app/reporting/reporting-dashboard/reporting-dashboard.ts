@@ -8,7 +8,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TabsModule } from 'primeng/tabs';
 import { MessageService } from 'primeng/api';
-import { ToastModule } from 'primeng/toast';
 import { AuthService } from '@org/auth';
 
 import { ReportingApiService } from '../reporting-api.service.js';
@@ -45,9 +44,7 @@ const PAGE_SIZE = 20;
     SelectModule,
     TabsModule,
     EntityName,
-    ToastModule,
   ],
-  providers: [MessageService],
   templateUrl: './reporting-dashboard.html',
 })
 export class ReportingDashboard {

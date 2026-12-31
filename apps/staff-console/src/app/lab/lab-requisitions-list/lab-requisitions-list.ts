@@ -8,7 +8,6 @@ import { TagModule } from 'primeng/tag';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { MessageService } from 'primeng/api';
-import { ToastModule } from 'primeng/toast';
 import { AuthService } from '@org/auth';
 
 import { LabApiService, LabRequisition, LabRequisitionStatus } from '../lab-api.service.js';
@@ -27,8 +26,7 @@ const STATUS_OPTIONS: { label: string; value: LabRequisitionStatus | null }[] = 
 @Component({
   selector: 'hms-lab-requisitions-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, TableModule, ButtonModule, TagModule, InputTextModule, SelectModule, ToastModule, EntityName],
-  providers: [MessageService],
+  imports: [CommonModule, RouterModule, FormsModule, TableModule, ButtonModule, TagModule, InputTextModule, SelectModule, EntityName],
   templateUrl: './lab-requisitions-list.html',
 })
 export class LabRequisitionsList {

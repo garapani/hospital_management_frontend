@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
+import { MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { StockRequisitionList } from './stock-requisition-list.js';
 import { InventoryApiService, InventoryItemSubCategory, StockRequisition } from '../inventory-api.service.js';
@@ -25,6 +26,7 @@ describe('StockRequisitionList', () => {
     TestBed.configureTestingModule({
       imports: [StockRequisitionList],
       providers: [
+        MessageService,
         { provide: InventoryApiService, useValue: inventoryApi },
         { provide: MasterDataApiService, useValue: masterDataApi },
         { provide: AuthService, useValue: auth },

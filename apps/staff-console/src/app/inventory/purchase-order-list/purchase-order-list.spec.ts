@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
+import { MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { PurchaseOrderList } from './purchase-order-list.js';
 import { InventoryApiService, InventoryItemSubCategory, PurchaseOrder } from '../inventory-api.service.js';
@@ -24,6 +25,7 @@ describe('PurchaseOrderList', () => {
     TestBed.configureTestingModule({
       imports: [PurchaseOrderList],
       providers: [
+        MessageService,
         { provide: InventoryApiService, useValue: inventoryApi },
         { provide: AuthService, useValue: auth },
       ],

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { ConfirmationService, Confirmation } from 'primeng/api';
+import { ConfirmationService, Confirmation, MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { LabRequisitionDetail } from './lab-requisition-detail.js';
 import { LabApiService, LabRequisition, LabTestComponent } from '../lab-api.service.js';
@@ -76,6 +76,8 @@ describe('LabRequisitionDetail', () => {
       imports: [LabRequisitionDetail],
       providers: [
         provideRouter([]),
+        MessageService,
+        ConfirmationService,
         { provide: LabApiService, useValue: labApi },
         { provide: AuthService, useValue: auth },
         { provide: ActivatedRoute, useValue: activatedRoute },

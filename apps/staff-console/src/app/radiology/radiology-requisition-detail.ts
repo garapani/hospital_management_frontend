@@ -8,8 +8,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { DialogModule } from 'primeng/dialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { ToastModule } from 'primeng/toast';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { AuthService } from '@org/auth';
 
 import { RadiologyApiService } from './radiology-api.service.js';
@@ -20,8 +18,7 @@ import { openPdfBlobInNewTab } from '../shared/pdf-blob.util.js';
 @Component({
   selector: 'hms-radiology-requisition-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ButtonModule, TagModule, InputTextModule, TextareaModule, DialogModule, ToastModule, ConfirmDialogModule, EntityName],
-  providers: [MessageService, ConfirmationService],
+  imports: [CommonModule, RouterModule, FormsModule, ButtonModule, TagModule, InputTextModule, TextareaModule, DialogModule, EntityName],
   templateUrl: './radiology-requisition-detail.html',
 })
 export class RadiologyRequisitionDetail implements OnInit {
