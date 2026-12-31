@@ -10,11 +10,13 @@ export interface PaginatedResponse<T> {
   };
 }
 
+export type AuditAction = 'create' | 'update' | 'delete' | 'read';
+
 export interface AuditRecord {
   id: string;
   tableName: string;
   recordId: string;
-  action: 'create' | 'update' | 'delete';
+  action: AuditAction;
   changedByAccountId: string | null;
   correlationId: string | null;
   diff: unknown;
@@ -49,7 +51,7 @@ export interface SearchAuditRecordsQuery {
   startDate?: string;
   endDate?: string;
   tableName?: string;
-  action?: 'create' | 'update' | 'delete';
+  action?: AuditAction;
   changedByAccountId?: string;
   recordId?: string;
   correlationId?: string;

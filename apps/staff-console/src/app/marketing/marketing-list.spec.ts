@@ -120,8 +120,41 @@ describe('MarketingList', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
+    expect(fixture.componentInstance.canRead).toBe(true);
     expect(fixture.componentInstance.canManage).toBe(false);
     expect(fixture.componentInstance.canCreateReferral).toBe(false);
+  });
+
+  it('allows create-only users to record a referral without calling read endpoints', async () => {
+    const { fixture, api, messageService } = setup(['marketing.create']);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.canRead).toBe(false);
+    expect(fixture.componentInstance.canCreateReferral).toBe(true);
+    expect(api.listSources).not.toHaveBeenCalled();
+    expect(api.listReferrals).not.toHaveBeenCalled();
+    expect(messageService.add).not.toHaveBeenCalled();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Record Referral');
+
+    fixture.componentInstance.openCreateReferralModal();
+    fixture.componentInstance.referralForm.set({
+      patientId: 'patient-1',
+      sourceId: 'src-1',
+    });
+    fixture.componentInstance.submitCreateReferral();
+    await fixture.whenStable();
+
+    expect(api.recordReferral).toHaveBeenCalledWith({
+      patientId: 'patient-1',
+      sourceId: 'src-1',
+    });
+    expect(api.listReferrals).not.toHaveBeenCalled();
+    expect(messageService.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'success', summary: 'Referral Recorded' }),
+    );
   });
 
   it('creates a source and toasts success', async () => {

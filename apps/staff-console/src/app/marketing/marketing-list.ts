@@ -75,11 +75,12 @@ export class MarketingList {
   readonly sourceTypeOptions: { label: string; value: ReferralSourceType }[] =
     REFERRAL_SOURCE_TYPES.map((t) => ({ label: t, value: t }));
 
+  readonly canRead = this.auth.hasPermission(Permissions.MARKETING_READ);
   readonly canManage = this.auth.hasPermission(Permissions.MARKETING_MANAGE);
   readonly canCreateReferral = this.auth.hasPermission(Permissions.MARKETING_CREATE);
 
   // ---------- Tabs state ----------
-  readonly activeTab = signal('0');
+  readonly activeTab = signal(this.canRead ? '0' : '1');
 
   // ---------- Sources state ----------
   readonly sources = signal<ReferralSource[]>([]);
@@ -169,8 +170,10 @@ export class MarketingList {
         this.referralsLoading.set(false);
       });
 
-    this.loadSources();
-    this.loadReferrals(1, this.pageSize());
+    if (this.canRead) {
+      this.loadSources();
+      this.loadReferrals(1, this.pageSize());
+    }
   }
 
   sourceName(sourceId: string): string {
@@ -180,6 +183,9 @@ export class MarketingList {
   // ---------- Sources methods ----------
 
   loadSources(): void {
+    if (!this.canRead) {
+      return;
+    }
     this.sourcesLoading.set(true);
     this.api.listSources().subscribe({
       next: (data) => {
@@ -301,6 +307,9 @@ export class MarketingList {
   }
 
   private loadReferrals(page: number, limit: number): void {
+    if (!this.canRead) {
+      return;
+    }
     this.loadReferralsTrigger.next({ page, limit });
   }
 

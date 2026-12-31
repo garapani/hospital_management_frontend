@@ -188,7 +188,9 @@ export const appRoutes: Route[] = [
         path: 'marketing',
         title: 'Marketing',
         loadComponent: () => import('./marketing/marketing-list.js').then((m) => m.MarketingList),
-        canActivate: [permissionGuard(Permissions.MARKETING_READ)],
+        // OR'd with MARKETING_CREATE: Receptionist / Front Desk and Billing/Accounts Staff can
+        // record referrals without holding MARKETING_READ (matching /helpdesk above).
+        canActivate: [permissionGuard([Permissions.MARKETING_READ, Permissions.MARKETING_CREATE])],
       },
       {
         path: 'admin/users',

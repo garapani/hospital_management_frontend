@@ -9,7 +9,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { MessageService } from 'primeng/api';
 import { AuditApiService } from './audit-api.service.js';
-import { AuditRecord, auditRecordDirectoryType } from './audit.model.js';
+import { AuditRecord, auditRecordDirectoryType, type AuditAction } from './audit.model.js';
 import { toLocalDateTimeString } from '../shared/date.util.js';
 import { EntityName } from '../directory/entity-name.js';
 
@@ -43,7 +43,7 @@ export class AuditList {
     startDate: toLocalDateTimeString(new Date(Date.now() - 24 * 60 * 60 * 1000)),
     endDate: toLocalDateTimeString(new Date()),
     tableName: '',
-    action: '' as 'create' | 'update' | 'delete' | '',
+    action: '' as AuditAction | '',
     correlationId: '',
   });
 
@@ -53,6 +53,7 @@ export class AuditList {
     { label: 'Create', value: 'create' },
     { label: 'Update', value: 'update' },
     { label: 'Delete', value: 'delete' },
+    { label: 'Read', value: 'read' },
   ];
 
   readonly pageSize = signal(20);

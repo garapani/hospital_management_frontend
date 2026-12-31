@@ -132,6 +132,8 @@
             <p-tag value="Update" severity="info" [rounded]="true"></p-tag>
             } @else if (record.action === 'delete') {
             <p-tag value="Delete" severity="danger" [rounded]="true"></p-tag>
+            } @else if (record.action === 'read') {
+            <p-tag value="Read" severity="secondary" [rounded]="true"></p-tag>
             } @else {
             <p-tag
               [value]="record.action"

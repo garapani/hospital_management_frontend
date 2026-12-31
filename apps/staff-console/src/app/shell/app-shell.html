@@ -264,7 +264,7 @@
     </a>
     }
     }
-    @if (auth.hasPermission('fraction.read') || auth.hasPermission('helpdesk.read') || auth.hasPermission('helpdesk.create') || auth.hasPermission('ssu.read') || auth.hasPermission('marketing.read')) {
+    @if (auth.hasPermission('fraction.read') || auth.hasPermission('helpdesk.read') || auth.hasPermission('helpdesk.create') || auth.hasPermission('ssu.read') || auth.hasPermission('marketing.read') || auth.hasPermission('marketing.create')) {
     <div class="nav-section-label">
       Back Office
     </div>
@@ -298,7 +298,7 @@
       <i class="pi pi-heart text-base" aria-hidden="true"></i>
       Social Service (SSU)
     </a>
-    } @if (auth.hasPermission('marketing.read')) {
+    } @if (auth.hasPermission('marketing.read') || auth.hasPermission('marketing.create')) {
     <a
       routerLink="/marketing"
       routerLinkActive="nav-item-active"

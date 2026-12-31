@@ -14,7 +14,7 @@
         styleClass="accent-bg rounded-lg border-none shadow-md px-6"
       ></p-button>
       }
-      @if (canCreateReferral && activeTab() === '1') {
+      @if (canCreateReferral && (activeTab() === '1' || !canRead)) {
       <p-button
         label="Record Referral"
         icon="pi pi-plus"
@@ -25,6 +25,7 @@
     </div>
   </div>
 
+  @if (canRead) {
   <!-- Tabbed Content -->
   <div class="surface-panel overflow-hidden">
     <p-tabs [value]="activeTab()" (valueChange)="activeTab.set($event + '')">
@@ -210,6 +211,19 @@
       </p-tabpanels>
     </p-tabs>
   </div>
+  } @else if (canCreateReferral) {
+  <div class="surface-panel p-6 flex flex-col items-start gap-3">
+    <p class="text-sm text-slate-600">
+      You have permission to record new patient referrals. Viewing existing referral sources and referral history requires read access.
+    </p>
+    <p-button
+      label="Record Referral"
+      icon="pi pi-plus"
+      (onClick)="openCreateReferralModal()"
+      styleClass="accent-bg rounded-lg border-none shadow-md px-6"
+    ></p-button>
+  </div>
+  }
 </div>
 
 <!-- Create Source Modal -->
@@ -363,6 +377,7 @@
       <label for="marketingReferralSource" class="text-sm font-medium text-slate-700">
         Referral Source <span class="text-red-500">*</span>
       </label>
+      @if (canRead) {
       <p-select
         inputId="marketingReferralSource"
         [options]="activeSourceOptions()"
@@ -371,6 +386,16 @@
         placeholder="Select an active source"
         styleClass="w-full"
       ></p-select>
+      } @else {
+      <input
+        id="marketingReferralSource"
+        pInputText
+        [ngModel]="referralForm().sourceId"
+        (ngModelChange)="referralForm.set({ ...referralForm(), sourceId: $event ?? '' })"
+        placeholder="Enter referral source UUID"
+        class="w-full font-mono text-sm"
+      />
+      }
     </div>
 
     <!-- Referring Doctor ID (optional) -->
