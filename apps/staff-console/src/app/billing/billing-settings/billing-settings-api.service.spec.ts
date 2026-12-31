@@ -3,7 +3,7 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpRequest, provideHttpClient } from '@angular/common/http';
 import { API_BASE_URL, TENANT_ID } from '@org/api-client';
 import { BillingSettingsApiService } from './billing-settings-api.service.js';
 
@@ -49,5 +49,40 @@ describe('BillingSettingsApiService', () => {
     expect(req.request.body).toEqual(dto);
     req.flush(dto);
     expect(result).toEqual(dto);
+  });
+
+  it('lists, creates, and updates HSN/SAC tax rates', () => {
+    service.listHsnSacRates().subscribe();
+    httpMock.expectOne('https://gateway.example/api/billing/hsn-sac-rates').flush([]);
+
+    const createDto = { code: '9993', description: 'Healthcare', ratePercent: 0, category: 'SAC' as const };
+    service.createHsnSacRate(createDto).subscribe();
+    const postReq = httpMock.expectOne('https://gateway.example/api/billing/hsn-sac-rates');
+    expect(postReq.request.method).toBe('POST');
+    expect(postReq.request.body).toEqual(createDto);
+    postReq.flush({ id: 'r1', ...createDto, isActive: true });
+
+    service.updateHsnSacRate('r1', { ratePercent: 5, isActive: false }).subscribe();
+    const patchReq = httpMock.expectOne('https://gateway.example/api/billing/hsn-sac-rates/r1');
+    expect(patchReq.request.method).toBe('PATCH');
+    expect(patchReq.request.body).toEqual({ ratePercent: 5, isActive: false });
+    patchReq.flush({ id: 'r1', ratePercent: 5, isActive: false });
+  });
+
+  it('fetches GST summary with optional from/to date params', () => {
+    service.getGstSummary({ from: '2026-08-01', to: '2026-08-31' }).subscribe();
+    const req = httpMock.expectOne(
+      (r: HttpRequest<unknown>) => r.url === 'https://gateway.example/api/billing/reports/gst-summary',
+    );
+    expect(req.request.params.get('from')).toBe('2026-08-01');
+    expect(req.request.params.get('to')).toBe('2026-08-31');
+    req.flush({ from: '2026-08-01', to: '2026-08-31', rows: [], totals: { taxableAmount: 0, cgstAmount: 0, sgstAmount: 0, igstAmount: 0, totalTaxAmount: 0 } });
+
+    service.getGstSummary().subscribe();
+    const emptyReq = httpMock.expectOne(
+      (r: HttpRequest<unknown>) => r.url === 'https://gateway.example/api/billing/reports/gst-summary',
+    );
+    expect(emptyReq.request.params.keys()).toEqual([]);
+    emptyReq.flush({ from: null, to: null, rows: [], totals: { taxableAmount: 0, cgstAmount: 0, sgstAmount: 0, igstAmount: 0, totalTaxAmount: 0 } });
   });
 });
