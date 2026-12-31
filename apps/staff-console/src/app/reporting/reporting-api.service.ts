@@ -3,14 +3,24 @@ import { ApiClientService } from '@org/api-client';
 import { Observable } from 'rxjs';
 import {
   EventCountRow,
+  ReportingOverview,
   ReportingEventsResult,
   RevenueRow,
 } from './reporting.model.js';
 
-export interface ListEventsParams {
+export interface DateRangeParams {
+  from?: string;
+  to?: string;
+}
+
+export interface ListEventsParams extends DateRangeParams {
   eventType?: string;
   page?: number;
   limit?: number;
+}
+
+export interface EventExportFilters extends DateRangeParams {
+  eventType?: string;
 }
 
 /**
@@ -22,16 +32,26 @@ export interface ListEventsParams {
 export class ReportingApiService {
   private readonly apiClient = inject(ApiClientService);
 
-  getEventCounts(): Observable<EventCountRow[]> {
-    return this.apiClient.get<EventCountRow[]>('/reporting/dashboard/event-counts');
+  getOverview(params: DateRangeParams = {}): Observable<ReportingOverview> {
+    return this.apiClient.get<ReportingOverview>('/reporting/dashboard/overview', {
+      params: this.rangeQuery(params),
+    });
   }
 
-  getRevenue(): Observable<RevenueRow[]> {
-    return this.apiClient.get<RevenueRow[]>('/reporting/dashboard/revenue');
+  getEventCounts(params: DateRangeParams = {}): Observable<EventCountRow[]> {
+    return this.apiClient.get<EventCountRow[]>('/reporting/dashboard/event-counts', {
+      params: this.rangeQuery(params),
+    });
+  }
+
+  getRevenue(params: DateRangeParams = {}): Observable<RevenueRow[]> {
+    return this.apiClient.get<RevenueRow[]>('/reporting/dashboard/revenue', {
+      params: this.rangeQuery(params),
+    });
   }
 
   listEvents(params: ListEventsParams = {}): Observable<ReportingEventsResult> {
-    const query: Record<string, string | number> = {};
+    const query: Record<string, string | number> = { ...this.rangeQuery(params) };
     if (params.eventType) {
       query['eventType'] = params.eventType;
     }
@@ -46,27 +66,40 @@ export class ReportingApiService {
     });
   }
 
-  private eventTypeQuery(eventType?: string): Record<string, string> {
-    return eventType ? { eventType } : {};
+  private rangeQuery(params: DateRangeParams): Record<string, string> {
+    const query: Record<string, string> = {};
+    if (params.from) query['from'] = params.from;
+    if (params.to) query['to'] = params.to;
+    return query;
   }
 
-  exportEventsCsv(eventType?: string): Observable<Blob> {
-    return this.apiClient.getBlob('/reporting/events/export.csv', { params: this.eventTypeQuery(eventType) });
+  private eventExportQuery(filters: EventExportFilters): Record<string, string> {
+    const query = this.rangeQuery(filters);
+    if (filters.eventType) query['eventType'] = filters.eventType;
+    return query;
   }
 
-  exportEventsPdf(eventType?: string): Observable<Blob> {
-    return this.apiClient.getBlob('/reporting/events/export.pdf', { params: this.eventTypeQuery(eventType) });
+  exportEventsCsv(filters: EventExportFilters = {}): Observable<Blob> {
+    return this.apiClient.getBlob('/reporting/events/export.csv', { params: this.eventExportQuery(filters) });
   }
 
-  exportEventsExcel(eventType?: string): Observable<Blob> {
-    return this.apiClient.getBlob('/reporting/events/export.xlsx', { params: this.eventTypeQuery(eventType) });
+  exportEventsPdf(filters: EventExportFilters = {}): Observable<Blob> {
+    return this.apiClient.getBlob('/reporting/events/export.pdf', { params: this.eventExportQuery(filters) });
   }
 
-  exportRevenueCsv(): Observable<Blob> {
-    return this.apiClient.getBlob('/reporting/dashboard/revenue/export.csv');
+  exportEventsExcel(filters: EventExportFilters = {}): Observable<Blob> {
+    return this.apiClient.getBlob('/reporting/events/export.xlsx', { params: this.eventExportQuery(filters) });
   }
 
-  exportRevenueExcel(): Observable<Blob> {
-    return this.apiClient.getBlob('/reporting/dashboard/revenue/export.xlsx');
+  exportRevenueCsv(params: DateRangeParams = {}): Observable<Blob> {
+    return this.apiClient.getBlob('/reporting/dashboard/revenue/export.csv', {
+      params: this.rangeQuery(params),
+    });
+  }
+
+  exportRevenueExcel(params: DateRangeParams = {}): Observable<Blob> {
+    return this.apiClient.getBlob('/reporting/dashboard/revenue/export.xlsx', {
+      params: this.rangeQuery(params),
+    });
   }
 }

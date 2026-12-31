@@ -1,6 +1,6 @@
 /**
  * Models mirroring the backend reporting module
- * (`new/code/apps/api/src/reporting`). Field names are copied exactly from the
+ * (`backend/code/apps/api/src/reporting`). Field names are copied exactly from the
  * `ReportingEvent` entity and the `ReportingQueryService` result rows.
  */
 
@@ -25,10 +25,31 @@ export interface RevenueRow {
   totalAmount: number;
 }
 
-/** Shape of `GET /reporting/events` (not the usual `{ data, meta }` envelope). */
+export interface RevenueSummary {
+  netAmount: number;
+  paymentsCollected: number;
+  refundsIssued: number;
+  paymentCount: number;
+  returnCount: number;
+}
+
+export interface ReportingOverview {
+  totalEvents: number;
+  eventCountsByType: EventTypeCount[];
+  eventCountsByDay: EventCountRow[];
+  revenueSummary: RevenueSummary;
+  revenueByDay: RevenueRow[];
+}
+
+/** Shape of `GET /reporting/events` — the shared paginated `{ data, meta }` envelope. */
 export interface ReportingEventsResult {
-  items: ReportingEvent[];
-  total: number;
+  data: ReportingEvent[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
 }
 
 export interface EventTypeCount {
@@ -42,6 +63,7 @@ export const REPORTING_EVENT_TYPES = [
   'InvoiceCreated',
   'PaymentRecorded',
   'DepositReceived',
+  'InvoiceReturned',
   'PatientAdmitted',
   'BedTransferred',
 ];
@@ -85,6 +107,7 @@ const EVENT_TYPE_SEVERITY: Record<string, 'success' | 'warn' | 'danger' | 'info'
   InvoiceCreated: 'warn',
   PaymentRecorded: 'success',
   DepositReceived: 'success',
+  InvoiceReturned: 'danger',
   PatientAdmitted: 'info',
   BedTransferred: 'warn',
 };
@@ -113,4 +136,23 @@ export function totalEventCount(rows: EventCountRow[]): number {
 /** Sums the per-day revenue rows into a single aggregate. */
 export function sumRevenue(rows: RevenueRow[]): number {
   return rows.reduce((total, row) => total + row.totalAmount, 0);
+}
+
+export function eventTypeCount(rows: EventCountRow[], eventType: string): number {
+  return rows
+    .filter((row) => row.eventType === eventType)
+    .reduce((total, row) => total + row.count, 0);
+}
+
+/**
+ * Formats a date-picker value using its local calendar parts. `toISOString()` converts to UTC
+ * first, which books every date one day early for users east of UTC (for example IST).
+ */
+export function toIsoDate(value: Date | string | null): string | undefined {
+  if (!value) return undefined;
+  if (typeof value === 'string') return value;
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, '0');
+  const day = String(value.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }

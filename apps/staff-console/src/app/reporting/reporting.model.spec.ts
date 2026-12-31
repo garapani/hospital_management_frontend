@@ -1,4 +1,4 @@
-import { reportingEventSubjectRef } from './reporting.model.js';
+import { eventTypeCount, reportingEventSubjectRef, toIsoDate } from './reporting.model.js';
 
 describe('reportingEventSubjectRef', () => {
   it.each([
@@ -20,5 +20,30 @@ describe('reportingEventSubjectRef', () => {
   it('returns null when the expected payload field is missing or not a string', () => {
     expect(reportingEventSubjectRef({ eventType: 'OrderPlaced', payload: {} })).toBeNull();
     expect(reportingEventSubjectRef({ eventType: 'OrderPlaced', payload: { patientId: 42 } })).toBeNull();
+  });
+});
+
+describe('reporting date and count helpers', () => {
+  it('formats a local date picker value without shifting it backwards a day in IST', () => {
+    expect(toIsoDate(new Date(2026, 0, 2, 0, 0, 0))).toBe('2026-01-02');
+  });
+
+  it('returns undefined for an empty date filter and passes through an ISO string', () => {
+    expect(toIsoDate(null)).toBeUndefined();
+    expect(toIsoDate('2026-01-02')).toBe('2026-01-02');
+  });
+
+  it('sums the count for one event type', () => {
+    expect(
+      eventTypeCount(
+        [
+          { eventType: 'PaymentRecorded', count: 3 },
+          { eventType: 'OrderPlaced', count: 2 },
+          { eventType: 'PaymentRecorded', count: 5 },
+        ],
+        'PaymentRecorded',
+      ),
+    ).toBe(8);
+    expect(eventTypeCount([], 'OrderPlaced')).toBe(0);
   });
 });
