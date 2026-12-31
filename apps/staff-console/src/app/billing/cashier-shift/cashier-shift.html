@@ -6,7 +6,7 @@
   </div>
 
   @if (loading()) {
-  <p class="text-sm text-surface-500">Loading…</p>
+  <p class="text-sm text-surface-500" role="status">Loading…</p>
   } @else {
 
   <div class="surface-panel p-8">
@@ -100,8 +100,8 @@
 <p-dialog header="Open Shift" [(visible)]="showOpenModal" [modal]="true" [closable]="!opening()" [closeOnEscape]="!opening()" [style]="{ width: '380px' }" styleClass="surface-modal">
   <div class="flex flex-col gap-4 py-4">
     @if (openError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
-      <i class="pi pi-exclamation-circle"></i>
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ openError() }}
     </div>
     }
@@ -134,8 +134,8 @@
 <p-dialog header="Close Shift" [(visible)]="showCloseModal" [modal]="true" [closable]="!closing()" [closeOnEscape]="!closing()" [style]="{ width: '520px' }" styleClass="surface-modal">
   <div class="flex flex-col gap-5 py-4">
     @if (closeError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
-      <i class="pi pi-exclamation-circle"></i>
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ closeError() }}
     </div>
     }
@@ -145,8 +145,9 @@
       <div class="grid grid-cols-3 gap-3">
         @for (denomination of denominations; track denomination) {
         <div class="flex flex-col gap-1">
-          <label class="text-xs text-slate-500">₹{{ denomination }}</label>
+          <label [for]="'denom-' + denomination" class="text-xs text-slate-500">₹{{ denomination }}</label>
           <p-inputNumber
+            [inputId]="'denom-' + denomination"
             [ngModel]="denominationCounts()[denomination] ?? null"
             (ngModelChange)="setDenominationCount(denomination, $event)"
             [min]="0"
@@ -165,8 +166,9 @@
       <div class="grid grid-cols-2 gap-3">
         @for (mode of declarableModes; track mode) {
         <div class="flex flex-col gap-1">
-          <label class="text-xs text-slate-500">{{ mode }}</label>
+          <label [for]="'mode-total-' + mode" class="text-xs text-slate-500">{{ mode }}</label>
           <p-inputNumber
+            [inputId]="'mode-total-' + mode"
             [ngModel]="modeTotals()[mode] ?? null"
             (ngModelChange)="setModeTotal(mode, $event)"
             mode="decimal"

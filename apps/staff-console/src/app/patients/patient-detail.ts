@@ -4,8 +4,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
-import { ToastModule } from 'primeng/toast';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { TabsModule } from 'primeng/tabs';
 import { TableModule } from 'primeng/table';
@@ -81,8 +79,6 @@ function emptyOrderItem(): CreateOrderItemDto {
     FormsModule,
     ButtonModule,
     TagModule,
-    ToastModule,
-    ConfirmDialogModule,
     TabsModule,
     TableModule,
     DialogModule,
@@ -93,7 +89,6 @@ function emptyOrderItem(): CreateOrderItemDto {
     PaginatorModule,
     SelectModule,
   ],
-  providers: [MessageService, ConfirmationService],
   templateUrl: './patient-detail.html',
 })
 export class PatientDetail implements OnInit {

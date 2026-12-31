@@ -16,6 +16,18 @@ export interface NotificationSummary {
   recentNotifications: Notification[];
 }
 
+export interface CleanupNotificationsDto {
+  retentionDays?: number;
+  includeUnread?: boolean;
+}
+
+export interface NotificationCleanupResult {
+  deletedCount: number;
+  retentionDays: number;
+  cutoff: string;
+  includeUnread: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class NotificationsApiService {
   private apiClient = inject(ApiClientService);
@@ -34,5 +46,9 @@ export class NotificationsApiService {
 
   getAll(params: { page: number; limit: number }) {
     return this.apiClient.get<{ data: Notification[]; meta: { total: number } }>('/notifications', { params });
+  }
+
+  cleanupOldNotifications(dto: CleanupNotificationsDto = {}) {
+    return this.apiClient.post<NotificationCleanupResult>('/notifications/cleanup', dto);
   }
 }

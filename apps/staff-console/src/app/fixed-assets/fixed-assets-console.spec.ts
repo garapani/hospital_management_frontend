@@ -3,6 +3,7 @@ import { of } from 'rxjs';
 import { MessageService, ConfirmationService, Confirmation } from 'primeng/api';
 import { ApiError } from '@org/api-client';
 import { AuthService } from '@org/auth';
+import { MasterDataApiService } from '../master-data/master-data-api.service.js';
 import { FixedAssetsConsole } from './fixed-assets-console.js';
 import { FixedAssetsApiService } from './fixed-assets-api.service.js';
 
@@ -19,9 +20,19 @@ describe('FixedAssetsConsole', () => {
       getValuation: jest.fn().mockReturnValue(of({})),
       deactivateAsset: jest.fn().mockReturnValue(of({})),
       reactivateAsset: jest.fn().mockReturnValue(of({})),
+      disposeAsset: jest.fn().mockReturnValue(of({ id: 'a1', assetCode: 'FA-0001', condition: 'Retired', isActive: false })),
+      transferAsset: jest.fn().mockReturnValue(of({ id: 'a1', assetCode: 'FA-0001', departmentId: 'dept-2' })),
       runDepreciation: jest.fn().mockReturnValue(of([])),
       listDepreciation: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 20, totalPages: 0 } })),
     } as unknown as FixedAssetsApiService;
+    const masterDataApi = {
+      listDepartments: jest.fn().mockReturnValue(
+        of([
+          { id: 'dept-1', departmentName: 'Radiology', isActive: true },
+          { id: 'dept-2', departmentName: 'ICU', isActive: true },
+        ]),
+      ),
+    } as unknown as MasterDataApiService;
     const messageService = { add: jest.fn() } as unknown as MessageService;
     const confirmationService = {
       confirm: jest.fn((c: Confirmation) => c.accept?.()),
@@ -32,6 +43,7 @@ describe('FixedAssetsConsole', () => {
       imports: [FixedAssetsConsole],
       providers: [
         { provide: FixedAssetsApiService, useValue: api },
+        { provide: MasterDataApiService, useValue: masterDataApi },
         { provide: MessageService, useValue: messageService },
         { provide: ConfirmationService, useValue: confirmationService },
         { provide: AuthService, useValue: auth },
@@ -249,6 +261,112 @@ describe('FixedAssetsConsole', () => {
 
     expect(fixture.componentInstance.runDepreciationError()).toBe('Already accrued');
     expect(fixture.componentInstance.runDepreciationSaving()).toBe(false);
+  });
+
+  describe('Dispose & Transfer', () => {
+    const activeAsset = {
+      id: 'a1',
+      assetCode: 'FA-0001',
+      categoryId: 'c1',
+      name: 'MRI Machine',
+      description: null,
+      purchaseDate: '2026-01-01',
+      purchaseCost: 5000000,
+      supplierName: null,
+      departmentId: 'dept-1',
+      condition: 'In Service' as const,
+      depreciationMethod: 'StraightLine',
+      usefulLifeYears: 10,
+      salvageValue: 100000,
+      isActive: true,
+    };
+
+    it('disables lifecycle actions and skips opening modals for retired or inactive assets', () => {
+      const { fixture } = setup();
+      const retired = { ...activeAsset, condition: 'Retired' as const };
+      const inactive = { ...activeAsset, isActive: false };
+
+      expect(fixture.componentInstance.isAssetDisabledForLifecycle(activeAsset)).toBe(false);
+      expect(fixture.componentInstance.isAssetDisabledForLifecycle(retired)).toBe(true);
+      expect(fixture.componentInstance.isAssetDisabledForLifecycle(inactive)).toBe(true);
+
+      fixture.componentInstance.openDisposeModal(retired);
+      expect(fixture.componentInstance.showDisposeModal()).toBe(false);
+      fixture.componentInstance.openTransferModal(inactive);
+      expect(fixture.componentInstance.showTransferModal()).toBe(false);
+    });
+
+    it('disposes an active asset, omits blank disposalDate, reloads, and toasts success', async () => {
+      const { fixture, api, messageService } = setup();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.openDisposeModal(activeAsset);
+      fixture.componentInstance.disposeForm.set({ reason: ' End of life ', disposalDate: '', disposalValue: 5000 });
+      fixture.componentInstance.submitDispose();
+      await fixture.whenStable();
+
+      expect(api.disposeAsset).toHaveBeenCalledWith('a1', { reason: 'End of life', disposalValue: 5000 });
+      expect(fixture.componentInstance.showDisposeModal()).toBe(false);
+      expect(messageService.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success', summary: 'Asset disposed' }));
+    });
+
+    it('shows an inline error when disposing fails', async () => {
+      const { fixture, api } = setup();
+      (api.disposeAsset as jest.Mock).mockReturnValue({
+        subscribe: (handlers: { error: (err: ApiError) => void }) =>
+          handlers.error({ status: 409, message: 'Asset is already retired', body: null }),
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.openDisposeModal(activeAsset);
+      fixture.componentInstance.disposeForm.set({ reason: 'Broken' });
+      fixture.componentInstance.submitDispose();
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.disposeError()).toBe('Asset is already retired');
+      expect(fixture.componentInstance.disposeSaving()).toBe(false);
+      expect(fixture.componentInstance.showDisposeModal()).toBe(true);
+    });
+
+    it('transfers an active asset to a different department and blocks same-department transfer', async () => {
+      const { fixture, api, messageService } = setup();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.openTransferModal(activeAsset);
+      fixture.componentInstance.transferForm.set({ departmentId: 'dept-1', notes: 'Same dept' });
+      fixture.componentInstance.submitTransfer();
+      expect(api.transferAsset).not.toHaveBeenCalled();
+
+      fixture.componentInstance.transferForm.set({ departmentId: 'dept-2', notes: ' Moved to ICU ' });
+      fixture.componentInstance.submitTransfer();
+      await fixture.whenStable();
+
+      expect(api.transferAsset).toHaveBeenCalledWith('a1', { departmentId: 'dept-2', notes: 'Moved to ICU' });
+      expect(fixture.componentInstance.showTransferModal()).toBe(false);
+      expect(messageService.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success', summary: 'Asset transferred' }));
+    });
+
+    it('shows an inline error when transferring fails', async () => {
+      const { fixture, api } = setup();
+      (api.transferAsset as jest.Mock).mockReturnValue({
+        subscribe: (handlers: { error: (err: ApiError) => void }) =>
+          handlers.error({ status: 409, message: 'Already in department', body: null }),
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.openTransferModal(activeAsset);
+      fixture.componentInstance.transferForm.set({ departmentId: 'dept-2' });
+      fixture.componentInstance.submitTransfer();
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.transferError()).toBe('Already in department');
+      expect(fixture.componentInstance.transferSaving()).toBe(false);
+      expect(fixture.componentInstance.showTransferModal()).toBe(true);
+    });
   });
 });
 

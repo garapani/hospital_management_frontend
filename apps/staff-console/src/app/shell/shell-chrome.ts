@@ -1,6 +1,6 @@
 import { Component, ElementRef, HostListener, ViewChild, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '@org/auth';
 import { ApiError } from '@org/api-client';
@@ -60,6 +60,7 @@ export function resolvePageTitle(url: string): string {
   if (cleanUrl === '/fraction') return 'Doctor Revenue Share';
   if (cleanUrl === '/helpdesk') return 'Helpdesk';
   if (cleanUrl === '/ssu') return 'Social Service (SSU)';
+  if (cleanUrl === '/marketing') return 'Marketing';
   if (cleanUrl === '/admin/users') return 'Staff Accounts';
   if (cleanUrl === '/admin/master-data') return 'Master Data';
   if (cleanUrl === '/admin/audit') return 'Audit Trail';
@@ -112,6 +113,7 @@ export class ShellChrome implements OnInit, OnDestroy {
   readonly auth = inject(AuthService);
   readonly branding = inject(BrandingService);
   private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
   private readonly notificationsApi = inject(NotificationsApiService);
   private readonly messageService = inject(MessageService);
 
@@ -245,13 +247,29 @@ export class ShellChrome implements OnInit, OnDestroy {
     return this.auth.currentUser();
   }
 
+  private getDeepestRouteTitle(): string | undefined {
+    let route: ActivatedRoute | null = this.activatedRoute.root;
+    let title: string | undefined;
+    while (route) {
+      if (route.snapshot?.title) {
+        title = route.snapshot.title;
+      }
+      route = route.firstChild;
+    }
+    return title;
+  }
+
+  private updatePageTitle(url: string): void {
+    this.pageTitle.set(this.getDeepestRouteTitle() || resolvePageTitle(url));
+  }
+
   ngOnInit(): void {
     this.loadNotifications();
-    this.pageTitle.set(resolvePageTitle(this.router.url));
+    this.updatePageTitle(this.router.url);
     this.routerSubscription = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe((event) => {
-        this.pageTitle.set(resolvePageTitle(event.urlAfterRedirects || event.url));
+        this.updatePageTitle(event.urlAfterRedirects || event.url);
       });
   }
 

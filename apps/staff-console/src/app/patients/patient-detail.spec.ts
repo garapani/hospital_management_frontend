@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { ConfirmationService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { PatientDetail } from './patient-detail.js';
 import { PatientsApiService, Patient } from './patients-api.service.js';
@@ -76,6 +76,8 @@ describe('PatientDetail', () => {
       imports: [PatientDetail],
       providers: [
         provideRouter([]),
+        MessageService,
+        ConfirmationService,
         { provide: PatientsApiService, useValue: patientsApi },
         { provide: VitalsApiService, useValue: vitalsApi },
         { provide: EncountersApiService, useValue: encountersApi },
@@ -275,6 +277,8 @@ describe('PatientDetail', () => {
       imports: [PatientDetail],
       providers: [
         provideRouter([]),
+        MessageService,
+        ConfirmationService,
         { provide: PatientsApiService, useValue: { getById: jest.fn().mockReturnValue(of(patient)) } },
         { provide: VitalsApiService, useValue: { listByPatient: jest.fn().mockReturnValue(of([])) } },
         { provide: EncountersApiService, useValue: encountersApi },

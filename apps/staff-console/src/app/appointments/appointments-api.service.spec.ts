@@ -96,4 +96,32 @@ describe('AppointmentsApiService', () => {
     req.flush(noShow);
     expect(result).toEqual(noShow);
   });
+
+  it('fetches doctor schedule for a given date', () => {
+    let result: unknown;
+    service.getDoctorSchedule('doc-1', '2026-08-12').subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne(
+      (r: HttpRequest<unknown>) => r.url === 'https://gateway.example/api/appointments/doctors/doc-1/schedule',
+    );
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.get('date')).toBe('2026-08-12');
+    const schedule = { available: true, bookedSlots: ['09:00', '10:30'], totalSlots: 16 };
+    req.flush(schedule);
+    expect(result).toEqual(schedule);
+  });
+
+  it('fetches department schedule for a given date', () => {
+    let result: unknown;
+    service.getDepartmentSchedule('dept-1', '2026-08-12').subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne(
+      (r: HttpRequest<unknown>) => r.url === 'https://gateway.example/api/appointments/departments/dept-1/schedule',
+    );
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.get('date')).toBe('2026-08-12');
+    const schedule = { maxCapacity: 20, currentBookings: 5, available: true };
+    req.flush(schedule);
+    expect(result).toEqual(schedule);
+  });
 });

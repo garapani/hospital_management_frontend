@@ -56,6 +56,18 @@ export interface AppointmentFilters {
   limit?: number;
 }
 
+export interface DoctorSchedule {
+  available: boolean;
+  bookedSlots: string[];
+  totalSlots: number;
+}
+
+export interface DepartmentSchedule {
+  maxCapacity: number | null;
+  currentBookings: number;
+  available: boolean;
+}
+
 export interface PaginatedResponse<T> {
   data: T[];
   meta: {
@@ -110,5 +122,17 @@ export class AppointmentsApiService {
 
   markNoShow(id: string) {
     return this.apiClient.post<Appointment>(`/appointments/${id}/no-show`, {});
+  }
+
+  getDoctorSchedule(doctorId: string, date: string) {
+    return this.apiClient.get<DoctorSchedule>(`/appointments/doctors/${doctorId}/schedule`, {
+      params: { date },
+    });
+  }
+
+  getDepartmentSchedule(departmentId: string, date: string) {
+    return this.apiClient.get<DepartmentSchedule>(`/appointments/departments/${departmentId}/schedule`, {
+      params: { date },
+    });
   }
 }

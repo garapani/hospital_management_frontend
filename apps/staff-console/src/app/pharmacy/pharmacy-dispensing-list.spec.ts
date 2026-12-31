@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { PharmacyDispensingList } from './pharmacy-dispensing-list.js';
 import { PharmacyDispensingApiService } from './pharmacy-dispensing-api.service.js';
@@ -33,6 +34,7 @@ describe('PharmacyDispensingList', () => {
       imports: [PharmacyDispensingList],
       providers: [
         provideRouter([]),
+        MessageService,
         { provide: PharmacyDispensingApiService, useValue: pharmacyApi },
         { provide: AuthService, useValue: auth },
         { provide: InventoryApiService, useValue: inventoryApi },

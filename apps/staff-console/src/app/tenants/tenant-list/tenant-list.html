@@ -15,81 +15,171 @@
   </div>
 
   <div class="surface-panel overflow-hidden">
-    <p-table
-      [value]="tenants()"
-      [paginator]="true"
-      [rows]="20"
-      [loading]="loading()"
-      dataKey="hospitalId"
-      styleClass="p-datatable-sm"
-    >
-      <ng-template pTemplate="header">
-        <tr>
-          <th class="table-header-cell">
-            Hospital Name
-          </th>
-          <th class="table-header-cell">
-            Tenant ID
-          </th>
-          <th class="table-header-cell">
-            Package
-          </th>
-          <th class="table-header-cell">
-            Status
-          </th>
-          <th class="table-header-cell">
-            Created At
-          </th>
-          <th
-            class="table-header-cell"
-          ></th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-tenant>
-        <tr
-          class="hover:bg-slate-100 transition-colors"
-          [class]="'status-rail-' + tenantStatusSeverity(tenant.status)"
-        >
-          <td class="font-semibold text-slate-700 border-b border-slate-200">
-            {{ tenant.hospitalName }}
-          </td>
-          <td class="font-mono text-slate-600 border-b border-slate-200">
-            {{ tenant.hospitalId }}
-          </td>
-          <td class="border-b border-slate-200">
-            <p-tag
-              [value]="packageDisplayName(tenant.packageCode)"
-              [severity]="packageSeverity(tenant.packageCode)"
-              styleClass="rounded-full px-3"
-            />
-          </td>
-          <td class="border-b border-slate-200">
-            <p-tag
-              [value]="tenant.status"
-              [severity]="tenantStatusSeverity(tenant.status)"
-              styleClass="rounded-full px-3"
-            />
-          </td>
-          <td class="text-slate-600 border-b border-slate-200">
-            {{ tenant.createdAt | date: 'short' }}
-          </td>
-          <td class="border-b border-slate-200">
-            <a
-              [routerLink]="['/platform/tenants', tenant.hospitalId]"
-              class="text-sm font-semibold accent-text hover:opacity-80"
-              >View</a
+    <p-tabs value="0">
+      <p-tablist>
+        <p-tab value="0">Tenants</p-tab>
+        <p-tab value="1">Subscriptions</p-tab>
+      </p-tablist>
+
+      <p-tabpanels styleClass="p-0">
+        <p-tabpanel value="0">
+          <p-table
+            [value]="tenants()"
+            [paginator]="true"
+            [rows]="20"
+            [loading]="loading()"
+            dataKey="hospitalId"
+            styleClass="p-datatable-sm"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="table-header-cell">Hospital Name</th>
+                <th class="table-header-cell">Tenant ID</th>
+                <th class="table-header-cell">Package</th>
+                <th class="table-header-cell">Status</th>
+                <th class="table-header-cell">Created At</th>
+                <th class="table-header-cell"></th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-tenant>
+              <tr
+                class="hover:bg-slate-100 transition-colors"
+                [class]="'status-rail-' + tenantStatusSeverity(tenant.status)"
+              >
+                <td class="font-semibold text-slate-700 border-b border-slate-200">
+                  {{ tenant.hospitalName }}
+                </td>
+                <td class="font-mono text-slate-600 border-b border-slate-200">
+                  {{ tenant.hospitalId }}
+                </td>
+                <td class="border-b border-slate-200">
+                  <p-tag
+                    [value]="packageDisplayName(tenant.packageCode)"
+                    [severity]="packageSeverity(tenant.packageCode)"
+                    styleClass="rounded-full px-3"
+                  />
+                </td>
+                <td class="border-b border-slate-200">
+                  <p-tag
+                    [value]="tenant.status"
+                    [severity]="tenantStatusSeverity(tenant.status)"
+                    styleClass="rounded-full px-3"
+                  />
+                </td>
+                <td class="text-slate-600 border-b border-slate-200">
+                  {{ tenant.createdAt | date: 'short' }}
+                </td>
+                <td class="border-b border-slate-200">
+                  <a
+                    [routerLink]="['/platform/tenants', tenant.hospitalId]"
+                    class="text-sm font-semibold accent-text hover:opacity-80"
+                    >View</a
+                  >
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="6" class="py-8 text-center text-sm text-slate-500">
+                  No tenants found.
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-tabpanel>
+
+        <p-tabpanel value="1">
+          <div class="p-4 flex flex-col gap-4">
+            <div class="flex items-end gap-3 flex-wrap">
+              <label for="subStatusFilter" class="flex flex-col gap-2">
+                <span class="text-sm font-medium text-slate-700">Status</span>
+                <p-select
+                  inputId="subStatusFilter"
+                  [options]="subscriptionStatusOptions"
+                  [ngModel]="subscriptionStatusFilter()"
+                  (ngModelChange)="subscriptionStatusFilter.set($event)"
+                  styleClass="w-48"
+                  [appendTo]="'body'"
+                ></p-select>
+              </label>
+            </div>
+
+            <p-table
+              [value]="filteredSubscriptions()"
+              [lazy]="true"
+              [lazyLoadOnInit]="false"
+              (onLazyLoad)="onSubscriptionsLazyLoad($event)"
+              [paginator]="true"
+              [rows]="subscriptionsPageSize()"
+              [first]="subscriptionsFirstRecord()"
+              [totalRecords]="subscriptionsTotalRecords()"
+              [loading]="subscriptionsLoading()"
+              dataKey="id"
+              styleClass="p-datatable-sm"
             >
-          </td>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="emptymessage">
-        <tr>
-          <td colspan="6" class="py-8 text-center text-sm text-slate-500">
-            No tenants found.
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+              <ng-template pTemplate="header">
+                <tr>
+                  <th class="table-header-cell">Tenant ID</th>
+                  <th class="table-header-cell">Package</th>
+                  <th class="table-header-cell">Billing Cycle</th>
+                  <th class="table-header-cell text-right">Price</th>
+                  <th class="table-header-cell">Status</th>
+                  <th class="table-header-cell">Period Start</th>
+                  <th class="table-header-cell">Period End</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-sub>
+                <tr
+                  class="hover:bg-slate-100 transition-colors"
+                  [class]="'status-rail-' + subscriptionStatusSeverity(sub.status)"
+                >
+                  <td class="font-mono text-slate-600 border-b border-slate-200">
+                    <a
+                      [routerLink]="['/platform/tenants', sub.tenantId]"
+                      class="text-sky-600 hover:text-sky-800"
+                      >{{ sub.tenantId }}</a
+                    >
+                  </td>
+                  <td class="border-b border-slate-200">
+                    <p-tag
+                      [value]="packageDisplayName(sub.packageCode)"
+                      [severity]="packageSeverity(sub.packageCode)"
+                      styleClass="rounded-full px-3"
+                    />
+                  </td>
+                  <td class="capitalize text-slate-700 border-b border-slate-200">
+                    {{ sub.billingCycle }}
+                  </td>
+                  <td class="text-right font-mono text-slate-700 border-b border-slate-200">
+                    {{ sub.pricePerCycle | currency: 'INR' : 'symbol-narrow' : '1.2-2' }}
+                  </td>
+                  <td class="border-b border-slate-200">
+                    <p-tag
+                      [value]="sub.status"
+                      [severity]="subscriptionStatusSeverity(sub.status)"
+                      styleClass="rounded-full px-3"
+                    />
+                  </td>
+                  <td class="text-slate-600 border-b border-slate-200">
+                    {{ sub.currentPeriodStart | date: 'mediumDate' }}
+                  </td>
+                  <td class="text-slate-600 border-b border-slate-200">
+                    {{ sub.currentPeriodEnd | date: 'mediumDate' }}
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="7" class="py-8 text-center text-sm text-slate-500">
+                    No subscriptions found.
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
   </div>
 </div>
 

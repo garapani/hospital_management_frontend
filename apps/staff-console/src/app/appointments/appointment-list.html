@@ -4,9 +4,12 @@
       <h1 class="page-title">Appointments</h1>
       <p class="text-sm text-slate-500 mt-1">Schedule and manage patient appointments.</p>
     </div>
-    @if (auth.hasPermission('appointment.manage')) {
-    <p-button label="New Appointment" icon="pi pi-plus" (onClick)="openCreateModal()"></p-button>
-    }
+    <div class="flex items-center gap-2 flex-wrap">
+      <p-button label="Schedule" icon="pi pi-calendar" severity="secondary" (onClick)="openScheduleModal()"></p-button>
+      @if (auth.hasPermission('appointment.manage')) {
+      <p-button label="New Appointment" icon="pi pi-plus" (onClick)="openCreateModal()"></p-button>
+      }
+    </div>
   </div>
 
   <div class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3">
@@ -147,7 +150,7 @@
     @if (showDuplicateWarning()) {
     <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
       <div class="flex items-start gap-3">
-        <i class="pi pi-exclamation-triangle text-amber-500 text-xl mt-1"></i>
+        <i class="pi pi-exclamation-triangle text-amber-500 text-xl mt-1" aria-hidden="true"></i>
         <div class="flex-1">
           <h4 class="font-semibold text-amber-900">Possible Duplicate Found</h4>
           <p class="text-sm text-amber-700 mt-1">One or more patients in the system have very similar details.</p>
@@ -291,6 +294,135 @@
         "
       ></p-button>
       }
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Schedule Availability Modal -->
+<p-dialog header="Schedule Availability" [(visible)]="showScheduleModal" [modal]="true" [style]="{ width: '500px' }" styleClass="surface-modal">
+  <div class="flex flex-col gap-4 py-2">
+    <p-selectButton
+      [options]="scheduleModeOptions"
+      [ngModel]="scheduleMode()"
+      (ngModelChange)="setScheduleMode($event)"
+      optionLabel="label"
+      optionValue="value"
+    ></p-selectButton>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="flex flex-col gap-2">
+        <label for="schedDate" class="text-sm font-medium text-slate-700">Date</label>
+        <input
+          id="schedDate"
+          pInputText
+          type="date"
+          [ngModel]="scheduleDate()"
+          (ngModelChange)="scheduleDate.set($event); loadSchedule()"
+          class="w-full"
+        />
+      </div>
+
+      @if (scheduleMode() === 'doctor') {
+      <div class="flex flex-col gap-2">
+        <label for="schedDoctor" class="text-sm font-medium text-slate-700">Doctor</label>
+        <p-select
+          inputId="schedDoctor"
+          [options]="doctorOptions()"
+          [ngModel]="scheduleDoctorId()"
+          (ngModelChange)="scheduleDoctorId.set($event ?? ''); loadSchedule()"
+          placeholder="Select doctor"
+          [showClear]="true"
+          [filter]="true"
+          filterPlaceholder="Search doctors"
+          styleClass="w-full"
+          [appendTo]="'body'"
+        ></p-select>
+      </div>
+      } @else {
+      <div class="flex flex-col gap-2">
+        <label for="schedDept" class="text-sm font-medium text-slate-700">Department</label>
+        <p-select
+          inputId="schedDept"
+          [options]="departmentOptions()"
+          [ngModel]="scheduleDepartmentId()"
+          (ngModelChange)="scheduleDepartmentId.set($event ?? ''); loadSchedule()"
+          placeholder="Select department"
+          [showClear]="true"
+          [filter]="true"
+          filterPlaceholder="Search departments"
+          styleClass="w-full"
+          [appendTo]="'body'"
+        ></p-select>
+      </div>
+      }
+    </div>
+
+    @if (scheduleLoading()) {
+    <div class="text-center py-6 text-slate-500" role="status" aria-label="Loading schedule">
+      <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+    </div>
+    } @else if (scheduleMode() === 'doctor' && doctorSchedule(); as ds) {
+    <div class="surface-card rounded-lg border border-slate-200 p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-semibold text-slate-800">
+          {{ ds.bookedSlots.length }} / {{ ds.totalSlots }} slots booked
+        </span>
+        <p-tag
+          [value]="ds.available ? 'Available' : 'Full'"
+          [severity]="ds.available ? 'success' : 'danger'"
+          [rounded]="true"
+        ></p-tag>
+      </div>
+      <div class="text-xs text-slate-500">
+        {{ ds.totalSlots - ds.bookedSlots.length > 0 ? (ds.totalSlots - ds.bookedSlots.length) + ' slots remaining' : 'No slots remaining' }}
+      </div>
+      @if (ds.bookedSlots.length > 0) {
+      <div>
+        <div class="text-xs font-medium text-slate-600 mb-1.5">Booked Slots</div>
+        <div class="flex flex-wrap gap-1.5">
+          @for (slot of ds.bookedSlots; track slot) {
+          <span class="font-mono text-xs px-2 py-1 rounded bg-slate-100 border border-slate-200 text-slate-700">{{ slot }}</span>
+          }
+        </div>
+      </div>
+      } @else {
+      <div class="text-xs text-slate-500">No appointments booked for this date.</div>
+      }
+    </div>
+    } @else if (scheduleMode() === 'department' && departmentSchedule(); as deptS) {
+    <div class="surface-card rounded-lg border border-slate-200 p-4 flex flex-col gap-2">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-semibold text-slate-800">
+          {{ deptS.currentBookings }} booked
+          @if (deptS.maxCapacity !== null) {
+          / {{ deptS.maxCapacity }} capacity
+          } @else {
+          (Unlimited capacity)
+          }
+        </span>
+        <p-tag
+          [value]="deptS.available ? 'Available' : 'Full'"
+          [severity]="deptS.available ? 'success' : 'danger'"
+          [rounded]="true"
+        ></p-tag>
+      </div>
+    </div>
+    } @else {
+    <div class="text-center py-4 text-sm text-slate-500">
+      Select a {{ scheduleMode() }} and date to check availability.
+    </div>
+    }
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button label="Close" severity="secondary" [text]="true" (onClick)="showScheduleModal.set(false)"></p-button>
+      <p-button
+        label="Refresh"
+        icon="pi pi-refresh"
+        [loading]="scheduleLoading()"
+        [disabled]="scheduleMode() === 'doctor' ? !scheduleDoctorId() : !scheduleDepartmentId()"
+        (onClick)="loadSchedule()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>

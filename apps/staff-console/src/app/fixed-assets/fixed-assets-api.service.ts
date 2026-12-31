@@ -4,12 +4,14 @@ import { Observable } from 'rxjs';
 import {
   AssetDepreciationEntry,
   CreateFixedAssetDto,
+  DisposeFixedAssetDto,
   FixedAsset,
   FixedAssetCategory,
   FixedAssetCondition,
   FixedAssetValuation,
   PaginatedResult,
   RunDepreciationDto,
+  TransferFixedAssetDto,
   UpdateFixedAssetDto,
 } from './fixed-assets.model.js';
 
@@ -89,5 +91,13 @@ export class FixedAssetsApiService {
 
   reactivateAsset(id: string): Observable<FixedAsset> {
     return this.apiClient.patch<FixedAsset>(`/fixed-assets/${id}/reactivate`, {});
+  }
+
+  disposeAsset(id: string, dto: DisposeFixedAssetDto): Observable<FixedAsset> {
+    return this.apiClient.post<FixedAsset>(`/fixed-assets/${id}/dispose`, dto);
+  }
+
+  transferAsset(id: string, dto: TransferFixedAssetDto): Observable<FixedAsset> {
+    return this.apiClient.post<FixedAsset>(`/fixed-assets/${id}/transfer`, dto);
   }
 }

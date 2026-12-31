@@ -36,6 +36,8 @@ describe('AppointmentList', () => {
       checkIn: jest.fn().mockReturnValue(of({ id: 'appt-1', status: 'CheckedIn' })),
       complete: jest.fn().mockReturnValue(of({ id: 'appt-1', status: 'Completed' })),
       markNoShow: jest.fn().mockReturnValue(of({ id: 'appt-1', status: 'NoShow' })),
+      getDoctorSchedule: jest.fn().mockReturnValue(of({ available: true, bookedSlots: ['09:00'], totalSlots: 16 })),
+      getDepartmentSchedule: jest.fn().mockReturnValue(of({ maxCapacity: 20, currentBookings: 5, available: true })),
     } as unknown as AppointmentsApiService;
     const usersApi = {
       listDirectory: jest.fn().mockReturnValue(of(overrides.doctors ?? [])),
@@ -505,6 +507,58 @@ describe('AppointmentList', () => {
       expect(appointmentsApi.list).toHaveBeenCalledWith(
         expect.objectContaining({ doctorId: undefined }),
       );
+    });
+  });
+
+  describe('schedule availability dialog', () => {
+    it('loads doctor schedule when opened with a doctor filter selected', async () => {
+      const { fixture, appointmentsApi } = setup();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.dateFilter.set('2026-08-12');
+      fixture.componentInstance.doctorIdFilter.set('doc-1');
+      fixture.componentInstance.openScheduleModal();
+
+      expect(fixture.componentInstance.showScheduleModal()).toBe(true);
+      expect(appointmentsApi.getDoctorSchedule).toHaveBeenCalledWith('doc-1', '2026-08-12');
+      expect(fixture.componentInstance.doctorSchedule()).toEqual({
+        available: true,
+        bookedSlots: ['09:00'],
+        totalSlots: 16,
+      });
+    });
+
+    it('switches to department mode and loads department schedule', async () => {
+      const { fixture, appointmentsApi } = setup();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.dateFilter.set('2026-08-12');
+      fixture.componentInstance.departmentIdFilter.set('dept-1');
+      fixture.componentInstance.openScheduleModal();
+      fixture.componentInstance.setScheduleMode('department');
+
+      expect(appointmentsApi.getDepartmentSchedule).toHaveBeenCalledWith('dept-1', '2026-08-12');
+      expect(fixture.componentInstance.departmentSchedule()).toEqual({
+        maxCapacity: 20,
+        currentBookings: 5,
+        available: true,
+      });
+    });
+
+    it('clears loading flag and doctorSchedule on API error', async () => {
+      const { fixture, appointmentsApi } = setup();
+      (appointmentsApi.getDoctorSchedule as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.scheduleDoctorId.set('doc-1');
+      fixture.componentInstance.scheduleDate.set('2026-08-12');
+      fixture.componentInstance.loadSchedule();
+
+      expect(fixture.componentInstance.scheduleLoading()).toBe(false);
+      expect(fixture.componentInstance.doctorSchedule()).toBeNull();
     });
   });
 });

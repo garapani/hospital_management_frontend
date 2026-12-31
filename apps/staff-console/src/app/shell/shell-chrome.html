@@ -28,10 +28,8 @@
       @if (branding.logoUrl(); as logo) {
       <img [src]="logo" alt="" class="h-8 w-8 rounded-lg object-contain shadow-sm" />
       } @else {
-      <span
-        class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-white shadow-sm"
-      >
-        <i class="pi pi-plus text-sm font-bold"></i>
+      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-white shadow-sm" aria-hidden="true">
+        <i class="pi pi-plus text-sm font-bold" aria-hidden="true"></i>
       </span>
       }
       <span class="brand-mark text-slate-900">{{ branding.displayName() ?? 'Vaidya' }}</span>
@@ -46,7 +44,7 @@
     </nav>
     <div class="mt-auto pt-4 border-t border-slate-200">
       <button (click)="logout()" class="nav-item w-full">
-        <i class="pi pi-sign-out text-base"></i>
+        <i class="pi pi-sign-out text-base" aria-hidden="true"></i>
         Logout
       </button>
     </div>
@@ -63,7 +61,7 @@
           (click)="toggleSidebar()"
           aria-label="Toggle navigation"
         >
-          <i class="pi pi-bars text-slate-600 text-lg"></i>
+          <i class="pi pi-bars text-slate-600 text-lg" aria-hidden="true"></i>
         </button>
         <span class="text-sm font-semibold text-slate-700 truncate">{{ pageTitle() }}</span>
       </div>
@@ -77,7 +75,7 @@
           (click)="globalSearch.toggle()"
           aria-label="Search patients"
         >
-          <i class="pi pi-search text-sm"></i>
+          <i class="pi pi-search text-sm" aria-hidden="true"></i>
           <span>Search patients…</span>
           <span class="text-xs border border-slate-200 rounded px-1 py-0.5 ml-2">Ctrl K</span>
         </button>
@@ -91,7 +89,7 @@
             [attr.aria-expanded]="notificationsOpen()"
             aria-label="Notifications"
           >
-            <i class="pi pi-bell text-slate-600"></i>
+            <i class="pi pi-bell text-slate-600" aria-hidden="true"></i>
             @if (unreadCount() > 0) {
               <span class="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-semibold">
                 {{ unreadCount() }}
@@ -121,7 +119,7 @@
                       [routerLink]="notification.link || null"
                       class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition-colors border-b border-slate-100 last:border-0"
                     >
-                      <i class="pi {{ notificationIconClass(notification.type) }} text-base mt-0.5 shrink-0"></i>
+                      <i class="pi {{ notificationIconClass(notification.type) }} text-base mt-0.5 shrink-0" aria-hidden="true"></i>
                       <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-slate-800 truncate">{{ notification.title }}</p>
                         <p class="text-xs text-slate-500 line-clamp-2 mt-0.5">{{ notification.message }}</p>
@@ -158,7 +156,7 @@
             <div class="w-8 h-8 rounded-full accent-bg flex items-center justify-center text-white font-semibold text-sm">
               {{ userInitials() }}
             </div>
-            <i class="pi pi-chevron-down text-xs text-slate-500"></i>
+            <i class="pi pi-chevron-down text-xs text-slate-500" aria-hidden="true"></i>
           </button>
           
           @if (userMenuOpen()) {
@@ -174,7 +172,7 @@
                 (click)="openPasswordModal()"
                 class="flex items-center gap-3 px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 w-full transition-colors"
               >
-                <i class="pi pi-key text-sm"></i>
+                <i class="pi pi-key text-sm" aria-hidden="true"></i>
                 Change Password
               </button>
               <div class="border-t border-slate-200 my-2"></div>
@@ -182,7 +180,7 @@
                 (click)="logout()"
                 class="flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50 w-full transition-colors"
               >
-                <i class="pi pi-sign-out text-sm"></i>
+                <i class="pi pi-sign-out text-sm" aria-hidden="true"></i>
                 Logout
               </button>
             </div>
@@ -211,8 +209,9 @@
     @if (passwordError(); as message) {
     <div
       class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2"
+      role="alert"
     >
-      <i class="pi pi-exclamation-circle"></i>
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ message }}
     </div>
     }

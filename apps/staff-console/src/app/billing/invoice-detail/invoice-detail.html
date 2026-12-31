@@ -180,15 +180,15 @@
   } @else if (error()) {
   <p class="text-sm text-red-600">{{ error() }}</p>
   } @else {
-  <p class="text-sm text-surface-500">Loading…</p>
+  <p class="text-sm text-surface-500" role="status">Loading…</p>
   }
 </div>
 
 <p-dialog header="Record Payment" [(visible)]="showPaymentModal" [modal]="true" [closable]="!paymentSaving()" [closeOnEscape]="!paymentSaving()" [style]="{ width: '420px' }" styleClass="surface-modal">
   <div class="flex flex-col gap-4 py-4">
     @if (paymentError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
-      <i class="pi pi-exclamation-circle"></i>
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ paymentError() }}
     </div>
     }
@@ -254,8 +254,8 @@
 <p-dialog header="Record Return" [(visible)]="showReturnModal" [modal]="true" [closable]="!returnSaving()" [closeOnEscape]="!returnSaving()" [style]="{ width: '420px' }" styleClass="surface-modal">
   <div class="flex flex-col gap-4 py-4">
     @if (returnError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
-      <i class="pi pi-exclamation-circle"></i>
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ returnError() }}
     </div>
     }
@@ -296,8 +296,8 @@
 <p-dialog header="Cancel Invoice" [(visible)]="showCancelModal" [modal]="true" [closable]="!cancelSaving()" [closeOnEscape]="!cancelSaving()" [style]="{ width: '420px' }" styleClass="surface-modal">
   <div class="flex flex-col gap-4 py-4">
     @if (cancelError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
-      <i class="pi pi-exclamation-circle"></i>
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ cancelError() }}
     </div>
     }

@@ -10,8 +10,8 @@
 
   <div class="surface-panel p-8 rounded-xl border border-slate-200 shadow-sm bg-white">
     @if (loading()) {
-      <div class="flex justify-center items-center py-12">
-        <i class="pi pi-spinner pi-spin text-4xl text-sky-500"></i>
+      <div class="flex justify-center items-center py-12" role="status" aria-label="Loading billing settings">
+        <i class="pi pi-spinner pi-spin text-4xl text-sky-500" aria-hidden="true"></i>
       </div>
     } @else {
       <div class="flex flex-col gap-6">

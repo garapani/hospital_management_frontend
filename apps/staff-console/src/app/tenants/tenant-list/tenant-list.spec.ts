@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { ApiError } from '@org/api-client';
 import { TenantList } from './tenant-list.js';
 import { TenantsApiService } from '../tenants-api.service.js';
+import { SubscriptionsApiService } from '../subscriptions-api.service.js';
 
 describe('TenantList', () => {
-  function setup(provisionResult: 'ok' | 'error') {
+  function setup(provisionResult: 'ok' | 'error', listAllSubscriptionsMock?: jest.Mock) {
     const tenantsApi = {
       list: jest.fn().mockReturnValue(of([])),
       listPackages: jest.fn().mockReturnValue(
@@ -24,18 +26,27 @@ describe('TenantList', () => {
               throwError(() => ({ status: 500, message: 'boom' } as ApiError)),
             ),
     } as unknown as TenantsApiService;
+    const subscriptionsApi = {
+      listAllSubscriptions:
+        listAllSubscriptionsMock ??
+        jest.fn().mockReturnValue(
+          of({ data: [], meta: { total: 0, page: 1, limit: 20, totalPages: 0 } }),
+        ),
+    } as unknown as SubscriptionsApiService;
     const messageService = { add: jest.fn() } as unknown as MessageService;
 
     TestBed.configureTestingModule({
       imports: [TenantList],
       providers: [
+        provideRouter([]),
         { provide: TenantsApiService, useValue: tenantsApi },
+        { provide: SubscriptionsApiService, useValue: subscriptionsApi },
         { provide: MessageService, useValue: messageService },
       ],
     });
 
     const fixture = TestBed.createComponent(TenantList);
-    return { fixture, tenantsApi, messageService };
+    return { fixture, tenantsApi, subscriptionsApi, messageService };
   }
 
   it('loads tenants and packages on open, with roles auto-enabled by the backend', async () => {
@@ -153,5 +164,65 @@ describe('TenantList', () => {
 
     fixture.componentInstance.closeProvision();
     expect(fixture.componentInstance.showProvisionModal()).toBe(false);
+  });
+
+  it('loads cross-tenant subscriptions on init and filters by status', async () => {
+    const listAllSubscriptionsMock = jest.fn().mockReturnValue(
+      of({
+        data: [
+          {
+            id: 's1',
+            tenantId: 't1',
+            packageCode: 'basic',
+            billingCycle: 'monthly',
+            pricePerCycle: 5000,
+            status: 'active',
+            currentPeriodStart: '2026-08-01T00:00:00Z',
+            currentPeriodEnd: '2026-09-01T00:00:00Z',
+            createdAt: '2026-08-01T00:00:00Z',
+          },
+          {
+            id: 's2',
+            tenantId: 't2',
+            packageCode: 'standard',
+            billingCycle: 'annual',
+            pricePerCycle: 90000,
+            status: 'canceled',
+            currentPeriodStart: '2026-01-01T00:00:00Z',
+            currentPeriodEnd: '2027-01-01T00:00:00Z',
+            createdAt: '2026-01-01T00:00:00Z',
+          },
+        ],
+        meta: { total: 2, page: 1, limit: 20, totalPages: 1 },
+      }),
+    );
+    const { fixture, subscriptionsApi } = setup('ok', listAllSubscriptionsMock);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(subscriptionsApi.listAllSubscriptions).toHaveBeenCalledWith({ page: 1, limit: 20 });
+    expect(fixture.componentInstance.filteredSubscriptions()).toHaveLength(2);
+
+    fixture.componentInstance.subscriptionStatusFilter.set('active');
+    expect(fixture.componentInstance.filteredSubscriptions().map((s) => s.id)).toEqual(['s1']);
+
+    fixture.componentInstance.subscriptionStatusFilter.set('canceled');
+    expect(fixture.componentInstance.filteredSubscriptions().map((s) => s.id)).toEqual(['s2']);
+  });
+
+  it('toasts an error and clears loading when loading subscriptions fails', async () => {
+    const listAllSubscriptionsMock = jest.fn().mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
+    const { fixture, messageService } = setup('ok', listAllSubscriptionsMock);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.subscriptionsLoading()).toBe(false);
+    expect(messageService.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'error', summary: 'Error', detail: 'Failed to load subscriptions' }),
+    );
   });
 });

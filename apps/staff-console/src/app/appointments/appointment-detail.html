@@ -17,8 +17,8 @@
   </div>
 
   @if (loading()) {
-  <div class="flex-1 flex items-center justify-center">
-    <i class="pi pi-spin pi-spinner text-4xl text-sky-600"></i>
+  <div class="flex-1 flex items-center justify-center" role="status" aria-label="Loading appointment">
+    <i class="pi pi-spin pi-spinner text-4xl text-sky-600" aria-hidden="true"></i>
   </div>
   } @else if (notFound()) {
   <div class="flex-1 flex items-center justify-center">

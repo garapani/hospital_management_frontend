@@ -7,7 +7,7 @@
       [routerLinkActiveOptions]="{ exact: true }"
       class="nav-item"
     >
-      <i class="pi pi-home text-base"></i>
+      <i class="pi pi-home text-base" aria-hidden="true"></i>
       Dashboard
     </a>
     }
@@ -18,7 +18,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-receipt text-base"></i>
+      <i class="pi pi-receipt text-base" aria-hidden="true"></i>
       Invoices
     </a>
     }
@@ -29,7 +29,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-wallet text-base"></i>
+      <i class="pi pi-wallet text-base" aria-hidden="true"></i>
       Cashier Shift
     </a>
     }
@@ -40,7 +40,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-verified text-base"></i>
+      <i class="pi pi-verified text-base" aria-hidden="true"></i>
       Insurance
     </a>
     }
@@ -51,7 +51,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-book text-base"></i>
+      <i class="pi pi-book text-base" aria-hidden="true"></i>
       Accounting
     </a>
     }
@@ -72,7 +72,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-user text-base"></i>
+      <i class="pi pi-user text-base" aria-hidden="true"></i>
       Patients (PMI)
     </a>
     } @if (auth.hasPermission('appointment.read')) {
@@ -82,7 +82,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-calendar text-base"></i>
+      <i class="pi pi-calendar text-base" aria-hidden="true"></i>
       Appointments
     </a>
     } @if (auth.hasPermission('triage.read')) {
@@ -92,7 +92,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-heart text-base"></i>
+      <i class="pi pi-heart text-base" aria-hidden="true"></i>
       Triage / ER
     </a>
     } @if (auth.hasPermission('vitals.manage') && !isDoctor()) {
@@ -102,7 +102,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-heart-fill text-base"></i>
+      <i class="pi pi-heart-fill text-base" aria-hidden="true"></i>
       Vitals
     </a>
     } @if (auth.hasPermission('encounter.read') && !isDoctor()) {
@@ -112,7 +112,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-file-edit text-base"></i>
+      <i class="pi pi-file-edit text-base" aria-hidden="true"></i>
       Encounters
     </a>
     } @if (auth.hasPermission('nursing.read')) {
@@ -122,7 +122,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-shield text-base"></i>
+      <i class="pi pi-shield text-base" aria-hidden="true"></i>
       Nursing
     </a>
     } @if (auth.hasPermission('ot.read')) {
@@ -132,7 +132,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-briefcase text-base"></i>
+      <i class="pi pi-briefcase text-base" aria-hidden="true"></i>
       Operation Theatre
     </a>
     } @if (auth.hasPermission('maternity.read')) {
@@ -142,7 +142,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-heart-fill text-base"></i>
+      <i class="pi pi-heart-fill text-base" aria-hidden="true"></i>
       Maternity
     </a>
     } @if (auth.hasPermission('vaccination.read')) {
@@ -152,7 +152,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-shield text-base"></i>
+      <i class="pi pi-shield text-base" aria-hidden="true"></i>
       Vaccination
     </a>
     } @if (auth.hasPermission('order.read')) {
@@ -162,7 +162,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-clipboard text-base"></i>
+      <i class="pi pi-clipboard text-base" aria-hidden="true"></i>
       Orders
     </a>
     } @if (auth.hasPermission('lab.read')) {
@@ -172,7 +172,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-microscope text-base"></i>
+      <i class="pi pi-microscope text-base" aria-hidden="true"></i>
       Lab / LIS
     </a>
     } @if (auth.hasPermission('radiology.read')) {
@@ -182,7 +182,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-image text-base"></i>
+      <i class="pi pi-image text-base" aria-hidden="true"></i>
       Radiology
     </a>
     } @if (auth.hasPermission('pharmacy.read')) {
@@ -192,7 +192,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-shield text-base"></i>
+      <i class="pi pi-shield text-base" aria-hidden="true"></i>
       Pharmacy
     </a>
     }
@@ -210,7 +210,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-bed text-base"></i>
+      <i class="pi pi-bed text-base" aria-hidden="true"></i>
       Admissions / ADT
     </a>
     <a
@@ -219,7 +219,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-th-large text-base"></i>
+      <i class="pi pi-th-large text-base" aria-hidden="true"></i>
       Ward Board
     </a>
     } @if (auth.hasPermission('inventory.read')) {
@@ -229,7 +229,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-box text-base"></i>
+      <i class="pi pi-box text-base" aria-hidden="true"></i>
       Inventory
     </a>
     } @if (auth.hasPermission('cssd.read')) {
@@ -239,7 +239,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-sync text-base"></i>
+      <i class="pi pi-sync text-base" aria-hidden="true"></i>
       CSSD
     </a>
     } @if (auth.hasPermission('ward-supply.read')) {
@@ -249,7 +249,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-truck text-base"></i>
+      <i class="pi pi-truck text-base" aria-hidden="true"></i>
       Ward Supply
     </a>
     } @if (auth.hasPermission('fixed-asset.read')) {
@@ -259,7 +259,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-desktop text-base"></i>
+      <i class="pi pi-desktop text-base" aria-hidden="true"></i>
       Fixed Assets
     </a>
     }
@@ -275,7 +275,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-percentage text-base"></i>
+      <i class="pi pi-percentage text-base" aria-hidden="true"></i>
       Doctor Revenue Share
     </a>
     } @if (auth.hasPermission('helpdesk.read') || auth.hasPermission('helpdesk.create')) {
@@ -285,7 +285,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-ticket text-base"></i>
+      <i class="pi pi-ticket text-base" aria-hidden="true"></i>
       Helpdesk
     </a>
     } @if (auth.hasPermission('ssu.read')) {
@@ -295,7 +295,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-heart text-base"></i>
+      <i class="pi pi-heart text-base" aria-hidden="true"></i>
       Social Service (SSU)
     </a>
     } @if (auth.hasPermission('marketing.read')) {
@@ -305,7 +305,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-megaphone text-base"></i>
+      <i class="pi pi-megaphone text-base" aria-hidden="true"></i>
       Marketing
     </a>
     }
@@ -321,7 +321,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-id-card text-base"></i>
+      <i class="pi pi-id-card text-base" aria-hidden="true"></i>
       Employees
     </a>
     } @if (auth.hasPermission('payroll.read')) {
@@ -331,7 +331,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-wallet text-base"></i>
+      <i class="pi pi-wallet text-base" aria-hidden="true"></i>
       Payroll
     </a>
     }
@@ -349,7 +349,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-chart-bar text-base"></i>
+      <i class="pi pi-chart-bar text-base" aria-hidden="true"></i>
       Reporting
     </a>
     } @if (auth.hasPermission('identity.accounts.manage')) {
@@ -359,7 +359,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-users text-base"></i>
+      <i class="pi pi-users text-base" aria-hidden="true"></i>
       Staff Accounts
     </a>
     } @if (auth.hasPermission('master-data.manage')) {
@@ -369,7 +369,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-database text-base"></i>
+      <i class="pi pi-database text-base" aria-hidden="true"></i>
       Master Data
     </a>
     <a
@@ -378,7 +378,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-cog text-base"></i>
+      <i class="pi pi-cog text-base" aria-hidden="true"></i>
       Billing Settings
     </a>
     } @if (auth.hasPermission('audit.read')) {
@@ -388,7 +388,7 @@
       [routerLinkActiveOptions]="{ exact: false }"
       class="nav-item"
     >
-      <i class="pi pi-history text-base"></i>
+      <i class="pi pi-history text-base" aria-hidden="true"></i>
       Audit Trail
     </a>
     } }

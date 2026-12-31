@@ -42,7 +42,7 @@
                   <th class="table-header-cell text-right">Purchase Cost</th>
                   <th class="table-header-cell">Condition</th>
                   <th class="table-header-cell">Status</th>
-                  <th class="table-header-cell w-56">Actions</th>
+                  <th class="table-header-cell w-80">Actions</th>
                 </tr>
               </ng-template>
               <ng-template pTemplate="body" let-asset>
@@ -61,10 +61,25 @@
                   <td>
                     <p-tag [value]="asset.isActive ? 'Active' : 'Inactive'" [severity]="asset.isActive ? 'success' : 'secondary'" [rounded]="true"></p-tag>
                   </td>
-                  <td class="flex gap-2">
+                  <td class="flex gap-1 flex-wrap">
                     <p-button label="Valuation" [text]="true" size="small" (onClick)="viewValuation(asset)"></p-button>
                     @if (canManage) {
                     <p-button label="Edit" [text]="true" size="small" (onClick)="openEditModal(asset)"></p-button>
+                    <p-button
+                      label="Transfer"
+                      [text]="true"
+                      size="small"
+                      [disabled]="isAssetDisabledForLifecycle(asset)"
+                      (onClick)="openTransferModal(asset)"
+                    ></p-button>
+                    <p-button
+                      label="Dispose"
+                      [text]="true"
+                      size="small"
+                      severity="danger"
+                      [disabled]="isAssetDisabledForLifecycle(asset)"
+                      (onClick)="openDisposeModal(asset)"
+                    ></p-button>
                     <p-button
                       [label]="asset.isActive ? 'Deactivate' : 'Reactivate'"
                       [text]="true"
@@ -397,6 +412,136 @@
         [loading]="runDepreciationSaving()"
         (onClick)="submitRunDepreciation()"
         [disabled]="!runDepreciationForm().month || !runDepreciationForm().year"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Dispose Asset Modal -->
+<p-dialog
+  [header]="'Dispose Asset — ' + (disposingAsset()?.assetCode || '')"
+  [(visible)]="showDisposeModal"
+  [modal]="true"
+  [style]="{ width: '460px' }"
+  styleClass="surface-modal"
+>
+  <div class="flex flex-col gap-4 py-4">
+    @if (disposeError()) {
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+      <i class="pi pi-exclamation-circle"></i>
+      {{ disposeError() }}
+    </div>
+    }
+    <div class="p-3 bg-amber-50 text-amber-800 text-xs rounded-lg border border-amber-200 flex items-start gap-2">
+      <i class="pi pi-exclamation-triangle text-amber-600 mt-0.5"></i>
+      <span>Disposing retires and deactivates <strong>{{ disposingAsset()?.name }}</strong>. It will be excluded from future depreciation accruals.</span>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="disposeReason" class="text-sm font-medium text-slate-700">Reason</label>
+      <input
+        pInputText
+        id="disposeReason"
+        [ngModel]="disposeForm().reason"
+        (ngModelChange)="disposeForm.set({ ...disposeForm(), reason: $event })"
+        placeholder="e.g. End of useful life, damaged beyond repair"
+        class="w-full"
+      />
+    </div>
+    <div class="flex flex-col sm:flex-row gap-4">
+      <div class="flex flex-col gap-2 flex-1">
+        <label for="disposeDate" class="text-sm font-medium text-slate-700">Disposal Date (Optional)</label>
+        <input
+          pInputText
+          id="disposeDate"
+          type="date"
+          [ngModel]="disposeForm().disposalDate"
+          (ngModelChange)="disposeForm.set({ ...disposeForm(), disposalDate: $event })"
+          class="w-full"
+        />
+      </div>
+      <div class="flex flex-col gap-2 flex-1">
+        <label for="disposeValue" class="text-sm font-medium text-slate-700">Disposal Value (Optional)</label>
+        <p-inputNumber
+          inputId="disposeValue"
+          [ngModel]="disposeForm().disposalValue"
+          (ngModelChange)="disposeForm.set({ ...disposeForm(), disposalValue: $event })"
+          [min]="0"
+          mode="decimal"
+          [minFractionDigits]="2"
+          styleClass="w-full"
+        />
+      </div>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showDisposeModal.set(false)"></p-button>
+      <p-button
+        label="Dispose Asset"
+        severity="danger"
+        [loading]="disposeSaving()"
+        (onClick)="submitDispose()"
+        [disabled]="!disposeForm().reason.trim()"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Transfer Asset Modal -->
+<p-dialog
+  [header]="'Transfer Asset — ' + (transferringAsset()?.assetCode || '')"
+  [(visible)]="showTransferModal"
+  [modal]="true"
+  [style]="{ width: '460px' }"
+  styleClass="surface-modal"
+>
+  <div class="flex flex-col gap-4 py-4">
+    @if (transferError()) {
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+      <i class="pi pi-exclamation-circle"></i>
+      {{ transferError() }}
+    </div>
+    }
+    <div class="text-sm text-slate-600">
+      Current department: <strong class="text-slate-900">{{ departmentNameFor(transferringAsset()?.departmentId ?? null) }}</strong>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="transferDepartment" class="text-sm font-medium text-slate-700">Target Department</label>
+      <p-select
+        inputId="transferDepartment"
+        [options]="departmentOptions()"
+        [ngModel]="transferForm().departmentId"
+        (ngModelChange)="transferForm.set({ ...transferForm(), departmentId: $event ?? '' })"
+        [filter]="true"
+        filterPlaceholder="Search departments"
+        placeholder="Select a department"
+        styleClass="w-full"
+        [appendTo]="'body'"
+      ></p-select>
+      @if (transferForm().departmentId && transferForm().departmentId === transferringAsset()?.departmentId) {
+      <span class="text-xs text-red-600">Select a different department than the current one.</span>
+      }
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="transferNotes" class="text-sm font-medium text-slate-700">Notes (Optional)</label>
+      <input
+        pInputText
+        id="transferNotes"
+        [ngModel]="transferForm().notes"
+        (ngModelChange)="transferForm.set({ ...transferForm(), notes: $event })"
+        placeholder="e.g. Relocated to ICU wing"
+        class="w-full"
+      />
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showTransferModal.set(false)"></p-button>
+      <p-button
+        label="Transfer Asset"
+        [loading]="transferSaving()"
+        (onClick)="submitTransfer()"
+        [disabled]="!transferForm().departmentId || transferForm().departmentId === transferringAsset()?.departmentId"
       ></p-button>
     </div>
   </ng-template>

@@ -90,7 +90,7 @@
                   <th class="table-header-cell">Paid</th>
                   <th class="table-header-cell">Status</th>
                   <th class="table-header-cell">Updated</th>
-                  <th class="table-header-cell"></th>
+                  <th class="table-header-cell"><span class="sr-only">Actions</span></th>
                 </tr>
               </ng-template>
               <ng-template pTemplate="body" let-invoice>
@@ -268,8 +268,8 @@
 <p-dialog header="Create Invoice" [(visible)]="showCreateInvoiceModal" [modal]="true" [style]="{ width: '680px' }" styleClass="surface-modal">
   <div class="flex flex-col gap-4 py-4">
     @if (createInvoiceError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
-      <i class="pi pi-exclamation-circle"></i>
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ createInvoiceError() }}
     </div>
     }
@@ -359,6 +359,7 @@
             severity="danger"
             [text]="true"
             size="small"
+            ariaLabel="Remove line item"
             [disabled]="createInvoiceItems().length <= 1"
             (onClick)="removeInvoiceItem($index)"
           ></p-button>
@@ -389,8 +390,8 @@
 <p-dialog header="Recover Charge Capture" [(visible)]="showChargeCaptureModal" [modal]="true" [style]="{ width: '440px' }" styleClass="surface-modal">
   <div class="flex flex-col gap-4 py-4">
     @if (chargeCaptureError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
-      <i class="pi pi-exclamation-circle"></i>
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ chargeCaptureError() }}
     </div>
     }
@@ -424,8 +425,8 @@
 <p-dialog header="Record Deposit" [(visible)]="showCreateDepositModal" [modal]="true" [style]="{ width: '440px' }" styleClass="surface-modal">
   <div class="flex flex-col gap-4 py-4">
     @if (createDepositError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
-      <i class="pi pi-exclamation-circle"></i>
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ createDepositError() }}
     </div>
     }
@@ -486,8 +487,8 @@
 <p-dialog header="Refund Deposit" [(visible)]="showRefundDepositModal" [modal]="true" [style]="{ width: '400px' }" styleClass="surface-modal">
   <div class="flex flex-col gap-4 py-4">
     @if (refundError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
-      <i class="pi pi-exclamation-circle"></i>
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ refundError() }}
     </div>
     }

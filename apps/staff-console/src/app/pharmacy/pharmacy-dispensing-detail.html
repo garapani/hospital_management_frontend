@@ -19,8 +19,8 @@
   </div>
 
   @if (loading()) {
-  <div class="flex-1 flex items-center justify-center">
-    <i class="pi pi-spin pi-spinner text-4xl text-sky-600"></i>
+  <div class="flex-1 flex items-center justify-center" role="status" aria-label="Loading dispensing details">
+    <i class="pi pi-spin pi-spinner text-4xl text-sky-600" aria-hidden="true"></i>
   </div>
   } @else if (dispensing(); as d) {
   <div class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4">

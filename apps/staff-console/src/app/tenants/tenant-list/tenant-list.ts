@@ -1,16 +1,19 @@
-import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { TableModule } from 'primeng/table';
+import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { DialogModule } from 'primeng/dialog';
 import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
+import { TabsModule } from 'primeng/tabs';
 import { MessageService } from 'primeng/api';
 import { ApiError } from '@org/api-client';
 import { TenantsApiService, ProvisionResult } from '../tenants-api.service.js';
+import { SubscriptionsApiService } from '../subscriptions-api.service.js';
+import { Subscription, SubscriptionStatus } from '../subscription.model.js';
 import { packageDisplayName, packageSeverity, Tenant, tenantStatusSeverity } from '../tenant.model.js';
 
 interface SelectOption {
@@ -38,6 +41,7 @@ const EMPTY_FORM: ProvisionForm = {
 
 @Component({
   imports: [
+    CurrencyPipe,
     DatePipe,
     RouterModule,
     TableModule,
@@ -47,20 +51,44 @@ const EMPTY_FORM: ProvisionForm = {
     FormsModule,
     InputTextModule,
     SelectModule,
+    TabsModule,
   ],
   selector: 'hms-tenant-list',
   templateUrl: './tenant-list.html',
 })
 export class TenantList {
   private readonly tenantsApi = inject(TenantsApiService);
+  private readonly subscriptionsApi = inject(SubscriptionsApiService);
   private readonly messageService = inject(MessageService);
 
   readonly tenants = signal<Tenant[]>([]);
   readonly loading = signal(false);
 
+  // Cross-tenant subscriptions tab state
+  readonly subscriptions = signal<Subscription[]>([]);
+  readonly subscriptionsLoading = signal(false);
+  readonly subscriptionsTotalRecords = signal(0);
+  readonly subscriptionsPageSize = signal(20);
+  readonly subscriptionsFirstRecord = signal(0);
+  readonly subscriptionStatusFilter = signal<SubscriptionStatus | 'all'>('all');
+  readonly subscriptionStatusOptions = [
+    { label: 'All statuses', value: 'all' },
+    { label: 'Active', value: 'active' },
+    { label: 'Canceled', value: 'canceled' },
+  ];
+  readonly filteredSubscriptions = computed(() => {
+    const filter = this.subscriptionStatusFilter();
+    const list = this.subscriptions();
+    return filter === 'all' ? list : list.filter((s) => s.status === filter);
+  });
+
   readonly tenantStatusSeverity = tenantStatusSeverity;
   readonly packageDisplayName = packageDisplayName;
   readonly packageSeverity = packageSeverity;
+
+  subscriptionStatusSeverity(status: SubscriptionStatus): 'success' | 'danger' {
+    return status === 'active' ? 'success' : 'danger';
+  }
 
   // Provision modal state. Roles are NOT picked here anymore — the package decides which roles
   // are enabled (backend auto-enables the package's default roles); only the initial Hospital
@@ -163,7 +191,34 @@ export class TenantList {
     }
   }
 
+  onSubscriptionsLazyLoad(event: TableLazyLoadEvent): void {
+    const rows = event.rows ?? this.subscriptionsPageSize();
+    const page = Math.floor((event.first ?? 0) / rows) + 1;
+    this.loadSubscriptions(page, rows);
+  }
+
+  loadSubscriptions(page: number, limit: number): void {
+    this.subscriptionsLoading.set(true);
+    this.subscriptionsFirstRecord.set((page - 1) * limit);
+    this.subscriptionsApi.listAllSubscriptions({ page, limit }).subscribe({
+      next: (result) => {
+        this.subscriptions.set(result.data);
+        this.subscriptionsTotalRecords.set(result.meta.total);
+        this.subscriptionsLoading.set(false);
+      },
+      error: () => {
+        this.subscriptionsLoading.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to load subscriptions',
+        });
+      },
+    });
+  }
+
   constructor() {
     this.load();
+    this.loadSubscriptions(1, this.subscriptionsPageSize());
   }
 }

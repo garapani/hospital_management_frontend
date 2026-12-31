@@ -59,4 +59,21 @@ describe('NotificationsApiService', () => {
     expect(req.request.params.get('limit')).toBe('20');
     req.flush({ data: [], meta: { total: 0 } });
   });
+
+  it('cleans up old notifications', () => {
+    let result: unknown;
+    const dto = { retentionDays: 60, includeUnread: true };
+    service.cleanupOldNotifications(dto).subscribe((res) => (result = res));
+    const req = httpMock.expectOne('https://gateway.example/api/notifications/cleanup');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(dto);
+    const response = {
+      deletedCount: 12,
+      retentionDays: 60,
+      cutoff: '2026-11-01T00:00:00.000Z',
+      includeUnread: true,
+    };
+    req.flush(response);
+    expect(result).toEqual(response);
+  });
 });

@@ -10,7 +10,6 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { MessageService } from 'primeng/api';
-import { ToastModule } from 'primeng/toast';
 import { AuthService } from '@org/auth';
 import { EMPTY, Subject, catchError, forkJoin, of, switchMap } from 'rxjs';
 
@@ -33,9 +32,7 @@ import { PatientsApiService } from '../patients/patients-api.service.js';
     DialogModule,
     InputTextModule,
     SelectModule,
-    ToastModule,
   ],
-  providers: [MessageService],
   templateUrl: './pharmacy-dispensing-list.html',
 })
 export class PharmacyDispensingList {

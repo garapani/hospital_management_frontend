@@ -119,4 +119,30 @@ describe('FixedAssetsApiService', () => {
     expect(filteredReq.request.params.get('limit')).toBe('5');
     filteredReq.flush({ data: [], meta: { total: 0, page: 2, limit: 5, totalPages: 0 } });
   });
+
+  it('disposes an asset via POST', () => {
+    const dto = { reason: 'End of life', disposalDate: '2026-08-15', disposalValue: 5000 };
+    let result: unknown;
+    service.disposeAsset('a1', dto).subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne('https://gateway.example/api/fixed-assets/a1/dispose');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(dto);
+    const disposed = { id: 'a1', condition: 'Retired', isActive: false };
+    req.flush(disposed);
+    expect(result).toEqual(disposed);
+  });
+
+  it('transfers an asset to another department via POST', () => {
+    const dto = { departmentId: 'dept-2', notes: 'Moved to ICU' };
+    let result: unknown;
+    service.transferAsset('a1', dto).subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne('https://gateway.example/api/fixed-assets/a1/transfer');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(dto);
+    const transferred = { id: 'a1', departmentId: 'dept-2' };
+    req.flush(transferred);
+    expect(result).toEqual(transferred);
+  });
 });

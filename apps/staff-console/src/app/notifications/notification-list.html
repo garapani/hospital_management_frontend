@@ -6,12 +6,23 @@
         In-app alerts — admissions, appointments, and more
       </p>
     </div>
-    <p-button
-      label="Mark All Read"
-      icon="pi pi-check-double"
-      severity="secondary"
-      (onClick)="markAllRead()"
-    />
+    <div class="flex gap-2 flex-wrap">
+      @if (canCleanup) {
+      <p-button
+        label="Cleanup Old Notifications"
+        icon="pi pi-trash"
+        severity="danger"
+        [outlined]="true"
+        (onClick)="openCleanupModal()"
+      />
+      }
+      <p-button
+        label="Mark All Read"
+        icon="pi pi-check-double"
+        severity="secondary"
+        (onClick)="markAllRead()"
+      />
+    </div>
   </div>
 
   <div class="surface-panel overflow-hidden">
@@ -86,3 +97,69 @@
     </p-table>
   </div>
 </div>
+
+<!-- Admin-only Notification Retention Cleanup Dialog -->
+<p-dialog
+  header="Cleanup Old Notifications"
+  [(visible)]="showCleanupModal"
+  [modal]="true"
+  [style]="{ width: '460px' }"
+  styleClass="surface-modal"
+>
+  <div class="flex flex-col gap-4 py-2">
+    <p class="text-sm text-slate-600">
+      Permanently delete old notifications across the tenant older than the retention window.
+    </p>
+
+    @if (cleanupError()) {
+    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ cleanupError() }}
+    </div>
+    }
+
+    <div class="flex flex-col gap-2">
+      <label for="retentionDaysInput" class="text-sm font-medium text-slate-700">
+        Retention Days (minimum 1)
+      </label>
+      <p-inputNumber
+        inputId="retentionDaysInput"
+        [ngModel]="retentionDays()"
+        (ngModelChange)="retentionDays.set($event ?? 0)"
+        [min]="1"
+        [useGrouping]="false"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div class="flex items-center gap-2">
+      <p-checkbox
+        inputId="includeUnreadCheckbox"
+        [binary]="true"
+        [ngModel]="includeUnread()"
+        (ngModelChange)="includeUnread.set($event)"
+      />
+      <label for="includeUnreadCheckbox" class="text-sm text-slate-700 cursor-pointer">
+        Also delete unread notifications
+      </label>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showCleanupModal.set(false)"
+      />
+      <p-button
+        label="Run Cleanup"
+        severity="danger"
+        [loading]="cleanupSaving()"
+        [disabled]="cleanupSaving() || retentionDays() < 1"
+        (onClick)="submitCleanup()"
+      />
+    </div>
+  </ng-template>
+</p-dialog>

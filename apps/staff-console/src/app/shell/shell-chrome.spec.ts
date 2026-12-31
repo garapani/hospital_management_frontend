@@ -1,5 +1,6 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of, throwError, Subject } from 'rxjs';
@@ -10,6 +11,9 @@ import { NotificationsApiService } from '../notifications/notifications-api.serv
 import { BrandingService } from '../branding/branding.service.js';
 import { PatientsApiService } from '../patients/patients-api.service.js';
 import { ShellChrome, resolvePageTitle } from './shell-chrome.js';
+
+@Component({ template: '' })
+class DummyRouteComponent {}
 
 describe('ShellChrome user menu', () => {
   function setup(options: { changePassword?: unknown; displayName?: string; roles?: string[]; isPlatformAdmin?: boolean; hasPermission?: (p: string) => boolean } = {}) {
@@ -48,7 +52,10 @@ describe('ShellChrome user menu', () => {
     TestBed.configureTestingModule({
       imports: [ShellChrome],
       providers: [
-        provideRouter([]),
+        provideRouter([
+          { path: 'custom-titled', title: 'Custom Route Title', component: DummyRouteComponent },
+          { path: 'untitled', component: DummyRouteComponent },
+        ]),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: AuthService, useValue: authService },
@@ -244,9 +251,23 @@ describe('ShellChrome user menu', () => {
       expect(resolvePageTitle('/clinical/patients')).toBe('Patients (PMI)');
       expect(resolvePageTitle('/clinical/appointments')).toBe('Appointments');
       expect(resolvePageTitle('/billing/invoices')).toBe('Invoices');
+      expect(resolvePageTitle('/marketing')).toBe('Marketing');
       expect(resolvePageTitle('/accounting')).toBe('Accounting');
       expect(resolvePageTitle('/admissions/ward-board')).toBe('Ward Board');
       expect(resolvePageTitle('/platform/tenants')).toBe('Tenants');
+    });
+
+    it('updates pageTitle from the deepest active route snapshot.title on NavigationEnd and falls back to Dashboard', async () => {
+      const { fixture } = setup();
+      const router = TestBed.inject(Router);
+
+      await router.navigateByUrl('/custom-titled');
+      fixture.detectChanges();
+      expect(fixture.componentInstance.pageTitle()).toBe('Custom Route Title');
+
+      await router.navigateByUrl('/untitled');
+      fixture.detectChanges();
+      expect(fixture.componentInstance.pageTitle()).toBe('Dashboard');
     });
 
     it('resolves parameterized detail routes correctly', () => {

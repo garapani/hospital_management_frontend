@@ -12,15 +12,18 @@ import { TabsModule } from 'primeng/tabs';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ApiError } from '@org/api-client';
 import { AuthService } from '@org/auth';
+import { MasterDataApiService } from '../master-data/master-data-api.service.js';
 import { FixedAssetsApiService } from './fixed-assets-api.service.js';
 import {
   AssetDepreciationEntry,
   CreateFixedAssetDto,
+  DisposeFixedAssetDto,
   FIXED_ASSET_CONDITIONS,
   FixedAsset,
   FixedAssetCategory,
   FixedAssetValuation,
   RunDepreciationDto,
+  TransferFixedAssetDto,
   UpdateFixedAssetDto,
   fixedAssetStatusSeverity,
 } from './fixed-assets.model.js';
@@ -49,6 +52,7 @@ const MONTH_OPTIONS = [
 })
 export class FixedAssetsConsole {
   private readonly api = inject(FixedAssetsApiService);
+  private readonly masterDataApi = inject(MasterDataApiService);
   private readonly messageService = inject(MessageService);
   private readonly confirmationService = inject(ConfirmationService);
   readonly auth = inject(AuthService);
@@ -100,6 +104,20 @@ export class FixedAssetsConsole {
   readonly runDepreciationSaving = signal(false);
   readonly runDepreciationError = signal<string | null>(null);
 
+  readonly departmentOptions = signal<{ label: string; value: string }[]>([]);
+
+  readonly showDisposeModal = signal(false);
+  readonly disposingAsset = signal<FixedAsset | null>(null);
+  readonly disposeForm = signal<DisposeFixedAssetDto>({ reason: '', disposalDate: '', disposalValue: undefined });
+  readonly disposeSaving = signal(false);
+  readonly disposeError = signal<string | null>(null);
+
+  readonly showTransferModal = signal(false);
+  readonly transferringAsset = signal<FixedAsset | null>(null);
+  readonly transferForm = signal<TransferFixedAssetDto>({ departmentId: '', notes: '' });
+  readonly transferSaving = signal(false);
+  readonly transferError = signal<string | null>(null);
+
   get categoryOptions(): { label: string; value: string }[] {
     return this.categories()
       .filter((c) => c.isActive)
@@ -119,6 +137,13 @@ export class FixedAssetsConsole {
     this.loadCategories();
     this.loadAssets(1, this.assetsPageSize());
     this.loadDepreciation(1, this.depreciationPageSize());
+    this.masterDataApi.listDepartments().subscribe({
+      next: (departments) =>
+        this.departmentOptions.set(
+          departments.filter((d) => d.isActive).map((d) => ({ label: d.departmentName, value: d.id })),
+        ),
+      error: () => this.departmentOptions.set([]),
+    });
   }
 
   // --- Categories ---
@@ -389,6 +414,93 @@ export class FixedAssetsConsole {
       error: (err: ApiError) => {
         this.runDepreciationSaving.set(false);
         this.runDepreciationError.set(err.message || 'Failed to run depreciation accrual.');
+      },
+    });
+  }
+
+  // --- Dispose Asset ---
+
+  isAssetDisabledForLifecycle(asset: FixedAsset): boolean {
+    return !asset.isActive || asset.condition === 'Retired';
+  }
+
+  departmentNameFor(departmentId: string | null): string {
+    if (!departmentId) return 'Unassigned';
+    return this.departmentOptions().find((d) => d.value === departmentId)?.label ?? departmentId;
+  }
+
+  openDisposeModal(asset: FixedAsset): void {
+    if (this.isAssetDisabledForLifecycle(asset)) return;
+    this.disposingAsset.set(asset);
+    this.disposeForm.set({ reason: '', disposalDate: '', disposalValue: undefined });
+    this.disposeError.set(null);
+    this.showDisposeModal.set(true);
+  }
+
+  submitDispose(): void {
+    const asset = this.disposingAsset();
+    if (!asset) return;
+    const form = this.disposeForm();
+    const reason = form.reason.trim();
+    if (!reason) return;
+
+    const payload: DisposeFixedAssetDto = {
+      reason,
+      ...(form.disposalDate ? { disposalDate: form.disposalDate } : {}),
+      ...(form.disposalValue !== undefined && form.disposalValue !== null ? { disposalValue: form.disposalValue } : {}),
+    };
+
+    this.disposeSaving.set(true);
+    this.disposeError.set(null);
+    const currentPage = Math.floor(this.assetsFirstRecord() / this.assetsPageSize()) + 1;
+    this.api.disposeAsset(asset.id, payload).subscribe({
+      next: (disposed) => {
+        this.disposeSaving.set(false);
+        this.showDisposeModal.set(false);
+        this.loadAssets(currentPage, this.assetsPageSize());
+        this.messageService.add({ severity: 'success', summary: 'Asset disposed', detail: disposed.assetCode });
+      },
+      error: (err: ApiError) => {
+        this.disposeSaving.set(false);
+        this.disposeError.set(err.message || 'Failed to dispose the asset.');
+      },
+    });
+  }
+
+  // --- Transfer Asset ---
+
+  openTransferModal(asset: FixedAsset): void {
+    if (this.isAssetDisabledForLifecycle(asset)) return;
+    this.transferringAsset.set(asset);
+    this.transferForm.set({ departmentId: '', notes: '' });
+    this.transferError.set(null);
+    this.showTransferModal.set(true);
+  }
+
+  submitTransfer(): void {
+    const asset = this.transferringAsset();
+    if (!asset) return;
+    const form = this.transferForm();
+    if (!form.departmentId || form.departmentId === asset.departmentId) return;
+
+    const payload: TransferFixedAssetDto = {
+      departmentId: form.departmentId,
+      ...(form.notes?.trim() ? { notes: form.notes.trim() } : {}),
+    };
+
+    this.transferSaving.set(true);
+    this.transferError.set(null);
+    const currentPage = Math.floor(this.assetsFirstRecord() / this.assetsPageSize()) + 1;
+    this.api.transferAsset(asset.id, payload).subscribe({
+      next: (transferred) => {
+        this.transferSaving.set(false);
+        this.showTransferModal.set(false);
+        this.loadAssets(currentPage, this.assetsPageSize());
+        this.messageService.add({ severity: 'success', summary: 'Asset transferred', detail: transferred.assetCode });
+      },
+      error: (err: ApiError) => {
+        this.transferSaving.set(false);
+        this.transferError.set(err.message || 'Failed to transfer the asset.');
       },
     });
   }

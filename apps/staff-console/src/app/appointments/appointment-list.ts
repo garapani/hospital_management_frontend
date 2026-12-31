@@ -13,7 +13,13 @@ import { MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { ApiError } from '@org/api-client';
 
-import { AppointmentsApiService, Appointment, CreateAppointmentDto } from './appointments-api.service.js';
+import {
+  AppointmentsApiService,
+  Appointment,
+  CreateAppointmentDto,
+  DoctorSchedule,
+  DepartmentSchedule,
+} from './appointments-api.service.js';
 import { appointmentDisplayName, appointmentStatusSeverity, APPOINTMENT_STATUSES, APPOINTMENT_TYPES } from './appointment.model.js';
 import { todayLocal as today } from '../shared/date.util.js';
 import { UsersApiService } from '../users/users-api.service.js';
@@ -111,6 +117,20 @@ export class AppointmentList {
   // blocking the rest of the screen.
   readonly doctorOptions = signal<{ label: string; value: string }[]>([]);
   readonly departmentOptions = signal<{ label: string; value: string }[]>([]);
+
+  // Schedule availability dialog (Doctor / Department)
+  readonly showScheduleModal = signal(false);
+  readonly scheduleModeOptions = [
+    { label: 'Doctor', value: 'doctor' },
+    { label: 'Department', value: 'department' },
+  ];
+  readonly scheduleMode = signal<'doctor' | 'department'>('doctor');
+  readonly scheduleDate = signal(today());
+  readonly scheduleDoctorId = signal('');
+  readonly scheduleDepartmentId = signal('');
+  readonly scheduleLoading = signal(false);
+  readonly doctorSchedule = signal<DoctorSchedule | null>(null);
+  readonly departmentSchedule = signal<DepartmentSchedule | null>(null);
 
   constructor() {
     const currentUserId = this.auth.currentUser?.()?.sub;
@@ -441,5 +461,77 @@ export class AppointmentList {
         });
       },
     });
+  }
+
+  openScheduleModal(): void {
+    this.scheduleDate.set(this.dateFilter() || today());
+    this.scheduleDoctorId.set(this.doctorIdFilter() || '');
+    this.scheduleDepartmentId.set(this.departmentIdFilter() || '');
+    this.doctorSchedule.set(null);
+    this.departmentSchedule.set(null);
+    this.showScheduleModal.set(true);
+    if (this.scheduleMode() === 'doctor' && this.scheduleDoctorId()) {
+      this.loadSchedule();
+    } else if (this.scheduleMode() === 'department' && this.scheduleDepartmentId()) {
+      this.loadSchedule();
+    }
+  }
+
+  setScheduleMode(mode: 'doctor' | 'department'): void {
+    this.scheduleMode.set(mode);
+    this.doctorSchedule.set(null);
+    this.departmentSchedule.set(null);
+    this.loadSchedule();
+  }
+
+  loadSchedule(): void {
+    const date = this.scheduleDate();
+    if (!date) return;
+
+    if (this.scheduleMode() === 'doctor') {
+      const doctorId = this.scheduleDoctorId();
+      if (!doctorId) {
+        this.doctorSchedule.set(null);
+        return;
+      }
+      this.scheduleLoading.set(true);
+      this.appointmentsApi.getDoctorSchedule(doctorId, date).subscribe({
+        next: (res) => {
+          this.doctorSchedule.set(res);
+          this.scheduleLoading.set(false);
+        },
+        error: () => {
+          this.scheduleLoading.set(false);
+          this.doctorSchedule.set(null);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Could not load doctor schedule.',
+          });
+        },
+      });
+    } else {
+      const departmentId = this.scheduleDepartmentId();
+      if (!departmentId) {
+        this.departmentSchedule.set(null);
+        return;
+      }
+      this.scheduleLoading.set(true);
+      this.appointmentsApi.getDepartmentSchedule(departmentId, date).subscribe({
+        next: (res) => {
+          this.departmentSchedule.set(res);
+          this.scheduleLoading.set(false);
+        },
+        error: () => {
+          this.scheduleLoading.set(false);
+          this.departmentSchedule.set(null);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Could not load department schedule.',
+          });
+        },
+      });
+    }
   }
 }

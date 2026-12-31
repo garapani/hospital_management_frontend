@@ -74,6 +74,17 @@ export interface RunDepreciationDto {
   year: number;
 }
 
+export interface DisposeFixedAssetDto {
+  reason: string;
+  disposalDate?: string;
+  disposalValue?: number;
+}
+
+export interface TransferFixedAssetDto {
+  departmentId: string;
+  notes?: string;
+}
+
 export interface AssetDepreciationEntry {
   id: string;
   assetId: string;

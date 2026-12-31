@@ -13,11 +13,13 @@
       <div class="relative flex-1 min-w-50 lg:flex-none">
         <i
           class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          aria-hidden="true"
         ></i>
         <input
           pInputText
           type="text"
           placeholder="Search by name, phone, or ID..."
+          aria-label="Search patients by name, phone, or ID"
           class="pl-10 w-full lg:w-80 surface-input"
           [ngModel]="searchQuery()"
           (ngModelChange)="searchQuery.set($event)"
@@ -123,7 +125,7 @@
   @if (showDuplicateWarning()) {
   <div class="bg-amber-50 p-4 rounded-xl border border-amber-200 mb-6">
     <div class="flex items-start gap-3">
-      <i class="pi pi-exclamation-triangle text-amber-500 text-xl mt-1"></i>
+      <i class="pi pi-exclamation-triangle text-amber-500 text-xl mt-1" aria-hidden="true"></i>
       <div>
         <h4 class="font-semibold text-amber-900">Possible Duplicate Found</h4>
         <p class="text-sm text-amber-700 mt-1">
