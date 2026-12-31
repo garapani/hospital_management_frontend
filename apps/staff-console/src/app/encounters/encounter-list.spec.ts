@@ -3,10 +3,19 @@ import { of } from 'rxjs';
 import { MessageService, ConfirmationService, Confirmation } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { EncounterList } from './encounter-list.js';
-import { EncountersApiService, ClinicalNote } from './encounters-api.service.js';
-import { PatientsApiService, Patient } from '../patients/patients-api.service.js';
+import {
+  EncountersApiService,
+  ClinicalNote,
+} from './encounters-api.service.js';
+import {
+  PatientsApiService,
+  Patient,
+} from '../patients/patients-api.service.js';
 
-const EMPTY_PAGE = { data: [], meta: { total: 0, page: 1, limit: 20, totalPages: 0 } };
+const EMPTY_PAGE = {
+  data: [],
+  meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
+};
 
 describe('EncounterList', () => {
   function setup() {
@@ -82,12 +91,19 @@ describe('EncounterList', () => {
 
     fixture.componentInstance.selectedPatient.set(patient);
     fixture.componentInstance.openNoteModal();
-    fixture.componentInstance.noteForm.update((v) => ({ ...v, chiefComplaint: 'Fever' }));
+    fixture.componentInstance.noteForm.update((v) => ({
+      ...v,
+      chiefComplaint: 'Fever',
+    }));
     fixture.componentInstance.submitNote();
     await fixture.whenStable();
 
     expect(encountersApi.createNote).toHaveBeenCalledWith(
-      expect.objectContaining({ patientId: 'p1', doctorId: 'doctor-1', chiefComplaint: 'Fever' }),
+      expect.objectContaining({
+        patientId: 'p1',
+        doctorId: 'doctor-1',
+        chiefComplaint: 'Fever',
+      }),
     );
     expect(fixture.componentInstance.showNoteModal()).toBe(false);
   });
@@ -99,13 +115,19 @@ describe('EncounterList', () => {
     fixture.componentInstance.selectedPatient.set(patient);
 
     const draftNote: ClinicalNote = {
-      id: 'note-1', patientId: 'p1', doctorId: 'doctor-1', status: 'Draft',
-      createdAt: '', updatedAt: '',
+      id: 'note-1',
+      patientId: 'p1',
+      doctorId: 'doctor-1',
+      status: 'Draft',
+      createdAt: '',
+      updatedAt: '',
     };
     fixture.componentInstance.signNote(draftNote);
     await fixture.whenStable();
 
-    expect(encountersApi.updateNote).toHaveBeenCalledWith('note-1', { status: 'Signed' });
+    expect(encountersApi.updateNote).toHaveBeenCalledWith('note-1', {
+      status: 'Signed',
+    });
     expect(encountersApi.getNotesByPatient).toHaveBeenCalledWith('p1');
   });
 
@@ -116,8 +138,12 @@ describe('EncounterList', () => {
     fixture.componentInstance.selectedPatient.set(patient);
 
     const signedNote: ClinicalNote = {
-      id: 'note-1', patientId: 'p1', doctorId: 'doctor-1', status: 'Signed',
-      createdAt: '', updatedAt: '',
+      id: 'note-1',
+      patientId: 'p1',
+      doctorId: 'doctor-1',
+      status: 'Signed',
+      createdAt: '',
+      updatedAt: '',
     };
     fixture.componentInstance.openNoteModal(signedNote);
 
@@ -131,7 +157,10 @@ describe('EncounterList', () => {
 
     fixture.componentInstance.selectedPatient.set(patient);
     fixture.componentInstance.openDiagnosisModal();
-    fixture.componentInstance.diagnosisForm.update((v) => ({ ...v, description: 'URTI' }));
+    fixture.componentInstance.diagnosisForm.update((v) => ({
+      ...v,
+      description: 'URTI',
+    }));
     fixture.componentInstance.submitDiagnosis();
     await fixture.whenStable();
     expect(encountersApi.createDiagnosis).toHaveBeenCalledWith(
@@ -139,11 +168,17 @@ describe('EncounterList', () => {
     );
 
     fixture.componentInstance.openPrescriptionModal();
-    fixture.componentInstance.prescriptionForm.update((v) => ({ ...v, medicationName: 'Paracetamol' }));
+    fixture.componentInstance.prescriptionForm.update((v) => ({
+      ...v,
+      medicationName: 'Paracetamol',
+    }));
     fixture.componentInstance.submitPrescription();
     await fixture.whenStable();
     expect(encountersApi.createPrescription).toHaveBeenCalledWith(
-      expect.objectContaining({ patientId: 'p1', medicationName: 'Paracetamol' }),
+      expect.objectContaining({
+        patientId: 'p1',
+        medicationName: 'Paracetamol',
+      }),
     );
   });
 

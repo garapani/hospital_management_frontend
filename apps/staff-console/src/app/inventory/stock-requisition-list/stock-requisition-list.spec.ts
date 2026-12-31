@@ -3,16 +3,23 @@ import { Subject, of, throwError } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { StockRequisitionList } from './stock-requisition-list.js';
-import { InventoryApiService, InventoryItemSubCategory, StockRequisition } from '../inventory-api.service.js';
+import {
+  InventoryApiService,
+  InventoryItemSubCategory,
+  StockRequisition,
+} from '../inventory-api.service.js';
 import { MasterDataApiService } from '../../master-data/master-data-api.service.js';
 import { Department } from '../../master-data/master-data.model.js';
 
 describe('StockRequisitionList', () => {
   function setup() {
     const inventoryApi = {
-      listRequisitions: jest
-        .fn()
-        .mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })),
+      listRequisitions: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+        }),
+      ),
       listCategories: jest.fn().mockReturnValue(of([])),
       listSubCategories: jest.fn().mockReturnValue(of([])),
       listItemsBySubCategory: jest.fn().mockReturnValue(of([])),
@@ -80,7 +87,9 @@ describe('StockRequisitionList', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.componentInstance.onDepartmentFilterChange('dept-1');
-    fixture.componentInstance.requisitions.set([{ id: 'req-1' } as StockRequisition]);
+    fixture.componentInstance.requisitions.set([
+      { id: 'req-1' } as StockRequisition,
+    ]);
 
     fixture.componentInstance.onDepartmentFilterChange('');
 
@@ -110,7 +119,9 @@ describe('StockRequisitionList', () => {
     await fixture.whenStable();
     fixture.componentInstance.onDepartmentFilterChange('dept-1');
 
-    expect(() => fixture.componentInstance.onDepartmentFilterChange(null)).not.toThrow();
+    expect(() =>
+      fixture.componentInstance.onDepartmentFilterChange(null),
+    ).not.toThrow();
     expect(fixture.componentInstance.hasSearched()).toBe(false);
     expect(fixture.componentInstance.departmentFilter()).toBe('');
   });
@@ -133,16 +144,43 @@ describe('StockRequisitionList', () => {
     const { fixture, inventoryApi } = setup();
     const firstResponse$ = new Subject<InventoryItemSubCategory[]>();
     const secondResponse$ = new Subject<InventoryItemSubCategory[]>();
-    (inventoryApi.listSubCategories as jest.Mock).mockReturnValueOnce(firstResponse$).mockReturnValueOnce(secondResponse$);
+    (inventoryApi.listSubCategories as jest.Mock)
+      .mockReturnValueOnce(firstResponse$)
+      .mockReturnValueOnce(secondResponse$);
     fixture.detectChanges();
 
     fixture.componentInstance.onLineCategoryChange('cat-1');
     fixture.componentInstance.onLineCategoryChange('cat-2');
-    secondResponse$.next([{ id: 'sub-2', categoryId: 'cat-2', name: 'Syrups', isConsumable: true, createdAt: '', updatedAt: '' }]);
-    firstResponse$.next([{ id: 'sub-1', categoryId: 'cat-1', name: 'Tablets', isConsumable: true, createdAt: '', updatedAt: '' }]);
+    secondResponse$.next([
+      {
+        id: 'sub-2',
+        categoryId: 'cat-2',
+        name: 'Syrups',
+        isConsumable: true,
+        createdAt: '',
+        updatedAt: '',
+      },
+    ]);
+    firstResponse$.next([
+      {
+        id: 'sub-1',
+        categoryId: 'cat-1',
+        name: 'Tablets',
+        isConsumable: true,
+        createdAt: '',
+        updatedAt: '',
+      },
+    ]);
 
     expect(fixture.componentInstance.dialogSubCategories()).toEqual([
-      { id: 'sub-2', categoryId: 'cat-2', name: 'Syrups', isConsumable: true, createdAt: '', updatedAt: '' },
+      {
+        id: 'sub-2',
+        categoryId: 'cat-2',
+        name: 'Syrups',
+        isConsumable: true,
+        createdAt: '',
+        updatedAt: '',
+      },
     ]);
   });
 
@@ -152,10 +190,26 @@ describe('StockRequisitionList', () => {
       of([{ id: 'cat-1', name: 'Medicines', displaySequence: 1 }]),
     );
     (inventoryApi.listSubCategories as jest.Mock).mockReturnValue(
-      of([{ id: 'sub-1', categoryId: 'cat-1', name: 'Tablets', isConsumable: true }]),
+      of([
+        {
+          id: 'sub-1',
+          categoryId: 'cat-1',
+          name: 'Tablets',
+          isConsumable: true,
+        },
+      ]),
     );
     (inventoryApi.listItemsBySubCategory as jest.Mock).mockReturnValue(
-      of([{ id: 'item-1', subCategoryId: 'sub-1', name: 'Paracetamol', code: 'PCM-001', unitOfMeasure: 'Tab', salePrice: 5 }]),
+      of([
+        {
+          id: 'item-1',
+          subCategoryId: 'sub-1',
+          name: 'Paracetamol',
+          code: 'PCM-001',
+          unitOfMeasure: 'Tab',
+          salePrice: 5,
+        },
+      ]),
     );
     fixture.detectChanges();
     await fixture.whenStable();
@@ -173,7 +227,11 @@ describe('StockRequisitionList', () => {
     fixture.componentInstance.addLine();
 
     expect(fixture.componentInstance.createLines()).toEqual([
-      expect.objectContaining({ itemId: 'item-1', itemName: 'Paracetamol', requestedQuantity: 10 }),
+      expect.objectContaining({
+        itemId: 'item-1',
+        itemName: 'Paracetamol',
+        requestedQuantity: 10,
+      }),
     ]);
     expect(fixture.componentInstance.isCreateValid()).toBe(true);
 
@@ -200,7 +258,9 @@ describe('StockRequisitionList', () => {
 
   it('clears the loading flag when the list request errors', async () => {
     const { fixture, inventoryApi } = setup();
-    (inventoryApi.listRequisitions as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (inventoryApi.listRequisitions as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
     fixture.detectChanges();
     await fixture.whenStable();
 

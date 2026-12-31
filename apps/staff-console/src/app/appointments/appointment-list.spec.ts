@@ -1,14 +1,24 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { AppointmentList } from './appointment-list.js';
-import { AppointmentsApiService, Appointment } from './appointments-api.service.js';
+import {
+  AppointmentsApiService,
+  Appointment,
+} from './appointments-api.service.js';
 import { UsersApiService, DirectoryEntry } from '../users/users-api.service.js';
 import { MasterDataApiService } from '../master-data/master-data-api.service.js';
 import { Department } from '../master-data/master-data.model.js';
-import { PatientsApiService, Patient } from '../patients/patients-api.service.js';
+import {
+  PatientsApiService,
+  Patient,
+} from '../patients/patients-api.service.js';
 
 describe('AppointmentList', () => {
   function fakePatient(overrides: Partial<Patient> = {}): Patient {
@@ -28,31 +38,83 @@ describe('AppointmentList', () => {
 
   function setup(
     queryParams: Record<string, string> = {},
-    overrides: { doctors?: DirectoryEntry[]; departments?: Department[]; roles?: string[]; userId?: string } = {},
+    overrides: {
+      doctors?: DirectoryEntry[];
+      departments?: Department[];
+      roles?: string[];
+      userId?: string;
+    } = {},
   ) {
     const appointmentsApi = {
-      list: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 20, totalPages: 0 } })),
+      list: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
+        }),
+      ),
       create: jest.fn().mockReturnValue(of({})),
-      checkIn: jest.fn().mockReturnValue(of({ id: 'appt-1', status: 'CheckedIn' })),
-      complete: jest.fn().mockReturnValue(of({ id: 'appt-1', status: 'Completed' })),
-      markNoShow: jest.fn().mockReturnValue(of({ id: 'appt-1', status: 'NoShow' })),
-      getDoctorSchedule: jest.fn().mockReturnValue(of({ available: true, bookedSlots: ['09:00'], totalSlots: 16 })),
-      getDepartmentSchedule: jest.fn().mockReturnValue(of({ maxCapacity: 20, currentBookings: 5, available: true })),
+      checkIn: jest
+        .fn()
+        .mockReturnValue(of({ id: 'appt-1', status: 'CheckedIn' })),
+      complete: jest
+        .fn()
+        .mockReturnValue(of({ id: 'appt-1', status: 'Completed' })),
+      markNoShow: jest
+        .fn()
+        .mockReturnValue(of({ id: 'appt-1', status: 'NoShow' })),
+      getDoctorSchedule: jest
+        .fn()
+        .mockReturnValue(
+          of({ available: true, bookedSlots: ['09:00'], totalSlots: 16 }),
+        ),
+      getDepartmentSchedule: jest
+        .fn()
+        .mockReturnValue(
+          of({ maxCapacity: 20, currentBookings: 5, available: true }),
+        ),
       getDoctorWorkingHours: jest.fn().mockReturnValue(of([])),
-      upsertDoctorWorkingHours: jest.fn().mockReturnValue(of({ id: 'sched-1', doctorId: 'doc-1', dayOfWeek: 1, startTime: '09:00', endTime: '17:00', slotDurationMinutes: 30, isActive: true })),
-      deleteDoctorWorkingHours: jest.fn().mockReturnValue(of({ success: true })),
+      upsertDoctorWorkingHours: jest.fn().mockReturnValue(
+        of({
+          id: 'sched-1',
+          doctorId: 'doc-1',
+          dayOfWeek: 1,
+          startTime: '09:00',
+          endTime: '17:00',
+          slotDurationMinutes: 30,
+          isActive: true,
+        }),
+      ),
+      deleteDoctorWorkingHours: jest
+        .fn()
+        .mockReturnValue(of({ success: true })),
       getDoctorLeaves: jest.fn().mockReturnValue(of([])),
-      createDoctorLeave: jest.fn().mockReturnValue(of({ id: 'leave-1', doctorId: 'doc-1', leaveDate: '2026-08-20', startTime: null, endTime: null, reason: 'Conference' })),
+      createDoctorLeave: jest.fn().mockReturnValue(
+        of({
+          id: 'leave-1',
+          doctorId: 'doc-1',
+          leaveDate: '2026-08-20',
+          startTime: null,
+          endTime: null,
+          reason: 'Conference',
+        }),
+      ),
       deleteDoctorLeave: jest.fn().mockReturnValue(of({ success: true })),
     } as unknown as AppointmentsApiService;
     const usersApi = {
       listDirectory: jest.fn().mockReturnValue(of(overrides.doctors ?? [])),
     } as unknown as UsersApiService;
     const masterDataApi = {
-      listDepartments: jest.fn().mockReturnValue(of(overrides.departments ?? [])),
+      listDepartments: jest
+        .fn()
+        .mockReturnValue(of(overrides.departments ?? [])),
     } as unknown as MasterDataApiService;
     const patientsApi = {
-      search: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })),
+      search: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+        }),
+      ),
       getById: jest.fn().mockReturnValue(of(fakePatient())),
       create: jest.fn().mockReturnValue(of(fakePatient())),
       checkDuplicates: jest.fn().mockReturnValue(of([])),
@@ -60,7 +122,10 @@ describe('AppointmentList', () => {
     const auth = {
       hasPermission: () => true,
       hasRole: (role: string) => overrides.roles?.includes(role) ?? false,
-      currentUser: () => ({ sub: overrides.userId ?? 'user-1', roles: overrides.roles ?? [] }),
+      currentUser: () => ({
+        sub: overrides.userId ?? 'user-1',
+        roles: overrides.roles ?? [],
+      }),
     } as unknown as AuthService;
     const activatedRoute = {
       queryParamMap: of(convertToParamMap(queryParams)),
@@ -164,14 +229,26 @@ describe('AppointmentList', () => {
   });
 
   it('pre-fills and opens the create modal in Existing Patient mode when navigated with a patientId query param', () => {
-    const { fixture } = setup({ patientId: 'patient-1', firstName: 'Jane', lastName: 'Doe', contactNumber: '555-1234' });
+    const { fixture } = setup({
+      patientId: 'patient-1',
+      firstName: 'Jane',
+      lastName: 'Doe',
+      contactNumber: '555-1234',
+    });
 
     expect(fixture.componentInstance.showCreateModal()).toBe(true);
     expect(fixture.componentInstance.patientMode()).toBe('existing');
     expect(fixture.componentInstance.createForm()).toEqual(
-      expect.objectContaining({ patientId: 'patient-1', firstName: 'Jane', lastName: 'Doe', contactNumber: '555-1234' }),
+      expect.objectContaining({
+        patientId: 'patient-1',
+        firstName: 'Jane',
+        lastName: 'Doe',
+        contactNumber: '555-1234',
+      }),
     );
-    expect(fixture.componentInstance.patientOptions()).toEqual([{ label: 'Jane Doe', value: 'patient-1' }]);
+    expect(fixture.componentInstance.patientOptions()).toEqual([
+      { label: 'Jane Doe', value: 'patient-1' },
+    ]);
   });
 
   it('does not open the create modal when no patientId query param is present', () => {
@@ -181,7 +258,9 @@ describe('AppointmentList', () => {
 
   it('clears the loading flag when the list request errors', async () => {
     const { fixture, appointmentsApi } = setup();
-    (appointmentsApi.list as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (appointmentsApi.list as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -193,10 +272,15 @@ describe('AppointmentList', () => {
     const { fixture, appointmentsApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
-    (appointmentsApi.create as jest.Mock).mockReturnValue(throwError(() => ({ message: 'boom' })));
+    (appointmentsApi.create as jest.Mock).mockReturnValue(
+      throwError(() => ({ message: 'boom' })),
+    );
 
     fixture.componentInstance.showCreateModal.set(true);
-    fixture.componentInstance.createForm.set({ ...fixture.componentInstance.createForm(), patientId: 'patient-1' });
+    fixture.componentInstance.createForm.set({
+      ...fixture.componentInstance.createForm(),
+      patientId: 'patient-1',
+    });
     fixture.componentInstance.submitCreate();
 
     expect(fixture.componentInstance.saving()).toBe(false);
@@ -227,7 +311,12 @@ describe('AppointmentList', () => {
     fixture.componentInstance.submitCreate();
 
     expect(appointmentsApi.create).toHaveBeenCalledWith(
-      expect.objectContaining({ patientId: 'patient-1', firstName: 'Jane', lastName: 'Doe', contactNumber: '5551234567' }),
+      expect.objectContaining({
+        patientId: 'patient-1',
+        firstName: 'Jane',
+        lastName: 'Doe',
+        contactNumber: '5551234567',
+      }),
     );
     expect(fixture.componentInstance.showCreateModal()).toBe(false);
   });
@@ -247,7 +336,11 @@ describe('AppointmentList', () => {
     expect(fixture.componentInstance.patientMode()).toBe('new');
     expect(fixture.componentInstance.createForm().patientId).toBeUndefined();
     expect(fixture.componentInstance.createForm()).toEqual(
-      expect.objectContaining({ firstName: '', lastName: '', contactNumber: '' }),
+      expect.objectContaining({
+        firstName: '',
+        lastName: '',
+        contactNumber: '',
+      }),
     );
   });
 
@@ -255,15 +348,31 @@ describe('AppointmentList', () => {
     jest.useFakeTimers();
     const { fixture, patientsApi } = setup();
     (patientsApi.search as jest.Mock).mockReturnValue(
-      of({ data: [{ id: 'p1', firstName: 'John', lastName: 'Smith', patientNo: 'PAT-2' }], meta: { total: 1, page: 1, limit: 10, totalPages: 1 } }),
+      of({
+        data: [
+          {
+            id: 'p1',
+            firstName: 'John',
+            lastName: 'Smith',
+            patientNo: 'PAT-2',
+          },
+        ],
+        meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
+      }),
     );
 
     fixture.componentInstance.onPatientSearch('jo');
     expect(patientsApi.search).not.toHaveBeenCalled();
     jest.advanceTimersByTime(300);
 
-    expect(patientsApi.search).toHaveBeenCalledWith({ page: 1, limit: 10, q: 'jo' });
-    expect(fixture.componentInstance.patientOptions()).toEqual([{ label: 'John Smith (PAT-2)', value: 'p1' }]);
+    expect(patientsApi.search).toHaveBeenCalledWith({
+      page: 1,
+      limit: 10,
+      q: 'jo',
+    });
+    expect(fixture.componentInstance.patientOptions()).toEqual([
+      { label: 'John Smith (PAT-2)', value: 'p1' },
+    ]);
     jest.useRealTimers();
   });
 
@@ -283,11 +392,22 @@ describe('AppointmentList', () => {
 
     fixture.componentInstance.submitCreate();
 
-    expect(patientsApi.checkDuplicates).toHaveBeenCalledWith({ firstName: 'New', lastName: 'Patient', phoneNumber: '9998887777' });
+    expect(patientsApi.checkDuplicates).toHaveBeenCalledWith({
+      firstName: 'New',
+      lastName: 'Patient',
+      phoneNumber: '9998887777',
+    });
     expect(patientsApi.create).toHaveBeenCalledWith(
-      expect.objectContaining({ firstName: 'New', lastName: 'Patient', phoneNumber: '9998887777', gender: 'Unknown' }),
+      expect.objectContaining({
+        firstName: 'New',
+        lastName: 'Patient',
+        phoneNumber: '9998887777',
+        gender: 'Unknown',
+      }),
     );
-    expect(appointmentsApi.create).toHaveBeenCalledWith(expect.objectContaining({ patientId: 'patient-1' }));
+    expect(appointmentsApi.create).toHaveBeenCalledWith(
+      expect.objectContaining({ patientId: 'patient-1' }),
+    );
     expect(fixture.componentInstance.showCreateModal()).toBe(false);
   });
 
@@ -315,7 +435,12 @@ describe('AppointmentList', () => {
 
   it('links the appointment to the matched patient instead of creating a duplicate', () => {
     const { fixture, patientsApi } = setup();
-    const match = fakePatient({ id: 'dup-1', firstName: 'Jane', lastName: 'Doe', phoneNumber: '5551234567' });
+    const match = fakePatient({
+      id: 'dup-1',
+      firstName: 'Jane',
+      lastName: 'Doe',
+      phoneNumber: '5551234567',
+    });
     fixture.componentInstance.showDuplicateWarning.set(true);
     fixture.componentInstance.duplicateMatches.set([match]);
 
@@ -324,7 +449,12 @@ describe('AppointmentList', () => {
     expect(fixture.componentInstance.patientMode()).toBe('existing');
     expect(fixture.componentInstance.showDuplicateWarning()).toBe(false);
     expect(fixture.componentInstance.createForm()).toEqual(
-      expect.objectContaining({ patientId: 'dup-1', firstName: 'Jane', lastName: 'Doe', contactNumber: '5551234567' }),
+      expect.objectContaining({
+        patientId: 'dup-1',
+        firstName: 'Jane',
+        lastName: 'Doe',
+        contactNumber: '5551234567',
+      }),
     );
     expect(patientsApi.create).not.toHaveBeenCalled();
   });
@@ -342,14 +472,18 @@ describe('AppointmentList', () => {
 
     fixture.componentInstance.proceedWithDuplicate();
 
-    expect(patientsApi.create).toHaveBeenCalledWith(expect.objectContaining({ allowDuplicate: true }));
+    expect(patientsApi.create).toHaveBeenCalledWith(
+      expect.objectContaining({ allowDuplicate: true }),
+    );
     expect(appointmentsApi.create).toHaveBeenCalled();
     expect(fixture.componentInstance.showDuplicateWarning()).toBe(false);
   });
 
   it('shows an error and stops saving when patient registration fails (New Patient mode)', () => {
     const { fixture, appointmentsApi, patientsApi } = setup();
-    (patientsApi.create as jest.Mock).mockReturnValue(throwError(() => ({ status: 500, message: 'boom' })));
+    (patientsApi.create as jest.Mock).mockReturnValue(
+      throwError(() => ({ status: 500, message: 'boom' })),
+    );
     fixture.componentInstance.showCreateModal.set(true);
     fixture.componentInstance.setPatientMode('new');
     fixture.componentInstance.createForm.set({
@@ -367,8 +501,12 @@ describe('AppointmentList', () => {
 
   it('exposes a fixed appointment type option list', () => {
     const { fixture } = setup();
-    expect(fixture.componentInstance.appointmentTypes.map((t) => t.value)).toContain('OPD');
-    expect(fixture.componentInstance.appointmentTypes.map((t) => t.value)).toContain('Follow-up');
+    expect(
+      fixture.componentInstance.appointmentTypes.map((t) => t.value),
+    ).toContain('OPD');
+    expect(
+      fixture.componentInstance.appointmentTypes.map((t) => t.value),
+    ).toContain('Follow-up');
   });
 
   it('checks in an appointment and reloads the current page', async () => {
@@ -376,47 +514,103 @@ describe('AppointmentList', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.componentInstance.onLazyLoad({ first: 20 });
-    const callsBeforeCheckIn = (appointmentsApi.list as jest.Mock).mock.calls.length;
+    const callsBeforeCheckIn = (appointmentsApi.list as jest.Mock).mock.calls
+      .length;
 
     fixture.componentInstance.checkIn({ id: 'appt-1' } as Appointment);
 
     expect(appointmentsApi.checkIn).toHaveBeenCalledWith('appt-1');
     expect(fixture.componentInstance.checkInActionId()).toBeNull();
-    const call = (appointmentsApi.list as jest.Mock).mock.calls[callsBeforeCheckIn][0];
+    const call = (appointmentsApi.list as jest.Mock).mock.calls[
+      callsBeforeCheckIn
+    ][0];
     expect(call.page).toBe(3);
   });
 
   it('loads doctor and department options for the pickers, keeping only appointment-applicable departments', async () => {
-    const doctors: DirectoryEntry[] = [{ id: 'doc-1', displayName: 'Dr. Amara', username: 'dr.amara' }];
-    const departments: Department[] = [
-      fakeDepartment({ id: 'dept-1', departmentName: 'Cardiology', isAppointmentApplicable: true }),
-      fakeDepartment({ id: 'dept-2', departmentName: 'Central Sterile Supply', isAppointmentApplicable: false }),
+    const doctors: DirectoryEntry[] = [
+      { id: 'doc-1', displayName: 'Dr. Amara', username: 'dr.amara' },
     ];
-    const { fixture, usersApi, masterDataApi } = setup({}, { doctors, departments });
+    const departments: Department[] = [
+      fakeDepartment({
+        id: 'dept-1',
+        departmentName: 'Cardiology',
+        isAppointmentApplicable: true,
+      }),
+      fakeDepartment({
+        id: 'dept-2',
+        departmentName: 'Central Sterile Supply',
+        isAppointmentApplicable: false,
+      }),
+    ];
+    const { fixture, usersApi, masterDataApi } = setup(
+      {},
+      { doctors, departments },
+    );
     fixture.detectChanges();
     await fixture.whenStable();
 
     expect(usersApi.listDirectory).toHaveBeenCalledWith('Doctor');
-    expect(fixture.componentInstance.doctorOptions()).toEqual([{ label: 'Dr. Amara', value: 'doc-1' }]);
+    expect(fixture.componentInstance.doctorOptions()).toEqual([
+      { label: 'Dr. Amara', value: 'doc-1' },
+    ]);
     expect(masterDataApi.listDepartments).toHaveBeenCalled();
-    expect(fixture.componentInstance.departmentOptions()).toEqual([{ label: 'Cardiology', value: 'dept-1' }]);
+    expect(fixture.componentInstance.departmentOptions()).toEqual([
+      { label: 'Cardiology', value: 'dept-1' },
+    ]);
   });
 
   it('leaves the doctor/department pickers empty rather than failing the page when their lookups error', async () => {
-    const usersApi = { listDirectory: jest.fn().mockReturnValue(throwError(() => new Error('boom'))) } as unknown as UsersApiService;
-    const masterDataApi = { listDepartments: jest.fn().mockReturnValue(throwError(() => new Error('boom'))) } as unknown as MasterDataApiService;
+    const usersApi = {
+      listDirectory: jest
+        .fn()
+        .mockReturnValue(throwError(() => new Error('boom'))),
+    } as unknown as UsersApiService;
+    const masterDataApi = {
+      listDepartments: jest
+        .fn()
+        .mockReturnValue(throwError(() => new Error('boom'))),
+    } as unknown as MasterDataApiService;
     TestBed.configureTestingModule({
       imports: [AppointmentList],
       providers: [
         provideRouter([]),
         MessageService,
         ConfirmationService,
-        { provide: AppointmentsApiService, useValue: { list: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 20, totalPages: 0 } })) } },
+        {
+          provide: AppointmentsApiService,
+          useValue: {
+            list: jest.fn().mockReturnValue(
+              of({
+                data: [],
+                meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
+              }),
+            ),
+          },
+        },
         { provide: UsersApiService, useValue: usersApi },
         { provide: MasterDataApiService, useValue: masterDataApi },
-        { provide: PatientsApiService, useValue: { search: jest.fn(), getById: jest.fn(), create: jest.fn(), checkDuplicates: jest.fn() } },
-        { provide: AuthService, useValue: { hasPermission: () => true, hasRole: () => false, currentUser: () => null } },
-        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
+        {
+          provide: PatientsApiService,
+          useValue: {
+            search: jest.fn(),
+            getById: jest.fn(),
+            create: jest.fn(),
+            checkDuplicates: jest.fn(),
+          },
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            hasPermission: () => true,
+            hasRole: () => false,
+            currentUser: () => null,
+          },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: { queryParamMap: of(convertToParamMap({})) },
+        },
       ],
     });
     const fixture = TestBed.createComponent(AppointmentList);
@@ -432,7 +626,9 @@ describe('AppointmentList', () => {
     const { fixture, appointmentsApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
-    (appointmentsApi.checkIn as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (appointmentsApi.checkIn as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
 
     fixture.componentInstance.checkIn({ id: 'appt-1' } as Appointment);
 
@@ -454,7 +650,9 @@ describe('AppointmentList', () => {
     const { fixture, appointmentsApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
-    (appointmentsApi.complete as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (appointmentsApi.complete as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
 
     fixture.componentInstance.complete({ id: 'appt-1' } as Appointment);
 
@@ -476,7 +674,9 @@ describe('AppointmentList', () => {
     const { fixture, appointmentsApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
-    (appointmentsApi.markNoShow as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (appointmentsApi.markNoShow as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
 
     fixture.componentInstance.markNoShow({ id: 'appt-1' } as Appointment);
 
@@ -529,7 +729,10 @@ describe('AppointmentList', () => {
       fixture.componentInstance.openScheduleModal();
 
       expect(fixture.componentInstance.showScheduleModal()).toBe(true);
-      expect(appointmentsApi.getDoctorSchedule).toHaveBeenCalledWith('doc-1', '2026-08-12');
+      expect(appointmentsApi.getDoctorSchedule).toHaveBeenCalledWith(
+        'doc-1',
+        '2026-08-12',
+      );
       expect(fixture.componentInstance.doctorSchedule()).toEqual({
         available: true,
         bookedSlots: ['09:00'],
@@ -547,7 +750,10 @@ describe('AppointmentList', () => {
       fixture.componentInstance.openScheduleModal();
       fixture.componentInstance.setScheduleMode('department');
 
-      expect(appointmentsApi.getDepartmentSchedule).toHaveBeenCalledWith('dept-1', '2026-08-12');
+      expect(appointmentsApi.getDepartmentSchedule).toHaveBeenCalledWith(
+        'dept-1',
+        '2026-08-12',
+      );
       expect(fixture.componentInstance.departmentSchedule()).toEqual({
         maxCapacity: 20,
         currentBookings: 5,
@@ -557,7 +763,9 @@ describe('AppointmentList', () => {
 
     it('clears loading flag and doctorSchedule on API error', async () => {
       const { fixture, appointmentsApi } = setup();
-      (appointmentsApi.getDoctorSchedule as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+      (appointmentsApi.getDoctorSchedule as jest.Mock).mockReturnValue(
+        throwError(() => new Error('boom')),
+      );
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -580,7 +788,9 @@ describe('AppointmentList', () => {
       fixture.componentInstance.openAvailabilityModal();
 
       expect(fixture.componentInstance.showAvailabilityModal()).toBe(true);
-      expect(appointmentsApi.getDoctorWorkingHours).toHaveBeenCalledWith('doc-1');
+      expect(appointmentsApi.getDoctorWorkingHours).toHaveBeenCalledWith(
+        'doc-1',
+      );
       expect(appointmentsApi.getDoctorLeaves).toHaveBeenCalledWith('doc-1');
     });
 
@@ -590,17 +800,31 @@ describe('AppointmentList', () => {
       await fixture.whenStable();
 
       fixture.componentInstance.availabilityDoctorId.set('doc-1');
-      fixture.componentInstance.workingHoursForm.set({ dayOfWeek: 2, startTime: '08:00', endTime: '14:00', slotDurationMinutes: 20, isActive: true });
-      fixture.componentInstance.submitWorkingHours();
-      expect(appointmentsApi.upsertDoctorWorkingHours).toHaveBeenCalledWith('doc-1', {
+      fixture.componentInstance.workingHoursForm.set({
         dayOfWeek: 2,
         startTime: '08:00',
         endTime: '14:00',
         slotDurationMinutes: 20,
         isActive: true,
       });
+      fixture.componentInstance.submitWorkingHours();
+      expect(appointmentsApi.upsertDoctorWorkingHours).toHaveBeenCalledWith(
+        'doc-1',
+        {
+          dayOfWeek: 2,
+          startTime: '08:00',
+          endTime: '14:00',
+          slotDurationMinutes: 20,
+          isActive: true,
+        },
+      );
 
-      fixture.componentInstance.leaveForm.set({ leaveDate: '2026-08-20', startTime: '', endTime: '', reason: ' Conference ' });
+      fixture.componentInstance.leaveForm.set({
+        leaveDate: '2026-08-20',
+        startTime: '',
+        endTime: '',
+        reason: ' Conference ',
+      });
       fixture.componentInstance.submitLeave();
       expect(appointmentsApi.createDoctorLeave).toHaveBeenCalledWith('doc-1', {
         leaveDate: '2026-08-20',
@@ -613,18 +837,35 @@ describe('AppointmentList', () => {
       fixture.detectChanges();
       await fixture.whenStable();
 
-      const confirmService = fixture.debugElement.injector.get(ConfirmationService);
-      const confirmSpy = jest.spyOn(confirmService, 'confirm').mockImplementation((c) => {
-        c.accept?.();
-        return confirmService;
-      });
+      const confirmService =
+        fixture.debugElement.injector.get(ConfirmationService);
+      const confirmSpy = jest
+        .spyOn(confirmService, 'confirm')
+        .mockImplementation((c) => {
+          c.accept?.();
+          return confirmService;
+        });
 
       fixture.componentInstance.availabilityDoctorId.set('doc-1');
-      fixture.componentInstance.removeWorkingHours({ id: 'sched-1', dayOfWeek: 1, startTime: '09:00', endTime: '17:00' } as never);
-      expect(appointmentsApi.deleteDoctorWorkingHours).toHaveBeenCalledWith('doc-1', 'sched-1');
+      fixture.componentInstance.removeWorkingHours({
+        id: 'sched-1',
+        dayOfWeek: 1,
+        startTime: '09:00',
+        endTime: '17:00',
+      } as never);
+      expect(appointmentsApi.deleteDoctorWorkingHours).toHaveBeenCalledWith(
+        'doc-1',
+        'sched-1',
+      );
 
-      fixture.componentInstance.removeLeave({ id: 'leave-1', leaveDate: '2026-08-20' } as never);
-      expect(appointmentsApi.deleteDoctorLeave).toHaveBeenCalledWith('doc-1', 'leave-1');
+      fixture.componentInstance.removeLeave({
+        id: 'leave-1',
+        leaveDate: '2026-08-20',
+      } as never);
+      expect(appointmentsApi.deleteDoctorLeave).toHaveBeenCalledWith(
+        'doc-1',
+        'leave-1',
+      );
       expect(confirmSpy).toHaveBeenCalledTimes(2);
     });
   });

@@ -1,12 +1,21 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  Router,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { PatientDetail } from './patient-detail.js';
 import { PatientsApiService, Patient } from './patients-api.service.js';
 import { VitalsApiService, Vital } from '../vitals/vitals-api.service.js';
-import { EncountersApiService, ClinicalNote, Diagnosis } from '../encounters/encounters-api.service.js';
+import {
+  EncountersApiService,
+  ClinicalNote,
+  Diagnosis,
+} from '../encounters/encounters-api.service.js';
 import { AppointmentsApiService } from '../appointments/appointments-api.service.js';
 import { AdmissionsApiService } from '../admissions/admissions-api.service.js';
 import { OrdersApiService } from '../orders/orders-api.service.js';
@@ -36,7 +45,11 @@ describe('PatientDetail', () => {
     const patientsApi = {
       getById: jest.fn().mockReturnValue(of(patient)),
       update: jest.fn().mockReturnValue(of(patient)),
-      getIdLabelPdf: jest.fn().mockReturnValue(of(new Blob(['%PDF-fake'], { type: 'application/pdf' }))),
+      getIdLabelPdf: jest
+        .fn()
+        .mockReturnValue(
+          of(new Blob(['%PDF-fake'], { type: 'application/pdf' })),
+        ),
       ...patientsApiOverrides,
     } as unknown as PatientsApiService;
     const vitalsApi = {
@@ -44,28 +57,63 @@ describe('PatientDetail', () => {
       ...vitalsApiOverrides,
     } as unknown as VitalsApiService;
     const encountersApi = {
-      getNotesByPatient: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 200, totalPages: 0 } })),
-      getDiagnosesByPatient: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 200, totalPages: 0 } })),
-      getPrescriptionsByPatient: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 200, totalPages: 0 } })),
+      getNotesByPatient: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 200, totalPages: 0 },
+        }),
+      ),
+      getDiagnosesByPatient: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 200, totalPages: 0 },
+        }),
+      ),
+      getPrescriptionsByPatient: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 200, totalPages: 0 },
+        }),
+      ),
       updateNote: jest.fn().mockReturnValue(of({})),
       deleteDiagnosis: jest.fn().mockReturnValue(of({ success: true })),
       deletePrescription: jest.fn().mockReturnValue(of({ success: true })),
       ...encountersApiOverrides,
     } as unknown as EncountersApiService;
     const appointmentsApi = {
-      list: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })),
+      list: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+        }),
+      ),
     } as unknown as AppointmentsApiService;
     const admissionsApi = {
-      list: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })),
+      list: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+        }),
+      ),
     } as unknown as AdmissionsApiService;
     const ordersApi = {
-      list: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })),
+      list: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+        }),
+      ),
       create: jest.fn().mockReturnValue(of({ id: 'order-1' })),
     } as unknown as OrdersApiService;
     const invoicesApi = {
-      list: jest.fn().mockReturnValue(of({ data: [], total: 0, page: 1, limit: 10 })),
+      list: jest
+        .fn()
+        .mockReturnValue(of({ data: [], total: 0, page: 1, limit: 10 })),
     } as unknown as InvoicesApiService;
-    const auth = { hasPermission: (p: string) => permissions.includes(p), currentUser: () => null } as unknown as AuthService;
+    const auth = {
+      hasPermission: (p: string) => permissions.includes(p),
+      currentUser: () => null,
+    } as unknown as AuthService;
     const activatedRoute = {
       paramMap: of(convertToParamMap({ id: 'patient-1' })),
     } as unknown as ActivatedRoute;
@@ -94,18 +142,39 @@ describe('PatientDetail', () => {
     });
 
     const fixture = TestBed.createComponent(PatientDetail);
-    return { fixture, vitalsApi, encountersApi, patientsApi, appointmentsApi, admissionsApi, ordersApi, invoicesApi };
+    return {
+      fixture,
+      vitalsApi,
+      encountersApi,
+      patientsApi,
+      appointmentsApi,
+      admissionsApi,
+      ordersApi,
+      invoicesApi,
+    };
   }
 
   it('loads vitals and encounter data when the user holds read permission', async () => {
-    const { fixture, vitalsApi, encountersApi } = setup(['vitals.read', 'encounter.read']);
+    const { fixture, vitalsApi, encountersApi } = setup([
+      'vitals.read',
+      'encounter.read',
+    ]);
     fixture.detectChanges();
     await fixture.whenStable();
 
     expect(vitalsApi.listByPatient).toHaveBeenCalledWith('patient-1');
-    expect(encountersApi.getNotesByPatient).toHaveBeenCalledWith('patient-1', 200);
-    expect(encountersApi.getDiagnosesByPatient).toHaveBeenCalledWith('patient-1', 200);
-    expect(encountersApi.getPrescriptionsByPatient).toHaveBeenCalledWith('patient-1', 200);
+    expect(encountersApi.getNotesByPatient).toHaveBeenCalledWith(
+      'patient-1',
+      200,
+    );
+    expect(encountersApi.getDiagnosesByPatient).toHaveBeenCalledWith(
+      'patient-1',
+      200,
+    );
+    expect(encountersApi.getPrescriptionsByPatient).toHaveBeenCalledWith(
+      'patient-1',
+      200,
+    );
   });
 
   it('skips vitals/encounter loads when the user lacks read permission', async () => {
@@ -118,23 +187,37 @@ describe('PatientDetail', () => {
   });
 
   it('loads appointments, admissions, orders and invoices when the user holds read permission', async () => {
-    const { fixture, appointmentsApi, admissionsApi, ordersApi, invoicesApi } = setup([
-      'appointment.read',
-      'admission.read',
-      'order.read',
-      'billing.manage',
-    ]);
+    const { fixture, appointmentsApi, admissionsApi, ordersApi, invoicesApi } =
+      setup([
+        'appointment.read',
+        'admission.read',
+        'order.read',
+        'billing.manage',
+      ]);
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(appointmentsApi.list).toHaveBeenCalledWith({ patientId: 'patient-1', limit: 200 });
-    expect(admissionsApi.list).toHaveBeenCalledWith({ patientId: 'patient-1', limit: 200 });
-    expect(ordersApi.list).toHaveBeenCalledWith({ patientId: 'patient-1', limit: 200 });
-    expect(invoicesApi.list).toHaveBeenCalledWith({ patientId: 'patient-1', limit: 200 });
+    expect(appointmentsApi.list).toHaveBeenCalledWith({
+      patientId: 'patient-1',
+      limit: 200,
+    });
+    expect(admissionsApi.list).toHaveBeenCalledWith({
+      patientId: 'patient-1',
+      limit: 200,
+    });
+    expect(ordersApi.list).toHaveBeenCalledWith({
+      patientId: 'patient-1',
+      limit: 200,
+    });
+    expect(invoicesApi.list).toHaveBeenCalledWith({
+      patientId: 'patient-1',
+      limit: 200,
+    });
   });
 
   it('skips appointments/admissions/orders/invoices loads when the user lacks read permission', async () => {
-    const { fixture, appointmentsApi, admissionsApi, ordersApi, invoicesApi } = setup([]);
+    const { fixture, appointmentsApi, admissionsApi, ordersApi, invoicesApi } =
+      setup([]);
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -155,7 +238,12 @@ describe('PatientDetail', () => {
     fixture.componentInstance.bookAppointment(patient);
 
     expect(navigateSpy).toHaveBeenCalledWith(['/clinical/appointments'], {
-      queryParams: { patientId: 'patient-1', firstName: 'Jane', lastName: 'Doe', contactNumber: undefined },
+      queryParams: {
+        patientId: 'patient-1',
+        firstName: 'Jane',
+        lastName: 'Doe',
+        contactNumber: undefined,
+      },
     });
   });
 
@@ -179,58 +267,97 @@ describe('PatientDetail', () => {
 
     expect(fixture.componentInstance.showEditModal()).toBe(true);
     expect(fixture.componentInstance.editForm()).toEqual(
-      expect.objectContaining({ firstName: 'Jane', lastName: 'Doe', gender: 'Female', allergies: 'Penicillin' }),
+      expect.objectContaining({
+        firstName: 'Jane',
+        lastName: 'Doe',
+        gender: 'Female',
+        allergies: 'Penicillin',
+      }),
     );
   });
 
   it('saves the edited profile and refreshes the displayed patient', async () => {
     const updated: Patient = { ...patient, firstName: 'Janet' };
-    const { fixture, patientsApi } = setup([], { update: jest.fn().mockReturnValue(of(updated)) });
+    const { fixture, patientsApi } = setup([], {
+      update: jest.fn().mockReturnValue(of(updated)),
+    });
     fixture.detectChanges();
     await fixture.whenStable();
 
     fixture.componentInstance.openEditModal();
-    fixture.componentInstance.editForm.set({ ...fixture.componentInstance.editForm(), firstName: 'Janet' });
+    fixture.componentInstance.editForm.set({
+      ...fixture.componentInstance.editForm(),
+      firstName: 'Janet',
+    });
     fixture.componentInstance.submitEdit();
 
-    expect(patientsApi.update).toHaveBeenCalledWith('patient-1', expect.objectContaining({ firstName: 'Janet' }));
+    expect(patientsApi.update).toHaveBeenCalledWith(
+      'patient-1',
+      expect.objectContaining({ firstName: 'Janet' }),
+    );
     expect(fixture.componentInstance.patient()?.firstName).toBe('Janet');
     expect(fixture.componentInstance.showEditModal()).toBe(false);
   });
 
   it('pre-fills the insurance fields captured at intake into the edit form', async () => {
-    const withInsurance: Patient = { ...patient, insuranceProvider: 'Star Health', insurancePolicyNumber: 'SH-001' };
-    const { fixture } = setup([], { getById: jest.fn().mockReturnValue(of(withInsurance)) });
+    const withInsurance: Patient = {
+      ...patient,
+      insuranceProvider: 'Star Health',
+      insurancePolicyNumber: 'SH-001',
+    };
+    const { fixture } = setup([], {
+      getById: jest.fn().mockReturnValue(of(withInsurance)),
+    });
     fixture.detectChanges();
     await fixture.whenStable();
 
     fixture.componentInstance.openEditModal();
 
     expect(fixture.componentInstance.editForm()).toEqual(
-      expect.objectContaining({ insuranceProvider: 'Star Health', insurancePolicyNumber: 'SH-001' }),
+      expect.objectContaining({
+        insuranceProvider: 'Star Health',
+        insurancePolicyNumber: 'SH-001',
+      }),
     );
   });
 
   it('saves an updated allergies value', async () => {
     const updated: Patient = { ...patient, allergies: 'No known allergies' };
-    const { fixture, patientsApi } = setup([], { update: jest.fn().mockReturnValue(of(updated)) });
+    const { fixture, patientsApi } = setup([], {
+      update: jest.fn().mockReturnValue(of(updated)),
+    });
     fixture.detectChanges();
     await fixture.whenStable();
 
     fixture.componentInstance.openEditModal();
-    fixture.componentInstance.editForm.set({ ...fixture.componentInstance.editForm(), allergies: 'No known allergies' });
+    fixture.componentInstance.editForm.set({
+      ...fixture.componentInstance.editForm(),
+      allergies: 'No known allergies',
+    });
     fixture.componentInstance.submitEdit();
 
-    expect(patientsApi.update).toHaveBeenCalledWith('patient-1', expect.objectContaining({ allergies: 'No known allergies' }));
-    expect(fixture.componentInstance.patient()?.allergies).toBe('No known allergies');
+    expect(patientsApi.update).toHaveBeenCalledWith(
+      'patient-1',
+      expect.objectContaining({ allergies: 'No known allergies' }),
+    );
+    expect(fixture.componentInstance.patient()?.allergies).toBe(
+      'No known allergies',
+    );
   });
 
   it('sends dateOfBirth/phoneNumber/email as undefined, not empty string, when cleared to blank', async () => {
     // Regression test: the backend's @IsOptional() on these fields only skips undefined/null,
     // not '' — UpdatePatientDto's @IsDateString/@Matches/@IsEmail reject an empty string with a
     // 400, so clearing a previously-filled field must never reach the API as ''.
-    const withContact: Patient = { ...patient, dateOfBirth: '1990-01-01', phoneNumber: '9812345670', email: 'jane@example.com' };
-    const { fixture, patientsApi } = setup([], { getById: jest.fn().mockReturnValue(of(withContact)) });
+    const withContact: Patient = {
+      ...patient,
+      dateOfBirth: '1990-01-01',
+      phoneNumber: '9812345670',
+      email: 'jane@example.com',
+    };
+    const { fixture, patientsApi } = setup([], {
+      getById: jest.fn().mockReturnValue(of(withContact)),
+    });
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -250,7 +377,9 @@ describe('PatientDetail', () => {
   });
 
   it('clears the saving flag and keeps the modal open when the edit save fails', async () => {
-    const { fixture } = setup([], { update: jest.fn().mockReturnValue(throwError(() => new Error('boom'))) });
+    const { fixture } = setup([], {
+      update: jest.fn().mockReturnValue(throwError(() => new Error('boom'))),
+    });
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -271,9 +400,24 @@ describe('PatientDetail', () => {
       updatedAt: '2026-08-01T00:00:00Z',
     }));
     const encountersApi = {
-      getNotesByPatient: jest.fn().mockReturnValue(of({ data: manyNotes, meta: { total: 12, page: 1, limit: 200, totalPages: 1 } })),
-      getDiagnosesByPatient: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 200, totalPages: 0 } })),
-      getPrescriptionsByPatient: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 200, totalPages: 0 } })),
+      getNotesByPatient: jest.fn().mockReturnValue(
+        of({
+          data: manyNotes,
+          meta: { total: 12, page: 1, limit: 200, totalPages: 1 },
+        }),
+      ),
+      getDiagnosesByPatient: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 200, totalPages: 0 },
+        }),
+      ),
+      getPrescriptionsByPatient: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 200, totalPages: 0 },
+        }),
+      ),
     } as unknown as EncountersApiService;
     TestBed.configureTestingModule({
       imports: [PatientDetail],
@@ -281,25 +425,71 @@ describe('PatientDetail', () => {
         provideRouter([]),
         MessageService,
         ConfirmationService,
-        { provide: PatientsApiService, useValue: { getById: jest.fn().mockReturnValue(of(patient)) } },
-        { provide: VitalsApiService, useValue: { listByPatient: jest.fn().mockReturnValue(of([])) } },
+        {
+          provide: PatientsApiService,
+          useValue: { getById: jest.fn().mockReturnValue(of(patient)) },
+        },
+        {
+          provide: VitalsApiService,
+          useValue: { listByPatient: jest.fn().mockReturnValue(of([])) },
+        },
         { provide: EncountersApiService, useValue: encountersApi },
         {
           provide: AppointmentsApiService,
-          useValue: { list: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })) },
+          useValue: {
+            list: jest.fn().mockReturnValue(
+              of({
+                data: [],
+                meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+              }),
+            ),
+          },
         },
         {
           provide: AdmissionsApiService,
-          useValue: { list: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })) },
+          useValue: {
+            list: jest.fn().mockReturnValue(
+              of({
+                data: [],
+                meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+              }),
+            ),
+          },
         },
         {
           provide: OrdersApiService,
-          useValue: { list: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })) },
+          useValue: {
+            list: jest.fn().mockReturnValue(
+              of({
+                data: [],
+                meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+              }),
+            ),
+          },
         },
-        { provide: InvoicesApiService, useValue: { list: jest.fn().mockReturnValue(of({ data: [], total: 0, page: 1, limit: 10 })) } },
-        { provide: AuthService, useValue: { hasPermission: (p: string) => p === 'encounter.read', currentUser: () => null } },
-        { provide: BrandingService, useValue: { displayName: signal('Vaidya Hospital') } },
-        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 'patient-1' })) } },
+        {
+          provide: InvoicesApiService,
+          useValue: {
+            list: jest
+              .fn()
+              .mockReturnValue(of({ data: [], total: 0, page: 1, limit: 10 })),
+          },
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            hasPermission: (p: string) => p === 'encounter.read',
+            currentUser: () => null,
+          },
+        },
+        {
+          provide: BrandingService,
+          useValue: { displayName: signal('Vaidya Hospital') },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: of(convertToParamMap({ id: 'patient-1' })) },
+        },
       ],
     });
     const fixture = TestBed.createComponent(PatientDetail);
@@ -343,9 +533,13 @@ describe('PatientDetail', () => {
       recordedAt: '2026-08-01T00:00:00Z',
       createdAt: '2026-08-01T00:00:00Z',
     };
-    const { fixture } = setup(['vitals.read', 'vitals.manage'], {}, {
-      listByPatient: jest.fn().mockReturnValue(of([latestVital])),
-    });
+    const { fixture } = setup(
+      ['vitals.read', 'vitals.manage'],
+      {},
+      {
+        listByPatient: jest.fn().mockReturnValue(of([latestVital])),
+      },
+    );
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -362,7 +556,8 @@ describe('PatientDetail', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const confirmationService = fixture.debugElement.injector.get(ConfirmationService);
+    const confirmationService =
+      fixture.debugElement.injector.get(ConfirmationService);
     const confirmSpy = jest.spyOn(confirmationService, 'confirm');
 
     const diagnosis = { id: 'diag-1', description: 'URTI' } as Diagnosis;
@@ -380,11 +575,15 @@ describe('PatientDetail', () => {
   });
 
   it('asks for confirmation before signing a note, and reloads the list once confirmed', async () => {
-    const { fixture, encountersApi } = setup(['encounter.read', 'encounter.manage']);
+    const { fixture, encountersApi } = setup([
+      'encounter.read',
+      'encounter.manage',
+    ]);
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const confirmationService = fixture.debugElement.injector.get(ConfirmationService);
+    const confirmationService =
+      fixture.debugElement.injector.get(ConfirmationService);
     const confirmSpy = jest.spyOn(confirmationService, 'confirm');
 
     const note = { id: 'note-1', status: 'Draft' } as ClinicalNote;
@@ -395,7 +594,9 @@ describe('PatientDetail', () => {
 
     confirmSpy.mock.calls[0][0].accept?.();
 
-    expect(encountersApi.updateNote).toHaveBeenCalledWith('note-1', { status: 'Signed' });
+    expect(encountersApi.updateNote).toHaveBeenCalledWith('note-1', {
+      status: 'Signed',
+    });
     // Called once on initial load, once more after the confirmed sign.
     expect(encountersApi.getNotesByPatient).toHaveBeenCalledTimes(2);
   });
@@ -443,12 +644,21 @@ describe('PatientDetail', () => {
       fixture.detectChanges();
       const component = fixture.componentInstance;
       component.openOrderModal();
-      component.patchOrderItem(0, { itemType: 'Lab', itemDescription: 'Complete Blood Count' });
+      component.patchOrderItem(0, {
+        itemType: 'Lab',
+        itemDescription: 'Complete Blood Count',
+      });
 
       component.submitOrder();
 
       expect(ordersApi.create).toHaveBeenCalledWith({
-        items: [{ itemType: 'Lab', itemDescription: 'Complete Blood Count', priority: 'Routine' }],
+        items: [
+          {
+            itemType: 'Lab',
+            itemDescription: 'Complete Blood Count',
+            priority: 'Routine',
+          },
+        ],
         patientId: 'patient-1',
       });
       expect(component.showOrderModal()).toBe(false);
@@ -458,7 +668,9 @@ describe('PatientDetail', () => {
 
     it('surfaces an error and stops the spinner when placing the order fails', () => {
       const { fixture, ordersApi } = setup(['order.read', 'order.manage']);
-      (ordersApi.create as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+      (ordersApi.create as jest.Mock).mockReturnValue(
+        throwError(() => new Error('boom')),
+      );
       fixture.detectChanges();
       const component = fixture.componentInstance;
       component.openOrderModal();
@@ -501,7 +713,11 @@ describe('PatientDetail', () => {
     });
 
     it('toasts an error and clears the loading flag when generating the label fails', async () => {
-      const patientsApiOverrides = { getIdLabelPdf: jest.fn().mockReturnValue(throwError(() => new Error('boom'))) };
+      const patientsApiOverrides = {
+        getIdLabelPdf: jest
+          .fn()
+          .mockReturnValue(throwError(() => new Error('boom'))),
+      };
       const { fixture } = setup([], patientsApiOverrides);
       fixture.detectChanges();
       await fixture.whenStable();
@@ -587,7 +803,9 @@ describe('PatientDetail', () => {
       fixture.componentInstance.openRxPrintModal();
       expect(fixture.componentInstance.showRxPrintModal()).toBe(true);
       expect(fixture.componentInstance.activePrescriptions()).toHaveLength(1);
-      expect(fixture.componentInstance.activePrescriptions()[0].medicationName).toBe('Amoxicillin');
+      expect(
+        fixture.componentInstance.activePrescriptions()[0].medicationName,
+      ).toBe('Amoxicillin');
     });
 
     it('opens a print window with formatted prescription HTML and triggers print', async () => {
@@ -624,7 +842,11 @@ describe('PatientDetail', () => {
 
       fixture.componentInstance.printRxSlip();
 
-      expect(window.open).toHaveBeenCalledWith('', '_blank', 'width=800,height=900');
+      expect(window.open).toHaveBeenCalledWith(
+        '',
+        '_blank',
+        'width=800,height=900',
+      );
       expect(mockDoc.open).toHaveBeenCalled();
       expect(mockDoc.write).toHaveBeenCalled();
       const writtenHtml = (mockDoc.write as jest.Mock).mock.calls[0][0];
@@ -642,7 +864,9 @@ describe('PatientDetail', () => {
 
       fixture.componentInstance.patient.set(patient);
       jest.spyOn(window, 'open').mockReturnValue(null);
-      const printSpy = jest.spyOn(window, 'print').mockImplementation(() => undefined);
+      const printSpy = jest
+        .spyOn(window, 'print')
+        .mockImplementation(() => undefined);
 
       fixture.componentInstance.printRxSlip();
 
@@ -667,26 +891,35 @@ describe('PatientDetail', () => {
       const { fixture } = setup([]);
       fixture.detectChanges();
       await fixture.whenStable();
-      expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Portal Invite');
+      expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+        'Portal Invite',
+      );
     });
 
     it('renders the Portal Invite button when user holds patients.portal-invite', async () => {
       const { fixture } = setup(['patients.portal-invite']);
       fixture.detectChanges();
       await fixture.whenStable();
-      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Portal Invite');
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+        'Portal Invite',
+      );
     });
 
     it('pre-fills username and email when opening the modal', async () => {
       const withEmail: Patient = { ...patient, email: 'jane@example.com' };
-      const { fixture } = setup(['patients.portal-invite'], { getById: jest.fn().mockReturnValue(of(withEmail)) });
+      const { fixture } = setup(['patients.portal-invite'], {
+        getById: jest.fn().mockReturnValue(of(withEmail)),
+      });
       fixture.detectChanges();
       await fixture.whenStable();
 
       fixture.componentInstance.openPortalInviteModal();
 
       expect(fixture.componentInstance.showPortalInviteModal()).toBe(true);
-      expect(fixture.componentInstance.portalInviteForm()).toEqual({ username: 'pmi-1', email: 'jane@example.com' });
+      expect(fixture.componentInstance.portalInviteForm()).toEqual({
+        username: 'pmi-1',
+        email: 'jane@example.com',
+      });
       expect(fixture.componentInstance.portalInviteResult()).toBeNull();
     });
 
@@ -697,20 +930,31 @@ describe('PatientDetail', () => {
       await fixture.whenStable();
 
       fixture.componentInstance.openPortalInviteModal();
-      fixture.componentInstance.portalInviteForm.set({ username: ' pmi-1 ', email: '' });
+      fixture.componentInstance.portalInviteForm.set({
+        username: ' pmi-1 ',
+        email: '',
+      });
       fixture.componentInstance.submitPortalInvite();
 
-      expect(inviteToPortal).toHaveBeenCalledWith('patient-1', { username: 'pmi-1', email: undefined });
+      expect(inviteToPortal).toHaveBeenCalledWith('patient-1', {
+        username: 'pmi-1',
+        email: undefined,
+      });
       expect(fixture.componentInstance.portalInviteSaving()).toBe(false);
       expect(fixture.componentInstance.showPortalInviteModal()).toBe(true);
-      expect(fixture.componentInstance.portalInviteResult()?.initialPassword).toBe('OneTimeSecretPassword!');
+      expect(
+        fixture.componentInstance.portalInviteResult()?.initialPassword,
+      ).toBe('OneTimeSecretPassword!');
     });
 
     it('copies the one-time password to clipboard and clears state on close', async () => {
       const inviteToPortal = jest.fn().mockReturnValue(of(inviteResponse));
       const { fixture } = setup(['patients.portal-invite'], { inviteToPortal });
       const writeText = jest.fn().mockResolvedValue(undefined);
-      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText },
+        configurable: true,
+      });
 
       fixture.detectChanges();
       await fixture.whenStable();
@@ -728,7 +972,9 @@ describe('PatientDetail', () => {
     });
 
     it('clears saving flag and keeps modal open when portal invite fails', async () => {
-      const inviteToPortal = jest.fn().mockReturnValue(throwError(() => new Error('boom')));
+      const inviteToPortal = jest
+        .fn()
+        .mockReturnValue(throwError(() => new Error('boom')));
       const { fixture } = setup(['patients.portal-invite'], { inviteToPortal });
       fixture.detectChanges();
       await fixture.whenStable();
@@ -745,14 +991,20 @@ describe('PatientDetail', () => {
   describe('Accessibility', () => {
     it('announces the patient loading state and hides the decorative spinner', () => {
       const pendingPatient = new Subject<Patient>();
-      const { fixture } = setup([], { getById: jest.fn().mockReturnValue(pendingPatient.asObservable()) });
+      const { fixture } = setup([], {
+        getById: jest.fn().mockReturnValue(pendingPatient.asObservable()),
+      });
 
       fixture.detectChanges();
 
       const host = fixture.nativeElement as HTMLElement;
-      const status = host.querySelector('div[role="status"][aria-label="Loading patient profile"]');
+      const status = host.querySelector(
+        'div[role="status"][aria-label="Loading patient profile"]',
+      );
       expect(status).not.toBeNull();
-      expect(status?.querySelector('i.pi-spinner')?.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        status?.querySelector('i.pi-spinner')?.getAttribute('aria-hidden'),
+      ).toBe('true');
     });
 
     it('hides decorative icons in the allergy alert, demographics toggle and tab bar', async () => {
@@ -767,7 +1019,9 @@ describe('PatientDetail', () => {
       await fixture.whenStable();
 
       const host = fixture.nativeElement as HTMLElement;
-      const allergyAlertIcon = host.querySelector('div[role="alert"] i.pi-exclamation-triangle');
+      const allergyAlertIcon = host.querySelector(
+        'div[role="alert"] i.pi-exclamation-triangle',
+      );
       expect(allergyAlertIcon?.getAttribute('aria-hidden')).toBe('true');
 
       const chevron = host.querySelector('button i.pi-chevron-down');
@@ -775,25 +1029,43 @@ describe('PatientDetail', () => {
 
       const tabIcons = Array.from(host.querySelectorAll('p-tab i.pi'));
       expect(tabIcons).toHaveLength(7);
-      expect(tabIcons.every((icon) => icon.getAttribute('aria-hidden') === 'true')).toBe(true);
+      expect(
+        tabIcons.every((icon) => icon.getAttribute('aria-hidden') === 'true'),
+      ).toBe(true);
     });
 
     it('announces the clinical notes loading state and hides its spinner', () => {
       const pendingNotes = new Subject<{
         data: ClinicalNote[];
-        meta: { total: number; page: number; limit: number; totalPages: number };
+        meta: {
+          total: number;
+          page: number;
+          limit: number;
+          totalPages: number;
+        };
       }>();
-      const { fixture } = setup(['encounter.read'], {}, {}, {
-        getNotesByPatient: jest.fn().mockReturnValue(pendingNotes.asObservable()),
-      });
+      const { fixture } = setup(
+        ['encounter.read'],
+        {},
+        {},
+        {
+          getNotesByPatient: jest
+            .fn()
+            .mockReturnValue(pendingNotes.asObservable()),
+        },
+      );
       fixture.detectChanges();
       fixture.componentInstance.activeTab.set('notes');
       fixture.detectChanges();
 
       const host = fixture.nativeElement as HTMLElement;
-      const status = host.querySelector('div[role="status"][aria-label="Loading clinical notes"]');
+      const status = host.querySelector(
+        'div[role="status"][aria-label="Loading clinical notes"]',
+      );
       expect(status).not.toBeNull();
-      expect(status?.querySelector('i.pi-spinner')?.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        status?.querySelector('i.pi-spinner')?.getAttribute('aria-hidden'),
+      ).toBe('true');
     });
 
     it('hides the empty-notes placeholder icon from assistive technology', async () => {
@@ -804,7 +1076,9 @@ describe('PatientDetail', () => {
       await fixture.whenStable();
 
       const host = fixture.nativeElement as HTMLElement;
-      expect(host.querySelector('i.pi-file.text-4xl')?.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        host.querySelector('i.pi-file.text-4xl')?.getAttribute('aria-hidden'),
+      ).toBe('true');
     });
 
     it('hides the lock icon beside a signed note from assistive technology', async () => {
@@ -816,18 +1090,28 @@ describe('PatientDetail', () => {
         createdAt: '2026-08-01T00:00:00Z',
         updatedAt: '2026-08-01T00:00:00Z',
       } as ClinicalNote;
-      const { fixture } = setup(['encounter.read', 'encounter.manage'], {}, {}, {
-        getNotesByPatient: jest.fn().mockReturnValue(
-          of({ data: [signedNote], meta: { total: 1, page: 1, limit: 200, totalPages: 1 } }),
-        ),
-      });
+      const { fixture } = setup(
+        ['encounter.read', 'encounter.manage'],
+        {},
+        {},
+        {
+          getNotesByPatient: jest.fn().mockReturnValue(
+            of({
+              data: [signedNote],
+              meta: { total: 1, page: 1, limit: 200, totalPages: 1 },
+            }),
+          ),
+        },
+      );
       fixture.detectChanges();
       fixture.componentInstance.activeTab.set('notes');
       fixture.detectChanges();
       await fixture.whenStable();
 
       const host = fixture.nativeElement as HTMLElement;
-      expect(host.querySelector('span i.pi-lock')?.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        host.querySelector('span i.pi-lock')?.getAttribute('aria-hidden'),
+      ).toBe('true');
     });
 
     it('associates the order-item Type, Priority and Description labels with their controls', () => {
@@ -838,11 +1122,17 @@ describe('PatientDetail', () => {
 
       const host = fixture.nativeElement as HTMLElement;
       const labelFor = (text: string) =>
-        Array.from(host.querySelectorAll('label')).find((label) => label.textContent?.trim() === text);
+        Array.from(host.querySelectorAll('label')).find(
+          (label) => label.textContent?.trim() === text,
+        );
 
       expect(labelFor('Type')?.getAttribute('for')).toBe('orderItemType-0');
-      expect(labelFor('Priority')?.getAttribute('for')).toBe('orderItemPriority-0');
-      expect(labelFor('Description')?.getAttribute('for')).toBe('orderItemDesc-0');
+      expect(labelFor('Priority')?.getAttribute('for')).toBe(
+        'orderItemPriority-0',
+      );
+      expect(labelFor('Description')?.getAttribute('for')).toBe(
+        'orderItemDesc-0',
+      );
       expect(host.querySelector('#orderItemType-0')).not.toBeNull();
       expect(host.querySelector('#orderItemPriority-0')).not.toBeNull();
       expect(host.querySelector('#orderItemDesc-0')).not.toBeNull();
@@ -857,7 +1147,9 @@ describe('PatientDetail', () => {
       fixture.detectChanges();
 
       const host = fixture.nativeElement as HTMLElement;
-      const slipIcon = host.querySelector('#rx-slip-content i.pi-exclamation-triangle');
+      const slipIcon = host.querySelector(
+        '#rx-slip-content i.pi-exclamation-triangle',
+      );
       expect(slipIcon?.getAttribute('aria-hidden')).toBe('true');
     });
 
@@ -884,11 +1176,17 @@ describe('PatientDetail', () => {
       fixture.detectChanges();
 
       const host = fixture.nativeElement as HTMLElement;
-      const inviteAlert = Array.from(host.querySelectorAll('[role="alert"]')).find((element) =>
+      const inviteAlert = Array.from(
+        host.querySelectorAll('[role="alert"]'),
+      ).find((element) =>
         element.textContent?.includes('one-time initial password'),
       );
       expect(inviteAlert).toBeDefined();
-      expect(inviteAlert?.querySelector('i.pi-exclamation-triangle')?.getAttribute('aria-hidden')).toBe('true');
+      expect(
+        inviteAlert
+          ?.querySelector('i.pi-exclamation-triangle')
+          ?.getAttribute('aria-hidden'),
+      ).toBe('true');
     });
   });
 });

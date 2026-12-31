@@ -1,12 +1,29 @@
-import { Component, ElementRef, HostListener, ViewChild, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
-import { Subject, debounceTime, distinctUntilChanged, switchMap, of } from 'rxjs';
+import {
+  Subject,
+  debounceTime,
+  distinctUntilChanged,
+  switchMap,
+  of,
+} from 'rxjs';
 import { AuthService } from '@org/auth';
-import { PatientsApiService, Patient } from '../../patients/patients-api.service.js';
+import {
+  PatientsApiService,
+  Patient,
+} from '../../patients/patients-api.service.js';
 
 /**
  * Top-bar spotlight search (Ctrl+K / Cmd+K), reachable from any authenticated screen — mounted
@@ -32,10 +49,12 @@ export class GlobalSearchComponent {
   readonly activeIndex = signal(0);
 
   readonly canSearch = computed(
-    () => this.auth.hasPermission('patients.read') && !this.auth.isPlatformAdmin(),
+    () =>
+      this.auth.hasPermission('patients.read') && !this.auth.isPlatformAdmin(),
   );
 
-  @ViewChild('searchInput') private readonly searchInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('searchInput')
+  private readonly searchInput?: ElementRef<HTMLInputElement>;
 
   private readonly query$ = new Subject<string>();
 
@@ -84,7 +103,9 @@ export class GlobalSearchComponent {
       this.close();
     } else if (event.key === 'ArrowDown') {
       event.preventDefault();
-      this.activeIndex.update((i) => Math.min(i + 1, this.results().length - 1));
+      this.activeIndex.update((i) =>
+        Math.min(i + 1, this.results().length - 1),
+      );
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       this.activeIndex.update((i) => Math.max(i - 1, 0));

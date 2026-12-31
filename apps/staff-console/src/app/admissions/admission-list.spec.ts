@@ -12,14 +12,26 @@ import { MasterDataApiService } from '../master-data/master-data-api.service.js'
 describe('AdmissionList', () => {
   function setup(overrides: { doctors?: unknown[]; wards?: unknown[] } = {}) {
     const admissionsApi = {
-      list: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })),
+      list: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+        }),
+      ),
       listActive: jest.fn().mockReturnValue(of([])),
       create: jest.fn().mockReturnValue(of({ id: 'admission-1' })),
     } as unknown as AdmissionsApiService;
     const auth = { hasPermission: () => true } as unknown as AuthService;
-    const directoryResolver = { resolve: jest.fn().mockReturnValue(of(null)) } as unknown as DirectoryResolverService;
+    const directoryResolver = {
+      resolve: jest.fn().mockReturnValue(of(null)),
+    } as unknown as DirectoryResolverService;
     const patientsApi = {
-      search: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })),
+      search: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+        }),
+      ),
     } as unknown as PatientsApiService;
     const usersApi = {
       listDirectory: jest.fn().mockReturnValue(of(overrides.doctors ?? [])),
@@ -120,7 +132,9 @@ describe('AdmissionList', () => {
   });
 
   it('pages the Active view client-side over the already-fetched list, without refetching', async () => {
-    const allActive = Array.from({ length: 35 }, (_, i) => ({ id: `admission-${i}` }));
+    const allActive = Array.from({ length: 35 }, (_, i) => ({
+      id: `admission-${i}`,
+    }));
     const { fixture, admissionsApi } = setup();
     (admissionsApi.listActive as jest.Mock).mockReturnValue(of(allActive));
     fixture.detectChanges();
@@ -154,14 +168,21 @@ describe('AdmissionList', () => {
     fixture.componentInstance.submitCreate();
 
     expect(admissionsApi.create).toHaveBeenCalledWith(
-      expect.objectContaining({ patientId: 'patient-1', admissionSource: 'ER', admittingDoctorId: 'doctor-1', bedId: 'bed-1' }),
+      expect.objectContaining({
+        patientId: 'patient-1',
+        admissionSource: 'ER',
+        admittingDoctorId: 'doctor-1',
+        bedId: 'bed-1',
+      }),
     );
     expect(fixture.componentInstance.showCreateModal()).toBe(false);
   });
 
   it('clears the loading flag when the list request errors', async () => {
     const { fixture, admissionsApi } = setup();
-    (admissionsApi.list as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (admissionsApi.list as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -178,15 +199,29 @@ describe('AdmissionList', () => {
     await fixture.whenStable();
 
     expect(usersApi.listDirectory).toHaveBeenCalledWith('Doctor');
-    expect(fixture.componentInstance.doctorOptions()).toEqual([{ label: 'Dr. Rao', value: 'doc-1' }]);
-    expect(fixture.componentInstance.wardOptions()).toEqual([{ id: 'ward-1', wardName: 'General Ward', isActive: true }]);
+    expect(fixture.componentInstance.doctorOptions()).toEqual([
+      { label: 'Dr. Rao', value: 'doc-1' },
+    ]);
+    expect(fixture.componentInstance.wardOptions()).toEqual([
+      { id: 'ward-1', wardName: 'General Ward', isActive: true },
+    ]);
   });
 
   it('debounces and searches patients as the filter/create pickers are typed', () => {
     jest.useFakeTimers();
     const { fixture, patientsApi } = setup();
     (patientsApi.search as jest.Mock).mockReturnValue(
-      of({ data: [{ id: 'p1', firstName: 'John', lastName: 'Smith', patientNo: 'PAT-2' }], meta: { total: 1, page: 1, limit: 10, totalPages: 1 } }),
+      of({
+        data: [
+          {
+            id: 'p1',
+            firstName: 'John',
+            lastName: 'Smith',
+            patientNo: 'PAT-2',
+          },
+        ],
+        meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
+      }),
     );
 
     fixture.componentInstance.onPatientFilterSearch('jo');
@@ -194,9 +229,17 @@ describe('AdmissionList', () => {
     expect(patientsApi.search).not.toHaveBeenCalled();
     jest.advanceTimersByTime(300);
 
-    expect(patientsApi.search).toHaveBeenCalledWith({ page: 1, limit: 10, q: 'jo' });
-    expect(fixture.componentInstance.patientOptions()).toEqual([{ label: 'John Smith (PAT-2)', value: 'p1' }]);
-    expect(fixture.componentInstance.createPatientOptions()).toEqual([{ label: 'John Smith (PAT-2)', value: 'p1' }]);
+    expect(patientsApi.search).toHaveBeenCalledWith({
+      page: 1,
+      limit: 10,
+      q: 'jo',
+    });
+    expect(fixture.componentInstance.patientOptions()).toEqual([
+      { label: 'John Smith (PAT-2)', value: 'p1' },
+    ]);
+    expect(fixture.componentInstance.createPatientOptions()).toEqual([
+      { label: 'John Smith (PAT-2)', value: 'p1' },
+    ]);
     jest.useRealTimers();
   });
 
@@ -210,13 +253,18 @@ describe('AdmissionList', () => {
         { id: 'bed-2', bedNumber: 'B-02', isActive: true, status: 'Occupied' },
       ]),
     );
-    fixture.componentInstance.createForm.set({ ...fixture.componentInstance.createForm(), bedId: 'stale-bed' });
+    fixture.componentInstance.createForm.set({
+      ...fixture.componentInstance.createForm(),
+      bedId: 'stale-bed',
+    });
 
     fixture.componentInstance.selectCreateBedWard('ward-1');
     await fixture.whenStable();
 
     expect(masterDataApi.listBedsByWard).toHaveBeenCalledWith('ward-1');
-    expect(fixture.componentInstance.createBeds()).toEqual([{ id: 'bed-1', bedNumber: 'B-01', isActive: true, status: 'Available' }]);
+    expect(fixture.componentInstance.createBeds()).toEqual([
+      { id: 'bed-1', bedNumber: 'B-01', isActive: true, status: 'Available' },
+    ]);
     expect(fixture.componentInstance.createForm().bedId).toBe('');
   });
 
@@ -224,7 +272,9 @@ describe('AdmissionList', () => {
     const { fixture, admissionsApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
-    (admissionsApi.create as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (admissionsApi.create as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
 
     fixture.componentInstance.showCreateModal.set(true);
     fixture.componentInstance.submitCreate();

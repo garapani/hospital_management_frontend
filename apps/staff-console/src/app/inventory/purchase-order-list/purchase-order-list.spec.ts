@@ -3,21 +3,34 @@ import { Subject, of, throwError } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { PurchaseOrderList } from './purchase-order-list.js';
-import { InventoryApiService, InventoryItemSubCategory, PurchaseOrder } from '../inventory-api.service.js';
+import {
+  InventoryApiService,
+  InventoryItemSubCategory,
+  PurchaseOrder,
+} from '../inventory-api.service.js';
 
 describe('PurchaseOrderList', () => {
   function setup() {
     const inventoryApi = {
       listVendors: jest.fn().mockReturnValue(of([])),
-      listPurchaseOrders: jest
-        .fn()
-        .mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })),
+      listPurchaseOrders: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+        }),
+      ),
       listCategories: jest.fn().mockReturnValue(of([])),
       listSubCategories: jest.fn().mockReturnValue(of([])),
       listItemsBySubCategory: jest.fn().mockReturnValue(of([])),
       createPurchaseOrder: jest.fn().mockReturnValue(of({ id: 'po-1' })),
       createVendor: jest.fn().mockReturnValue(
-        of({ id: 'vendor-new', name: 'New Vendor', contactPerson: null, phone: null, address: null }),
+        of({
+          id: 'vendor-new',
+          name: 'New Vendor',
+          contactPerson: null,
+          phone: null,
+          address: null,
+        }),
       ),
     } as unknown as InventoryApiService;
     const auth = { hasPermission: () => true } as unknown as AuthService;
@@ -54,7 +67,8 @@ describe('PurchaseOrderList', () => {
 
     expect(fixture.componentInstance.hasSearched()).toBe(true);
     expect(fixture.componentInstance.firstRecord()).toBe(0);
-    const call = (inventoryApi.listPurchaseOrders as jest.Mock).mock.calls[0][0];
+    const call = (inventoryApi.listPurchaseOrders as jest.Mock).mock
+      .calls[0][0];
     expect(call.vendorId).toBe('vendor-1');
     expect(call.page).toBe(1);
     expect(call.limit).toBe(fixture.componentInstance.pageSize());
@@ -68,7 +82,8 @@ describe('PurchaseOrderList', () => {
 
     fixture.componentInstance.onLazyLoad({ first: 20 });
 
-    const call = (inventoryApi.listPurchaseOrders as jest.Mock).mock.calls[1][0];
+    const call = (inventoryApi.listPurchaseOrders as jest.Mock).mock
+      .calls[1][0];
     expect(call.page).toBe(3);
     expect(fixture.componentInstance.firstRecord()).toBe(20);
   });
@@ -78,7 +93,9 @@ describe('PurchaseOrderList', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.componentInstance.onVendorFilterChange('vendor-1');
-    fixture.componentInstance.purchaseOrders.set([{ id: 'po-1' } as PurchaseOrder]);
+    fixture.componentInstance.purchaseOrders.set([
+      { id: 'po-1' } as PurchaseOrder,
+    ]);
 
     fixture.componentInstance.onVendorFilterChange('');
 
@@ -108,7 +125,9 @@ describe('PurchaseOrderList', () => {
     await fixture.whenStable();
     fixture.componentInstance.onVendorFilterChange('vendor-1');
 
-    expect(() => fixture.componentInstance.onVendorFilterChange(null)).not.toThrow();
+    expect(() =>
+      fixture.componentInstance.onVendorFilterChange(null),
+    ).not.toThrow();
     expect(fixture.componentInstance.hasSearched()).toBe(false);
     expect(fixture.componentInstance.vendorFilter()).toBe('');
 
@@ -120,7 +139,9 @@ describe('PurchaseOrderList', () => {
 
   it('clears the loading flag when the list request errors', async () => {
     const { fixture, inventoryApi } = setup();
-    (inventoryApi.listPurchaseOrders as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (inventoryApi.listPurchaseOrders as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -135,16 +156,43 @@ describe('PurchaseOrderList', () => {
     const { fixture, inventoryApi } = setup();
     const firstResponse$ = new Subject<InventoryItemSubCategory[]>();
     const secondResponse$ = new Subject<InventoryItemSubCategory[]>();
-    (inventoryApi.listSubCategories as jest.Mock).mockReturnValueOnce(firstResponse$).mockReturnValueOnce(secondResponse$);
+    (inventoryApi.listSubCategories as jest.Mock)
+      .mockReturnValueOnce(firstResponse$)
+      .mockReturnValueOnce(secondResponse$);
     fixture.detectChanges();
 
     fixture.componentInstance.onLineCategoryChange('cat-1');
     fixture.componentInstance.onLineCategoryChange('cat-2');
-    secondResponse$.next([{ id: 'sub-2', categoryId: 'cat-2', name: 'Syrups', isConsumable: true, createdAt: '', updatedAt: '' }]);
-    firstResponse$.next([{ id: 'sub-1', categoryId: 'cat-1', name: 'Tablets', isConsumable: true, createdAt: '', updatedAt: '' }]);
+    secondResponse$.next([
+      {
+        id: 'sub-2',
+        categoryId: 'cat-2',
+        name: 'Syrups',
+        isConsumable: true,
+        createdAt: '',
+        updatedAt: '',
+      },
+    ]);
+    firstResponse$.next([
+      {
+        id: 'sub-1',
+        categoryId: 'cat-1',
+        name: 'Tablets',
+        isConsumable: true,
+        createdAt: '',
+        updatedAt: '',
+      },
+    ]);
 
     expect(fixture.componentInstance.dialogSubCategories()).toEqual([
-      { id: 'sub-2', categoryId: 'cat-2', name: 'Syrups', isConsumable: true, createdAt: '', updatedAt: '' },
+      {
+        id: 'sub-2',
+        categoryId: 'cat-2',
+        name: 'Syrups',
+        isConsumable: true,
+        createdAt: '',
+        updatedAt: '',
+      },
     ]);
   });
 
@@ -154,10 +202,26 @@ describe('PurchaseOrderList', () => {
       of([{ id: 'cat-1', name: 'Medicines', displaySequence: 1 }]),
     );
     (inventoryApi.listSubCategories as jest.Mock).mockReturnValue(
-      of([{ id: 'sub-1', categoryId: 'cat-1', name: 'Tablets', isConsumable: true }]),
+      of([
+        {
+          id: 'sub-1',
+          categoryId: 'cat-1',
+          name: 'Tablets',
+          isConsumable: true,
+        },
+      ]),
     );
     (inventoryApi.listItemsBySubCategory as jest.Mock).mockReturnValue(
-      of([{ id: 'item-1', subCategoryId: 'sub-1', name: 'Paracetamol', code: 'PCM-001', unitOfMeasure: 'Tab', salePrice: 5 }]),
+      of([
+        {
+          id: 'item-1',
+          subCategoryId: 'sub-1',
+          name: 'Paracetamol',
+          code: 'PCM-001',
+          unitOfMeasure: 'Tab',
+          salePrice: 5,
+        },
+      ]),
     );
     fixture.detectChanges();
     await fixture.whenStable();
@@ -178,7 +242,12 @@ describe('PurchaseOrderList', () => {
     fixture.componentInstance.addLine();
 
     expect(fixture.componentInstance.createLines()).toEqual([
-      expect.objectContaining({ itemId: 'item-1', itemName: 'Paracetamol', orderedQuantity: 10, unitCost: 5.5 }),
+      expect.objectContaining({
+        itemId: 'item-1',
+        itemName: 'Paracetamol',
+        orderedQuantity: 10,
+        unitCost: 5.5,
+      }),
     ]);
     expect(fixture.componentInstance.isCreateValid()).toBe(true);
 
@@ -207,14 +276,22 @@ describe('PurchaseOrderList', () => {
 
   it('keeps the modal open and clears saving when create errors', async () => {
     const { fixture, inventoryApi } = setup();
-    (inventoryApi.createPurchaseOrder as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (inventoryApi.createPurchaseOrder as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
     fixture.detectChanges();
     await fixture.whenStable();
 
     fixture.componentInstance.showCreateModal.set(true);
     fixture.componentInstance.createVendorId.set('vendor-1');
     fixture.componentInstance.createLines.set([
-      { subCategoryId: 'sub-1', itemId: 'item-1', itemName: 'Paracetamol', orderedQuantity: 5, unitCost: 2 },
+      {
+        subCategoryId: 'sub-1',
+        itemId: 'item-1',
+        itemName: 'Paracetamol',
+        orderedQuantity: 5,
+        unitCost: 2,
+      },
     ]);
     fixture.componentInstance.submitCreate();
 
@@ -241,7 +318,13 @@ describe('PurchaseOrderList', () => {
       });
       expect(component.showAddVendorModal()).toBe(false);
       expect(component.vendors()).toEqual([
-        { id: 'vendor-new', name: 'New Vendor', contactPerson: null, phone: null, address: null },
+        {
+          id: 'vendor-new',
+          name: 'New Vendor',
+          contactPerson: null,
+          phone: null,
+          address: null,
+        },
       ]);
     });
 
@@ -258,7 +341,9 @@ describe('PurchaseOrderList', () => {
 
     it('surfaces the backend error and keeps the dialog open when adding a vendor fails', async () => {
       const { fixture, inventoryApi } = setup();
-      (inventoryApi.createVendor as jest.Mock).mockReturnValue(throwError(() => ({ message: 'Name already exists' })));
+      (inventoryApi.createVendor as jest.Mock).mockReturnValue(
+        throwError(() => ({ message: 'Name already exists' })),
+      );
       fixture.detectChanges();
 
       const component = fixture.componentInstance;

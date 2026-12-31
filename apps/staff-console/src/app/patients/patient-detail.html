@@ -1,5 +1,7 @@
 <div class="h-full flex flex-col gap-6">
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div
+    class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+  >
     <div class="flex items-center gap-4">
       <p-button
         icon="pi pi-arrow-left"
@@ -10,38 +12,59 @@
       ></p-button>
       <div>
         <h1 class="page-title flex items-center gap-3">
-          @if(patient(); as p) {
-            {{ p.firstName }} {{ p.middleName || '' }} {{ p.lastName }}
-            @if(p.isActive) {
-              <p-tag value="Active" severity="success" [rounded]="true"></p-tag>
-            } @else {
-              <p-tag value="Inactive" severity="warn" [rounded]="true"></p-tag>
-            }
+          @if(patient(); as p) { {{ p.firstName }} {{ p.middleName || '' }} {{
+          p.lastName }} @if(p.isActive) {
+          <p-tag value="Active" severity="success" [rounded]="true"></p-tag>
           } @else {
-            Loading Profile...
-          }
+          <p-tag value="Inactive" severity="warn" [rounded]="true"></p-tag>
+          } } @else { Loading Profile... }
         </h1>
         <p class="page-subtitle font-mono">
           Patient ID: {{ patient()?.patientNo || '---' }}
         </p>
-        @if (patient(); as p) { @if (p.bloodGroup && p.bloodGroup !== 'Unknown') {
+        @if (patient(); as p) { @if (p.bloodGroup && p.bloodGroup !== 'Unknown')
+        {
         <div class="flex items-center gap-2 mt-2">
           <span class="text-xs text-slate-500">Blood Group</span>
-          <p-tag [value]="p.bloodGroup" severity="danger" [rounded]="true" styleClass="px-2.5"></p-tag>
+          <p-tag
+            [value]="p.bloodGroup"
+            severity="danger"
+            [rounded]="true"
+            styleClass="px-2.5"
+          ></p-tag>
         </div>
         } }
       </div>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
-      <p-button label="Print ID Label" icon="pi pi-print" severity="secondary" [text]="true" [loading]="printingLabel()" (onClick)="printIdLabel()"></p-button>
+      <p-button
+        label="Print ID Label"
+        icon="pi pi-print"
+        severity="secondary"
+        [text]="true"
+        [loading]="printingLabel()"
+        (onClick)="printIdLabel()"
+      ></p-button>
       @if (auth.hasPermission('patients.portal-invite')) {
-      <p-button label="Portal Invite" icon="pi pi-user-plus" severity="secondary" (onClick)="openPortalInviteModal()"></p-button>
-      }
-      @if (auth.hasPermission('patients.update')) {
-      <p-button label="Edit Profile" icon="pi pi-pencil" severity="secondary" (onClick)="openEditModal()"></p-button>
-      }
-      @if (auth.hasPermission('encounter.manage')) {
-      <p-button label="Start Encounter" icon="pi pi-stethoscope" (onClick)="startEncounter()"></p-button>
+      <p-button
+        label="Portal Invite"
+        icon="pi pi-user-plus"
+        severity="secondary"
+        (onClick)="openPortalInviteModal()"
+      ></p-button>
+      } @if (auth.hasPermission('patients.update')) {
+      <p-button
+        label="Edit Profile"
+        icon="pi pi-pencil"
+        severity="secondary"
+        (onClick)="openEditModal()"
+      ></p-button>
+      } @if (auth.hasPermission('encounter.manage')) {
+      <p-button
+        label="Start Encounter"
+        icon="pi pi-stethoscope"
+        (onClick)="startEncounter()"
+      ></p-button>
       }
     </div>
   </div>
@@ -51,22 +74,36 @@
     class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 flex items-start gap-3"
     role="alert"
   >
-    <i class="pi pi-exclamation-triangle text-red-600 mt-0.5" aria-hidden="true"></i>
+    <i
+      class="pi pi-exclamation-triangle text-red-600 mt-0.5"
+      aria-hidden="true"
+    ></i>
     <div>
-      <div class="text-xs font-bold uppercase tracking-wide text-red-700">Allergies</div>
-      <div class="text-sm text-red-800 font-medium whitespace-pre-line">{{ p.allergies }}</div>
+      <div class="text-xs font-bold uppercase tracking-wide text-red-700">
+        Allergies
+      </div>
+      <div class="text-sm text-red-800 font-medium whitespace-pre-line">
+        {{ p.allergies }}
+      </div>
     </div>
   </div>
-  } }
-
-  @if (loading()) {
-  <div class="flex-1 flex items-center justify-center" role="status" aria-label="Loading patient profile">
-    <i class="pi pi-spin pi-spinner text-4xl text-sky-600" aria-hidden="true"></i>
+  } } @if (loading()) {
+  <div
+    class="flex-1 flex items-center justify-center"
+    role="status"
+    aria-label="Loading patient profile"
+  >
+    <i
+      class="pi pi-spin pi-spinner text-4xl text-sky-600"
+      aria-hidden="true"
+    ></i>
   </div>
   } @else if (patient(); as p) {
   <div class="flex flex-col gap-6">
     <!-- Demographics Card (Compact & Collapsible) -->
-    <div class="surface-panel px-5 py-3 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-3">
+    <div
+      class="surface-panel px-5 py-3 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-3"
+    >
       <div
         class="flex flex-wrap items-center justify-between gap-3 cursor-pointer select-none"
         (click)="toggleDemographics()"
@@ -76,24 +113,44 @@
         [attr.aria-expanded]="demographicsExpanded()"
         aria-label="Toggle demographic details"
       >
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700">
+        <div
+          class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700"
+        >
           <span class="font-bold text-slate-900">Demographics</span>
           <span class="text-slate-300">•</span>
-          <span>Gender: <strong class="text-slate-900">{{ p.gender }}</strong></span>
+          <span
+            >Gender:
+            <strong class="text-slate-900">{{ p.gender }}</strong></span
+          >
           <span class="text-slate-300">•</span>
           <span>
-            DOB: <strong class="text-slate-900">{{ p.dateOfBirth ? (p.dateOfBirth | date) : 'N/A' }}</strong>
+            DOB:
+            <strong class="text-slate-900"
+              >{{ p.dateOfBirth ? (p.dateOfBirth | date) : 'N/A' }}</strong
+            >
             @if (age(p.dateOfBirth); as a) {
             <span class="text-xs text-slate-500 font-semibold">({{ a }}y)</span>
             }
           </span>
           <span class="text-slate-300">•</span>
-          <span>Blood: <strong class="text-slate-900">{{ p.bloodGroup || 'Unknown' }}</strong></span>
+          <span
+            >Blood:
+            <strong class="text-slate-900"
+              >{{ p.bloodGroup || 'Unknown' }}</strong
+            ></span
+          >
           <span class="text-slate-300">•</span>
-          <span>Phone: <strong class="text-slate-900">{{ p.phoneNumber || 'N/A' }}</strong></span>
+          <span
+            >Phone:
+            <strong class="text-slate-900"
+              >{{ p.phoneNumber || 'N/A' }}</strong
+            ></span
+          >
           @if (p.insuranceProvider) {
           <span class="text-slate-300">•</span>
-          <span class="text-xs bg-sky-50 text-sky-700 px-2 py-0.5 rounded border border-sky-200 font-medium">
+          <span
+            class="text-xs bg-sky-50 text-sky-700 px-2 py-0.5 rounded border border-sky-200 font-medium"
+          >
             {{ p.insuranceProvider }}
           </span>
           }
@@ -102,13 +159,21 @@
           type="button"
           class="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 font-medium transition-colors"
         >
-          <span>{{ demographicsExpanded() ? 'Hide Details' : 'Show Details' }}</span>
-          <i [class]="demographicsExpanded() ? 'pi pi-chevron-up text-xs' : 'pi pi-chevron-down text-xs'" aria-hidden="true"></i>
+          <span
+            >{{ demographicsExpanded() ? 'Hide Details' : 'Show Details'
+            }}</span
+          >
+          <i
+            [class]="demographicsExpanded() ? 'pi pi-chevron-up text-xs' : 'pi pi-chevron-down text-xs'"
+            aria-hidden="true"
+          ></i>
         </button>
       </div>
 
       @if (demographicsExpanded()) {
-      <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-3 border-t border-slate-100">
+      <div
+        class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-3 border-t border-slate-100"
+      >
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Gender</div>
           <div class="font-medium text-slate-900">{{ p.gender }}</div>
@@ -116,40 +181,54 @@
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Date of Birth</div>
           <div class="font-medium text-slate-900">
-            {{ p.dateOfBirth ? (p.dateOfBirth | date) : 'N/A' }}
-            @if (age(p.dateOfBirth); as a) {
+            {{ p.dateOfBirth ? (p.dateOfBirth | date) : 'N/A' }} @if
+            (age(p.dateOfBirth); as a) {
             <span class="text-xs text-slate-400">({{ a }}y)</span>
             }
           </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Blood Group</div>
-          <div class="font-medium text-slate-900">{{ p.bloodGroup || 'Unknown' }}</div>
+          <div class="font-medium text-slate-900">
+            {{ p.bloodGroup || 'Unknown' }}
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Allergies</div>
-          <div class="font-medium" [class]="p.allergies ? 'text-red-700' : 'text-slate-900'">
+          <div
+            class="font-medium"
+            [class]="p.allergies ? 'text-red-700' : 'text-slate-900'"
+          >
             {{ p.allergies || 'No known allergies' }}
           </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Phone Number</div>
-          <div class="font-medium text-slate-900">{{ p.phoneNumber || 'N/A' }}</div>
+          <div class="font-medium text-slate-900">
+            {{ p.phoneNumber || 'N/A' }}
+          </div>
         </div>
         <div class="surface-card p-3 sm:col-span-3 lg:col-span-2">
           <div class="text-xs text-slate-500 mb-1">Email Address</div>
           <div class="font-medium text-slate-900">{{ p.email || 'N/A' }}</div>
         </div>
         <div class="surface-card p-3 sm:col-span-3 lg:col-span-3">
-          <div class="text-xs text-slate-500 mb-1">Government ID ({{ p.governmentIdType || 'Type' }})</div>
-          <div class="font-medium text-slate-900 font-mono">{{ p.governmentIdNumber || 'N/A' }}</div>
+          <div class="text-xs text-slate-500 mb-1">
+            Government ID ({{ p.governmentIdType || 'Type' }})
+          </div>
+          <div class="font-medium text-slate-900 font-mono">
+            {{ p.governmentIdNumber || 'N/A' }}
+          </div>
         </div>
         <div class="surface-card p-3 sm:col-span-3 lg:col-span-3">
           <div class="text-xs text-slate-500 mb-1">Insurance</div>
           @if (p.insuranceProvider || p.insurancePolicyNumber) {
           <div class="font-medium text-slate-900">
             {{ p.insuranceProvider || 'Provider not recorded' }}
-            <span class="font-mono text-xs text-slate-500">{{ p.insurancePolicyNumber ? '(' + p.insurancePolicyNumber + ')' : '' }}</span>
+            <span class="font-mono text-xs text-slate-500"
+              >{{ p.insurancePolicyNumber ? '(' + p.insurancePolicyNumber + ')'
+              : '' }}</span
+            >
           </div>
           } @else {
           <div class="font-medium text-slate-900">Self-pay / not recorded</div>
@@ -160,31 +239,49 @@
     </div>
 
     <!-- Clinical Workspace (Tabs) -->
-    <div class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white overflow-hidden flex flex-col">
+    <div
+      class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white overflow-hidden flex flex-col"
+    >
       <p-tabs [(value)]="activeTab" styleClass="w-full h-full flex flex-col">
         <p-tablist>
           @if (auth.hasPermission('appointment.read')) {
-          <p-tab value="appointments"><i class="pi pi-calendar mr-2" aria-hidden="true"></i> Appointments</p-tab>
-          }
-          @if (auth.hasPermission('admission.read')) {
-          <p-tab value="admissions"><i class="pi pi-bed mr-2" aria-hidden="true"></i> Admissions (ADT)</p-tab>
-          }
-          @if (auth.hasPermission('vitals.read')) {
-          <p-tab value="vitals"><i class="pi pi-heart mr-2" aria-hidden="true"></i> Vitals</p-tab>
-          }
-          @if (auth.hasPermission('encounter.read')) {
-          <p-tab value="notes"><i class="pi pi-file mr-2" aria-hidden="true"></i> Notes</p-tab>
-          <p-tab value="diagnoses"><i class="pi pi-info-circle mr-2" aria-hidden="true"></i> Diagnoses</p-tab>
-          <p-tab value="prescriptions"><i class="pi pi-list mr-2" aria-hidden="true"></i> Prescriptions</p-tab>
-          }
-          @if (auth.hasPermission('order.read') || auth.hasPermission('billing.manage')) {
+          <p-tab value="appointments"
+            ><i class="pi pi-calendar mr-2" aria-hidden="true"></i>
+            Appointments</p-tab
+          >
+          } @if (auth.hasPermission('admission.read')) {
+          <p-tab value="admissions"
+            ><i class="pi pi-bed mr-2" aria-hidden="true"></i> Admissions
+            (ADT)</p-tab
+          >
+          } @if (auth.hasPermission('vitals.read')) {
+          <p-tab value="vitals"
+            ><i class="pi pi-heart mr-2" aria-hidden="true"></i> Vitals</p-tab
+          >
+          } @if (auth.hasPermission('encounter.read')) {
+          <p-tab value="notes"
+            ><i class="pi pi-file mr-2" aria-hidden="true"></i> Notes</p-tab
+          >
+          <p-tab value="diagnoses"
+            ><i class="pi pi-info-circle mr-2" aria-hidden="true"></i>
+            Diagnoses</p-tab
+          >
+          <p-tab value="prescriptions"
+            ><i class="pi pi-list mr-2" aria-hidden="true"></i>
+            Prescriptions</p-tab
+          >
+          } @if (auth.hasPermission('order.read') ||
+          auth.hasPermission('billing.manage')) {
           <p-tab value="billing">
-            <i [class]="auth.hasPermission('billing.manage') ? 'pi pi-wallet mr-2' : 'pi pi-box mr-2'" aria-hidden="true"></i>
-            {{ auth.hasPermission('billing.manage') ? 'Billing & Orders' : 'Diagnostic Orders' }}
+            <i
+              [class]="auth.hasPermission('billing.manage') ? 'pi pi-wallet mr-2' : 'pi pi-box mr-2'"
+              aria-hidden="true"
+            ></i>
+            {{ auth.hasPermission('billing.manage') ? 'Billing & Orders' :
+            'Diagnostic Orders' }}
           </p-tab>
           }
         </p-tablist>
-
 
         <p-tabpanels class="flex-1 bg-white p-6 overflow-y-auto">
           @if (auth.hasPermission('appointment.read')) {
@@ -192,10 +289,22 @@
             <div class="flex flex-col gap-4">
               @if (auth.hasPermission('appointment.manage')) {
               <div class="flex justify-end">
-                <p-button label="Book Appointment" icon="pi pi-plus" size="small" (onClick)="bookAppointment(p)"></p-button>
+                <p-button
+                  label="Book Appointment"
+                  icon="pi pi-plus"
+                  size="small"
+                  (onClick)="bookAppointment(p)"
+                ></p-button>
               </div>
               }
-              <p-table [value]="appointments()" [loading]="appointmentsLoading()" [rowHover]="true" [paginator]="true" [rows]="10" styleClass="p-datatable-sm p-datatable-gridlines">
+              <p-table
+                [value]="appointments()"
+                [loading]="appointmentsLoading()"
+                [rowHover]="true"
+                [paginator]="true"
+                [rows]="10"
+                styleClass="p-datatable-sm p-datatable-gridlines"
+              >
                 <ng-template pTemplate="header">
                   <tr>
                     <th class="table-header-cell">Date</th>
@@ -207,30 +316,52 @@
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-a>
-                  <tr [class]="'status-rail-' + appointmentStatusSeverity(a.status)">
+                  <tr
+                    [class]="'status-rail-' + appointmentStatusSeverity(a.status)"
+                  >
                     <td>{{ a.appointmentDate | date }}</td>
                     <td>{{ a.appointmentTime }}</td>
                     <td>{{ a.appointmentType }}</td>
                     <td>{{ a.reason || '-' }}</td>
-                    <td><p-tag [value]="a.status" [severity]="appointmentStatusSeverity(a.status)" [rounded]="true"></p-tag></td>
                     <td>
-                      <p-button icon="pi pi-arrow-right" [text]="true" size="small" ariaLabel="View appointment" (onClick)="viewAppointment(a)"></p-button>
+                      <p-tag
+                        [value]="a.status"
+                        [severity]="appointmentStatusSeverity(a.status)"
+                        [rounded]="true"
+                      ></p-tag>
+                    </td>
+                    <td>
+                      <p-button
+                        icon="pi pi-arrow-right"
+                        [text]="true"
+                        size="small"
+                        ariaLabel="View appointment"
+                        (onClick)="viewAppointment(a)"
+                      ></p-button>
                     </td>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="emptymessage">
                   <tr>
-                    <td colspan="6" class="text-center p-6 text-slate-500">No appointments recorded yet.</td>
+                    <td colspan="6" class="text-center p-6 text-slate-500">
+                      No appointments recorded yet.
+                    </td>
                   </tr>
                 </ng-template>
               </p-table>
             </div>
           </p-tabpanel>
-          }
-          @if (auth.hasPermission('admission.read')) {
+          } @if (auth.hasPermission('admission.read')) {
           <p-tabpanel value="admissions">
             <div class="flex flex-col gap-4">
-              <p-table [value]="admissions()" [loading]="admissionsLoading()" [rowHover]="true" [paginator]="true" [rows]="10" styleClass="p-datatable-sm p-datatable-gridlines">
+              <p-table
+                [value]="admissions()"
+                [loading]="admissionsLoading()"
+                [rowHover]="true"
+                [paginator]="true"
+                [rows]="10"
+                styleClass="p-datatable-sm p-datatable-gridlines"
+              >
                 <ng-template pTemplate="header">
                   <tr>
                     <th class="table-header-cell">Admitted</th>
@@ -241,35 +372,70 @@
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-adm>
-                  <tr [class]="'status-rail-' + admissionStatusSeverity(adm.status)">
+                  <tr
+                    [class]="'status-rail-' + admissionStatusSeverity(adm.status)"
+                  >
                     <td>{{ adm.admissionDate | date: 'medium' }}</td>
-                    <td><p-tag [value]="adm.admissionSource" [severity]="admissionSourceSeverity(adm.admissionSource)" [rounded]="true"></p-tag></td>
-                    <td><p-tag [value]="adm.status" [severity]="admissionStatusSeverity(adm.status)" [rounded]="true"></p-tag></td>
-                    <td>{{ adm.dischargeDate ? (adm.dischargeDate | date: 'medium') : '-' }}</td>
                     <td>
-                      <p-button icon="pi pi-arrow-right" [text]="true" size="small" ariaLabel="View admission" (onClick)="viewAdmission(adm)"></p-button>
+                      <p-tag
+                        [value]="adm.admissionSource"
+                        [severity]="admissionSourceSeverity(adm.admissionSource)"
+                        [rounded]="true"
+                      ></p-tag>
+                    </td>
+                    <td>
+                      <p-tag
+                        [value]="adm.status"
+                        [severity]="admissionStatusSeverity(adm.status)"
+                        [rounded]="true"
+                      ></p-tag>
+                    </td>
+                    <td>
+                      {{ adm.dischargeDate ? (adm.dischargeDate | date:
+                      'medium') : '-' }}
+                    </td>
+                    <td>
+                      <p-button
+                        icon="pi pi-arrow-right"
+                        [text]="true"
+                        size="small"
+                        ariaLabel="View admission"
+                        (onClick)="viewAdmission(adm)"
+                      ></p-button>
                     </td>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="emptymessage">
                   <tr>
-                    <td colspan="5" class="text-center p-6 text-slate-500">Patient has no admission history.</td>
+                    <td colspan="5" class="text-center p-6 text-slate-500">
+                      Patient has no admission history.
+                    </td>
                   </tr>
                 </ng-template>
               </p-table>
             </div>
           </p-tabpanel>
-          }
-
-          @if (auth.hasPermission('vitals.read')) {
+          } @if (auth.hasPermission('vitals.read')) {
           <p-tabpanel value="vitals">
             <div class="flex flex-col gap-4">
               @if (auth.hasPermission('vitals.manage')) {
               <div class="flex justify-end">
-                <p-button label="Record Vitals" icon="pi pi-plus" size="small" (onClick)="openVitalModal()"></p-button>
+                <p-button
+                  label="Record Vitals"
+                  icon="pi pi-plus"
+                  size="small"
+                  (onClick)="openVitalModal()"
+                ></p-button>
               </div>
               }
-              <p-table [value]="vitals()" [loading]="vitalsLoading()" [rowHover]="true" [paginator]="true" [rows]="10" styleClass="p-datatable-sm p-datatable-gridlines">
+              <p-table
+                [value]="vitals()"
+                [loading]="vitalsLoading()"
+                [rowHover]="true"
+                [paginator]="true"
+                [rows]="10"
+                styleClass="p-datatable-sm p-datatable-gridlines"
+              >
                 <ng-template pTemplate="header">
                   <tr>
                     <th class="table-header-cell">Recorded</th>
@@ -286,7 +452,10 @@
                     <td>{{ v.recordedAt | date: 'medium' }}</td>
                     <td>{{ v.temperature ?? '-' }}</td>
                     <td>{{ v.pulse ?? '-' }}</td>
-                    <td>{{ v.bpSystolic && v.bpDiastolic ? v.bpSystolic + '/' + v.bpDiastolic : '-' }}</td>
+                    <td>
+                      {{ v.bpSystolic && v.bpDiastolic ? v.bpSystolic + '/' +
+                      v.bpDiastolic : '-' }}
+                    </td>
                     <td>{{ v.respiratoryRate ?? '-' }}</td>
                     <td>{{ v.spO2 ?? '-' }}</td>
                     <td>{{ v.painScale ?? '-' }}</td>
@@ -294,73 +463,114 @@
                 </ng-template>
                 <ng-template pTemplate="emptymessage">
                   <tr>
-                    <td colspan="7" class="text-center p-6 text-slate-500">No vitals recorded yet.</td>
+                    <td colspan="7" class="text-center p-6 text-slate-500">
+                      No vitals recorded yet.
+                    </td>
                   </tr>
                 </ng-template>
               </p-table>
             </div>
           </p-tabpanel>
-          }
-
-          @if (auth.hasPermission('encounter.read')) {
+          } @if (auth.hasPermission('encounter.read')) {
           <p-tabpanel value="notes">
             <div class="flex flex-col gap-4">
               @if (auth.hasPermission('encounter.manage')) {
               <div class="flex justify-end">
-                <p-button label="Add Note" icon="pi pi-plus" size="small" (onClick)="openNoteModal()"></p-button>
+                <p-button
+                  label="Add Note"
+                  icon="pi pi-plus"
+                  size="small"
+                  (onClick)="openNoteModal()"
+                ></p-button>
               </div>
-              }
-              @if (notesLoading()) {
-              <div class="text-center text-slate-500 py-6" role="status" aria-label="Loading clinical notes"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i></div>
+              } @if (notesLoading()) {
+              <div
+                class="text-center text-slate-500 py-6"
+                role="status"
+                aria-label="Loading clinical notes"
+              >
+                <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+              </div>
               } @else if (notes().length === 0) {
               <div class="text-center text-slate-500 py-12">
-                <i class="pi pi-file text-4xl mb-3 opacity-50" aria-hidden="true"></i>
+                <i
+                  class="pi pi-file text-4xl mb-3 opacity-50"
+                  aria-hidden="true"
+                ></i>
                 <p>No clinical notes yet.</p>
               </div>
               } @else {
               <div class="flex flex-col gap-3">
                 @for (n of pagedNotes(); track n.id) {
-                <div class="surface-card p-4" [class]="'status-rail-' + (n.status === 'Signed' ? 'success' : 'warn')">
+                <div
+                  class="surface-card p-4"
+                  [class]="'status-rail-' + (n.status === 'Signed' ? 'success' : 'warn')"
+                >
                   <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center gap-2">
-                      <p-tag [value]="n.status" [severity]="noteStatusSeverity(n.status)" [rounded]="true"></p-tag>
-                      <span class="text-xs text-slate-400">{{ n.createdAt | date: 'medium' }}</span>
+                      <p-tag
+                        [value]="n.status"
+                        [severity]="noteStatusSeverity(n.status)"
+                        [rounded]="true"
+                      ></p-tag>
+                      <span class="text-xs text-slate-400"
+                        >{{ n.createdAt | date: 'medium' }}</span
+                      >
                     </div>
-                    @if (auth.hasPermission('encounter.manage')) {
-                      @if (n.status === 'Draft') {
-                      <p-button
-                        label="Sign & Lock"
-                        icon="pi pi-lock"
-                        severity="success"
-                        [text]="true"
-                        size="small"
-                        [loading]="signingNoteId() === n.id"
-                        (onClick)="signNote(n)"
-                      ></p-button>
-                      } @else {
-                      <span class="text-xs text-slate-400 flex items-center gap-1"><i class="pi pi-lock" aria-hidden="true"></i> Locked</span>
-                      }
-                    }
+                    @if (auth.hasPermission('encounter.manage')) { @if (n.status
+                    === 'Draft') {
+                    <p-button
+                      label="Sign & Lock"
+                      icon="pi pi-lock"
+                      severity="success"
+                      [text]="true"
+                      size="small"
+                      [loading]="signingNoteId() === n.id"
+                      (onClick)="signNote(n)"
+                    ></p-button>
+                    } @else {
+                    <span class="text-xs text-slate-400 flex items-center gap-1"
+                      ><i class="pi pi-lock" aria-hidden="true"></i>
+                      Locked</span
+                    >
+                    } }
                   </div>
                   @if (n.chiefComplaint) {
-                  <div class="text-sm"><span class="font-semibold text-slate-700">Chief Complaint:</span> {{ n.chiefComplaint }}</div>
-                  }
-                  @if (n.historyOfPresentingIllness) {
-                  <div class="text-sm mt-1"><span class="font-semibold text-slate-700">History:</span> {{ n.historyOfPresentingIllness }}</div>
-                  }
-                  @if (n.physicalExamination) {
-                  <div class="text-sm mt-1"><span class="font-semibold text-slate-700">Examination:</span> {{ n.physicalExamination }}</div>
-                  }
-                  @if (n.plan) {
-                  <div class="text-sm mt-1"><span class="font-semibold text-slate-700">Plan:</span> {{ n.plan }}</div>
+                  <div class="text-sm">
+                    <span class="font-semibold text-slate-700"
+                      >Chief Complaint:</span
+                    >
+                    {{ n.chiefComplaint }}
+                  </div>
+                  } @if (n.historyOfPresentingIllness) {
+                  <div class="text-sm mt-1">
+                    <span class="font-semibold text-slate-700">History:</span>
+                    {{ n.historyOfPresentingIllness }}
+                  </div>
+                  } @if (n.physicalExamination) {
+                  <div class="text-sm mt-1">
+                    <span class="font-semibold text-slate-700"
+                      >Examination:</span
+                    >
+                    {{ n.physicalExamination }}
+                  </div>
+                  } @if (n.plan) {
+                  <div class="text-sm mt-1">
+                    <span class="font-semibold text-slate-700">Plan:</span> {{
+                    n.plan }}
+                  </div>
                   }
                 </div>
                 }
               </div>
               @if (notes().length > notesPageSize) {
-              <p-paginator [rows]="notesPageSize" [totalRecords]="notes().length" [first]="notesFirst()" (onPageChange)="notesFirst.set($event.first ?? 0)"></p-paginator>
-              }
-              }
+              <p-paginator
+                [rows]="notesPageSize"
+                [totalRecords]="notes().length"
+                [first]="notesFirst()"
+                (onPageChange)="notesFirst.set($event.first ?? 0)"
+              ></p-paginator>
+              } }
             </div>
           </p-tabpanel>
 
@@ -368,10 +578,22 @@
             <div class="flex flex-col gap-4">
               @if (auth.hasPermission('encounter.manage')) {
               <div class="flex justify-end">
-                <p-button label="Add Diagnosis" icon="pi pi-plus" size="small" (onClick)="openDiagnosisModal()"></p-button>
+                <p-button
+                  label="Add Diagnosis"
+                  icon="pi pi-plus"
+                  size="small"
+                  (onClick)="openDiagnosisModal()"
+                ></p-button>
               </div>
               }
-              <p-table [value]="diagnoses()" [loading]="diagnosesLoading()" [rowHover]="true" [paginator]="true" [rows]="10" styleClass="p-datatable-sm p-datatable-gridlines">
+              <p-table
+                [value]="diagnoses()"
+                [loading]="diagnosesLoading()"
+                [rowHover]="true"
+                [paginator]="true"
+                [rows]="10"
+                styleClass="p-datatable-sm p-datatable-gridlines"
+              >
                 <ng-template pTemplate="header">
                   <tr>
                     <th class="table-header-cell">ICD-10</th>
@@ -384,25 +606,43 @@
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-d>
-                  <tr [class]="'status-rail-' + (d.isPrimary ? 'success' : 'info')">
+                  <tr
+                    [class]="'status-rail-' + (d.isPrimary ? 'success' : 'info')"
+                  >
                     <td class="font-mono">{{ d.icd10Code || '-' }}</td>
                     <td>{{ d.description }}</td>
                     <td>
                       @if (d.isPrimary) {
-                      <p-tag value="Primary" severity="success" [rounded]="true"></p-tag>
+                      <p-tag
+                        value="Primary"
+                        severity="success"
+                        [rounded]="true"
+                      ></p-tag>
                       }
                     </td>
                     <td>{{ d.createdAt | date: 'medium' }}</td>
                     @if (auth.hasPermission('encounter.manage')) {
                     <td>
-                      <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small" ariaLabel="Delete diagnosis" (onClick)="removeDiagnosis(d)"></p-button>
+                      <p-button
+                        icon="pi pi-trash"
+                        severity="danger"
+                        [text]="true"
+                        size="small"
+                        ariaLabel="Delete diagnosis"
+                        (onClick)="removeDiagnosis(d)"
+                      ></p-button>
                     </td>
                     }
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="emptymessage">
                   <tr>
-                    <td [attr.colspan]="auth.hasPermission('encounter.manage') ? 5 : 4" class="text-center p-6 text-slate-500">No diagnoses recorded yet.</td>
+                    <td
+                      [attr.colspan]="auth.hasPermission('encounter.manage') ? 5 : 4"
+                      class="text-center p-6 text-slate-500"
+                    >
+                      No diagnoses recorded yet.
+                    </td>
                   </tr>
                 </ng-template>
               </p-table>
@@ -422,10 +662,22 @@
                   (onClick)="openRxPrintModal()"
                 ></p-button>
                 @if (auth.hasPermission('encounter.manage')) {
-                <p-button label="Add Prescription" icon="pi pi-plus" size="small" (onClick)="openPrescriptionModal()"></p-button>
+                <p-button
+                  label="Add Prescription"
+                  icon="pi pi-plus"
+                  size="small"
+                  (onClick)="openPrescriptionModal()"
+                ></p-button>
                 }
               </div>
-              <p-table [value]="prescriptions()" [loading]="prescriptionsLoading()" [rowHover]="true" [paginator]="true" [rows]="10" styleClass="p-datatable-sm p-datatable-gridlines">
+              <p-table
+                [value]="prescriptions()"
+                [loading]="prescriptionsLoading()"
+                [rowHover]="true"
+                [paginator]="true"
+                [rows]="10"
+                styleClass="p-datatable-sm p-datatable-gridlines"
+              >
                 <ng-template pTemplate="header">
                   <tr>
                     <th class="table-header-cell">Medication</th>
@@ -446,25 +698,42 @@
                     <td>{{ p.frequency }}</td>
                     <td>{{ p.route }}</td>
                     <td>{{ p.durationDays }} days</td>
-                    <td><p-tag [value]="p.status" severity="info" [rounded]="true"></p-tag></td>
+                    <td>
+                      <p-tag
+                        [value]="p.status"
+                        severity="info"
+                        [rounded]="true"
+                      ></p-tag>
+                    </td>
                     @if (auth.hasPermission('encounter.manage')) {
                     <td>
-                      <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small" ariaLabel="Delete prescription" (onClick)="removePrescription(p)"></p-button>
+                      <p-button
+                        icon="pi pi-trash"
+                        severity="danger"
+                        [text]="true"
+                        size="small"
+                        ariaLabel="Delete prescription"
+                        (onClick)="removePrescription(p)"
+                      ></p-button>
                     </td>
                     }
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="emptymessage">
                   <tr>
-                    <td [attr.colspan]="auth.hasPermission('encounter.manage') ? 7 : 6" class="text-center p-6 text-slate-500">No prescriptions recorded yet.</td>
+                    <td
+                      [attr.colspan]="auth.hasPermission('encounter.manage') ? 7 : 6"
+                      class="text-center p-6 text-slate-500"
+                    >
+                      No prescriptions recorded yet.
+                    </td>
                   </tr>
                 </ng-template>
               </p-table>
             </div>
           </p-tabpanel>
-          }
-
-          @if (auth.hasPermission('order.read') || auth.hasPermission('billing.manage')) {
+          } @if (auth.hasPermission('order.read') ||
+          auth.hasPermission('billing.manage')) {
           <p-tabpanel value="billing">
             <div class="flex flex-col gap-8">
               @if (auth.hasPermission('order.read')) {
@@ -472,10 +741,22 @@
                 <div class="flex items-center justify-between">
                   <h4 class="font-semibold text-slate-700">Orders</h4>
                   @if (auth.hasPermission('order.manage')) {
-                  <p-button label="Create Order" icon="pi pi-plus" size="small" (onClick)="openOrderModal()"></p-button>
+                  <p-button
+                    label="Create Order"
+                    icon="pi pi-plus"
+                    size="small"
+                    (onClick)="openOrderModal()"
+                  ></p-button>
                   }
                 </div>
-                <p-table [value]="orders()" [loading]="ordersLoading()" [rowHover]="true" [paginator]="true" [rows]="5" styleClass="p-datatable-sm p-datatable-gridlines">
+                <p-table
+                  [value]="orders()"
+                  [loading]="ordersLoading()"
+                  [rowHover]="true"
+                  [paginator]="true"
+                  [rows]="5"
+                  styleClass="p-datatable-sm p-datatable-gridlines"
+                >
                   <ng-template pTemplate="header">
                     <tr>
                       <th class="table-header-cell">Ordered</th>
@@ -488,23 +769,36 @@
                       <td>{{ o.orderedAt | date: 'medium' }}</td>
                       <td>{{ o.notes || '-' }}</td>
                       <td>
-                        <p-button icon="pi pi-arrow-right" [text]="true" size="small" ariaLabel="View order" (onClick)="viewOrder(o)"></p-button>
+                        <p-button
+                          icon="pi pi-arrow-right"
+                          [text]="true"
+                          size="small"
+                          ariaLabel="View order"
+                          (onClick)="viewOrder(o)"
+                        ></p-button>
                       </td>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="emptymessage">
                     <tr>
-                      <td colspan="3" class="text-center p-6 text-slate-500">No orders placed yet.</td>
+                      <td colspan="3" class="text-center p-6 text-slate-500">
+                        No orders placed yet.
+                      </td>
                     </tr>
                   </ng-template>
                 </p-table>
               </div>
-              }
-
-              @if (auth.hasPermission('billing.manage')) {
+              } @if (auth.hasPermission('billing.manage')) {
               <div class="flex flex-col gap-3">
                 <h4 class="font-semibold text-slate-700">Invoices</h4>
-                <p-table [value]="invoices()" [loading]="invoicesLoading()" [rowHover]="true" [paginator]="true" [rows]="5" styleClass="p-datatable-sm p-datatable-gridlines">
+                <p-table
+                  [value]="invoices()"
+                  [loading]="invoicesLoading()"
+                  [rowHover]="true"
+                  [paginator]="true"
+                  [rows]="5"
+                  styleClass="p-datatable-sm p-datatable-gridlines"
+                >
                   <ng-template pTemplate="header">
                     <tr>
                       <th class="table-header-cell">Reference</th>
@@ -515,19 +809,35 @@
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="body" let-inv>
-                    <tr [class]="'status-rail-' + invoiceStatusSeverity(inv.status)">
+                    <tr
+                      [class]="'status-rail-' + invoiceStatusSeverity(inv.status)"
+                    >
                       <td class="font-mono">{{ invoiceReference(inv) }}</td>
                       <td>{{ inv.totalAmount | number: '1.2-2' }}</td>
                       <td>{{ inv.paidAmount | number: '1.2-2' }}</td>
-                      <td><p-tag [value]="inv.status" [severity]="invoiceStatusSeverity(inv.status)" [rounded]="true"></p-tag></td>
                       <td>
-                        <p-button icon="pi pi-arrow-right" [text]="true" size="small" ariaLabel="View invoice" (onClick)="viewInvoice(inv)"></p-button>
+                        <p-tag
+                          [value]="inv.status"
+                          [severity]="invoiceStatusSeverity(inv.status)"
+                          [rounded]="true"
+                        ></p-tag>
+                      </td>
+                      <td>
+                        <p-button
+                          icon="pi pi-arrow-right"
+                          [text]="true"
+                          size="small"
+                          ariaLabel="View invoice"
+                          (onClick)="viewInvoice(inv)"
+                        ></p-button>
                       </td>
                     </tr>
                   </ng-template>
                   <ng-template pTemplate="emptymessage">
                     <tr>
-                      <td colspan="5" class="text-center p-6 text-slate-500">No invoices raised yet.</td>
+                      <td colspan="5" class="text-center p-6 text-slate-500">
+                        No invoices raised yet.
+                      </td>
                     </tr>
                   </ng-template>
                 </p-table>
@@ -544,48 +854,123 @@
 </div>
 
 <!-- Edit Profile Modal -->
-<p-dialog header="Edit Profile" [(visible)]="showEditModal" [modal]="true" [style]="{ width: '600px' }" styleClass="surface-modal">
+<p-dialog
+  header="Edit Profile"
+  [(visible)]="showEditModal"
+  [modal]="true"
+  [style]="{ width: '600px' }"
+  styleClass="surface-modal"
+>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
     <div class="flex flex-col gap-2">
-      <label for="editFirstName" class="text-sm font-medium text-slate-700">First Name</label>
-      <input id="editFirstName" pInputText [ngModel]="editForm().firstName" (ngModelChange)="editForm.set({ ...editForm(), firstName: $event })" class="w-full" />
+      <label for="editFirstName" class="text-sm font-medium text-slate-700"
+        >First Name</label
+      >
+      <input
+        id="editFirstName"
+        pInputText
+        [ngModel]="editForm().firstName"
+        (ngModelChange)="editForm.set({ ...editForm(), firstName: $event })"
+        class="w-full"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="editMiddleName" class="text-sm font-medium text-slate-700">Middle Name</label>
-      <input id="editMiddleName" pInputText [ngModel]="editForm().middleName" (ngModelChange)="editForm.set({ ...editForm(), middleName: $event })" class="w-full" />
+      <label for="editMiddleName" class="text-sm font-medium text-slate-700"
+        >Middle Name</label
+      >
+      <input
+        id="editMiddleName"
+        pInputText
+        [ngModel]="editForm().middleName"
+        (ngModelChange)="editForm.set({ ...editForm(), middleName: $event })"
+        class="w-full"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="editLastName" class="text-sm font-medium text-slate-700">Last Name</label>
-      <input id="editLastName" pInputText [ngModel]="editForm().lastName" (ngModelChange)="editForm.set({ ...editForm(), lastName: $event })" class="w-full" />
+      <label for="editLastName" class="text-sm font-medium text-slate-700"
+        >Last Name</label
+      >
+      <input
+        id="editLastName"
+        pInputText
+        [ngModel]="editForm().lastName"
+        (ngModelChange)="editForm.set({ ...editForm(), lastName: $event })"
+        class="w-full"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="editGender" class="text-sm font-medium text-slate-700">Gender</label>
-      <p-select inputId="editGender" [options]="genderOptions" [ngModel]="editForm().gender" (ngModelChange)="editForm.set({ ...editForm(), gender: $event })" styleClass="w-full" [appendTo]="'body'"></p-select>
+      <label for="editGender" class="text-sm font-medium text-slate-700"
+        >Gender</label
+      >
+      <p-select
+        inputId="editGender"
+        [options]="genderOptions"
+        [ngModel]="editForm().gender"
+        (ngModelChange)="editForm.set({ ...editForm(), gender: $event })"
+        styleClass="w-full"
+        [appendTo]="'body'"
+      ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="editDob" class="text-sm font-medium text-slate-700">Date of Birth</label>
-      <input id="editDob" pInputText type="date" [ngModel]="editForm().dateOfBirth" (ngModelChange)="editForm.set({ ...editForm(), dateOfBirth: $event })" class="w-full" />
+      <label for="editDob" class="text-sm font-medium text-slate-700"
+        >Date of Birth</label
+      >
+      <input
+        id="editDob"
+        pInputText
+        type="date"
+        [ngModel]="editForm().dateOfBirth"
+        (ngModelChange)="editForm.set({ ...editForm(), dateOfBirth: $event })"
+        class="w-full"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="editBloodGroup" class="text-sm font-medium text-slate-700">Blood Group</label>
-      <p-select inputId="editBloodGroup" [options]="bloodGroupOptions" [ngModel]="editForm().bloodGroup" (ngModelChange)="editForm.set({ ...editForm(), bloodGroup: $event })" styleClass="w-full" [appendTo]="'body'"></p-select>
+      <label for="editBloodGroup" class="text-sm font-medium text-slate-700"
+        >Blood Group</label
+      >
+      <p-select
+        inputId="editBloodGroup"
+        [options]="bloodGroupOptions"
+        [ngModel]="editForm().bloodGroup"
+        (ngModelChange)="editForm.set({ ...editForm(), bloodGroup: $event })"
+        styleClass="w-full"
+        [appendTo]="'body'"
+      ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="editPhone" class="text-sm font-medium text-slate-700">Phone Number</label>
-      <input id="editPhone" pInputText [ngModel]="editForm().phoneNumber" (ngModelChange)="editForm.set({ ...editForm(), phoneNumber: $event })" class="w-full" />
+      <label for="editPhone" class="text-sm font-medium text-slate-700"
+        >Phone Number</label
+      >
+      <input
+        id="editPhone"
+        pInputText
+        [ngModel]="editForm().phoneNumber"
+        (ngModelChange)="editForm.set({ ...editForm(), phoneNumber: $event })"
+        class="w-full"
+      />
       @if (!isValidPhoneNumber(editForm().phoneNumber)) {
       <span class="text-xs text-red-600">Enter a 10-digit phone number</span>
       }
     </div>
     <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-      <label for="editEmail" class="text-sm font-medium text-slate-700">Email Address</label>
-      <input id="editEmail" pInputText [ngModel]="editForm().email" (ngModelChange)="editForm.set({ ...editForm(), email: $event })" class="w-full" />
+      <label for="editEmail" class="text-sm font-medium text-slate-700"
+        >Email Address</label
+      >
+      <input
+        id="editEmail"
+        pInputText
+        [ngModel]="editForm().email"
+        (ngModelChange)="editForm.set({ ...editForm(), email: $event })"
+        class="w-full"
+      />
       @if (!isValidEmail(editForm().email)) {
       <span class="text-xs text-red-600">Enter a valid email address</span>
       }
     </div>
     <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-      <label for="editAllergies" class="text-sm font-medium text-slate-700">Allergies</label>
+      <label for="editAllergies" class="text-sm font-medium text-slate-700"
+        >Allergies</label
+      >
       <textarea
         pTextarea
         id="editAllergies"
@@ -597,25 +982,66 @@
       ></textarea>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="editGovIdType" class="text-sm font-medium text-slate-700">Government ID Type</label>
-      <input id="editGovIdType" pInputText [ngModel]="editForm().governmentIdType" (ngModelChange)="editForm.set({ ...editForm(), governmentIdType: $event })" class="w-full" />
+      <label for="editGovIdType" class="text-sm font-medium text-slate-700"
+        >Government ID Type</label
+      >
+      <input
+        id="editGovIdType"
+        pInputText
+        [ngModel]="editForm().governmentIdType"
+        (ngModelChange)="editForm.set({ ...editForm(), governmentIdType: $event })"
+        class="w-full"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="editGovIdNumber" class="text-sm font-medium text-slate-700">Government ID Number</label>
-      <input id="editGovIdNumber" pInputText [ngModel]="editForm().governmentIdNumber" (ngModelChange)="editForm.set({ ...editForm(), governmentIdNumber: $event })" class="w-full" />
+      <label for="editGovIdNumber" class="text-sm font-medium text-slate-700"
+        >Government ID Number</label
+      >
+      <input
+        id="editGovIdNumber"
+        pInputText
+        [ngModel]="editForm().governmentIdNumber"
+        (ngModelChange)="editForm.set({ ...editForm(), governmentIdNumber: $event })"
+        class="w-full"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="editInsuranceProvider" class="text-sm font-medium text-slate-700">Insurance Provider</label>
-      <input id="editInsuranceProvider" pInputText [ngModel]="editForm().insuranceProvider" (ngModelChange)="editForm.set({ ...editForm(), insuranceProvider: $event })" class="w-full" />
+      <label
+        for="editInsuranceProvider"
+        class="text-sm font-medium text-slate-700"
+        >Insurance Provider</label
+      >
+      <input
+        id="editInsuranceProvider"
+        pInputText
+        [ngModel]="editForm().insuranceProvider"
+        (ngModelChange)="editForm.set({ ...editForm(), insuranceProvider: $event })"
+        class="w-full"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="editInsurancePolicyNumber" class="text-sm font-medium text-slate-700">Policy / Member Number</label>
-      <input id="editInsurancePolicyNumber" pInputText [ngModel]="editForm().insurancePolicyNumber" (ngModelChange)="editForm.set({ ...editForm(), insurancePolicyNumber: $event })" class="w-full" />
+      <label
+        for="editInsurancePolicyNumber"
+        class="text-sm font-medium text-slate-700"
+        >Policy / Member Number</label
+      >
+      <input
+        id="editInsurancePolicyNumber"
+        pInputText
+        [ngModel]="editForm().insurancePolicyNumber"
+        (ngModelChange)="editForm.set({ ...editForm(), insurancePolicyNumber: $event })"
+        class="w-full"
+      />
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showEditModal.set(false)"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showEditModal.set(false)"
+      ></p-button>
       <p-button
         label="Save"
         [loading]="editSaving()"
@@ -632,94 +1058,245 @@
 </p-dialog>
 
 <!-- Record Vitals Modal -->
-<p-dialog header="Record Vitals" [(visible)]="showVitalModal" [modal]="true" [style]="{ width: '550px' }" styleClass="surface-modal">
+<p-dialog
+  header="Record Vitals"
+  [(visible)]="showVitalModal"
+  [modal]="true"
+  [style]="{ width: '550px' }"
+  styleClass="surface-modal"
+>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
     <div class="flex flex-col gap-2">
-      <label for="vitalHeight" class="text-sm font-medium text-slate-700">Height (cm)</label>
-      <p-inputNumber inputId="vitalHeight" [ngModel]="vitalForm().height" (ngModelChange)="vitalForm.set({ ...vitalForm(), height: $event })" class="w-full"></p-inputNumber>
+      <label for="vitalHeight" class="text-sm font-medium text-slate-700"
+        >Height (cm)</label
+      >
+      <p-inputNumber
+        inputId="vitalHeight"
+        [ngModel]="vitalForm().height"
+        (ngModelChange)="vitalForm.set({ ...vitalForm(), height: $event })"
+        class="w-full"
+      ></p-inputNumber>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="vitalWeight" class="text-sm font-medium text-slate-700">Weight (kg)</label>
-      <p-inputNumber inputId="vitalWeight" [ngModel]="vitalForm().weight" (ngModelChange)="vitalForm.set({ ...vitalForm(), weight: $event })" class="w-full"></p-inputNumber>
+      <label for="vitalWeight" class="text-sm font-medium text-slate-700"
+        >Weight (kg)</label
+      >
+      <p-inputNumber
+        inputId="vitalWeight"
+        [ngModel]="vitalForm().weight"
+        (ngModelChange)="vitalForm.set({ ...vitalForm(), weight: $event })"
+        class="w-full"
+      ></p-inputNumber>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="vitalTemp" class="text-sm font-medium text-slate-700">Temperature (&deg;C)</label>
-      <p-inputNumber inputId="vitalTemp" [ngModel]="vitalForm().temperature" (ngModelChange)="vitalForm.set({ ...vitalForm(), temperature: $event })" [minFractionDigits]="1" class="w-full"></p-inputNumber>
+      <label for="vitalTemp" class="text-sm font-medium text-slate-700"
+        >Temperature (&deg;C)</label
+      >
+      <p-inputNumber
+        inputId="vitalTemp"
+        [ngModel]="vitalForm().temperature"
+        (ngModelChange)="vitalForm.set({ ...vitalForm(), temperature: $event })"
+        [minFractionDigits]="1"
+        class="w-full"
+      ></p-inputNumber>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="vitalPulse" class="text-sm font-medium text-slate-700">Pulse (bpm)</label>
-      <p-inputNumber inputId="vitalPulse" [ngModel]="vitalForm().pulse" (ngModelChange)="vitalForm.set({ ...vitalForm(), pulse: $event })" class="w-full"></p-inputNumber>
+      <label for="vitalPulse" class="text-sm font-medium text-slate-700"
+        >Pulse (bpm)</label
+      >
+      <p-inputNumber
+        inputId="vitalPulse"
+        [ngModel]="vitalForm().pulse"
+        (ngModelChange)="vitalForm.set({ ...vitalForm(), pulse: $event })"
+        class="w-full"
+      ></p-inputNumber>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="vitalBpSys" class="text-sm font-medium text-slate-700">BP Systolic</label>
-      <p-inputNumber inputId="vitalBpSys" [ngModel]="vitalForm().bpSystolic" (ngModelChange)="vitalForm.set({ ...vitalForm(), bpSystolic: $event })" class="w-full"></p-inputNumber>
+      <label for="vitalBpSys" class="text-sm font-medium text-slate-700"
+        >BP Systolic</label
+      >
+      <p-inputNumber
+        inputId="vitalBpSys"
+        [ngModel]="vitalForm().bpSystolic"
+        (ngModelChange)="vitalForm.set({ ...vitalForm(), bpSystolic: $event })"
+        class="w-full"
+      ></p-inputNumber>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="vitalBpDia" class="text-sm font-medium text-slate-700">BP Diastolic</label>
-      <p-inputNumber inputId="vitalBpDia" [ngModel]="vitalForm().bpDiastolic" (ngModelChange)="vitalForm.set({ ...vitalForm(), bpDiastolic: $event })" class="w-full"></p-inputNumber>
+      <label for="vitalBpDia" class="text-sm font-medium text-slate-700"
+        >BP Diastolic</label
+      >
+      <p-inputNumber
+        inputId="vitalBpDia"
+        [ngModel]="vitalForm().bpDiastolic"
+        (ngModelChange)="vitalForm.set({ ...vitalForm(), bpDiastolic: $event })"
+        class="w-full"
+      ></p-inputNumber>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="vitalRR" class="text-sm font-medium text-slate-700">Respiratory Rate</label>
-      <p-inputNumber inputId="vitalRR" [ngModel]="vitalForm().respiratoryRate" (ngModelChange)="vitalForm.set({ ...vitalForm(), respiratoryRate: $event })" class="w-full"></p-inputNumber>
+      <label for="vitalRR" class="text-sm font-medium text-slate-700"
+        >Respiratory Rate</label
+      >
+      <p-inputNumber
+        inputId="vitalRR"
+        [ngModel]="vitalForm().respiratoryRate"
+        (ngModelChange)="vitalForm.set({ ...vitalForm(), respiratoryRate: $event })"
+        class="w-full"
+      ></p-inputNumber>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="vitalSpO2" class="text-sm font-medium text-slate-700">SpO2 (%)</label>
-      <p-inputNumber inputId="vitalSpO2" [ngModel]="vitalForm().spO2" (ngModelChange)="vitalForm.set({ ...vitalForm(), spO2: $event })" class="w-full"></p-inputNumber>
+      <label for="vitalSpO2" class="text-sm font-medium text-slate-700"
+        >SpO2 (%)</label
+      >
+      <p-inputNumber
+        inputId="vitalSpO2"
+        [ngModel]="vitalForm().spO2"
+        (ngModelChange)="vitalForm.set({ ...vitalForm(), spO2: $event })"
+        class="w-full"
+      ></p-inputNumber>
     </div>
     <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-      <label for="vitalPain" class="text-sm font-medium text-slate-700">Pain Scale (0-10)</label>
-      <p-inputNumber inputId="vitalPain" [ngModel]="vitalForm().painScale" (ngModelChange)="vitalForm.set({ ...vitalForm(), painScale: $event })" [min]="0" [max]="10" class="w-full"></p-inputNumber>
+      <label for="vitalPain" class="text-sm font-medium text-slate-700"
+        >Pain Scale (0-10)</label
+      >
+      <p-inputNumber
+        inputId="vitalPain"
+        [ngModel]="vitalForm().painScale"
+        (ngModelChange)="vitalForm.set({ ...vitalForm(), painScale: $event })"
+        [min]="0"
+        [max]="10"
+        class="w-full"
+      ></p-inputNumber>
     </div>
     <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-      <label for="vitalNotes" class="text-sm font-medium text-slate-700">Notes</label>
-      <textarea pTextarea id="vitalNotes" [ngModel]="vitalForm().triageNotes" (ngModelChange)="vitalForm.set({ ...vitalForm(), triageNotes: $event })" rows="2" class="w-full"></textarea>
+      <label for="vitalNotes" class="text-sm font-medium text-slate-700"
+        >Notes</label
+      >
+      <textarea
+        pTextarea
+        id="vitalNotes"
+        [ngModel]="vitalForm().triageNotes"
+        (ngModelChange)="vitalForm.set({ ...vitalForm(), triageNotes: $event })"
+        rows="2"
+        class="w-full"
+      ></textarea>
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showVitalModal.set(false)"></p-button>
-      <p-button label="Save" [loading]="vitalSaving()" (onClick)="submitVital()"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showVitalModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Save"
+        [loading]="vitalSaving()"
+        (onClick)="submitVital()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- Add Note Modal -->
-<p-dialog header="Add Clinical Note" [(visible)]="showNoteModal" [modal]="true" [style]="{ width: '600px' }" styleClass="surface-modal">
+<p-dialog
+  header="Add Clinical Note"
+  [(visible)]="showNoteModal"
+  [modal]="true"
+  [style]="{ width: '600px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     <div class="flex flex-col gap-2">
-      <label for="noteChief" class="text-sm font-medium text-slate-700">Chief Complaint</label>
-      <textarea pTextarea id="noteChief" [ngModel]="noteForm().chiefComplaint" (ngModelChange)="noteForm.set({ ...noteForm(), chiefComplaint: $event })" rows="2" class="w-full"></textarea>
+      <label for="noteChief" class="text-sm font-medium text-slate-700"
+        >Chief Complaint</label
+      >
+      <textarea
+        pTextarea
+        id="noteChief"
+        [ngModel]="noteForm().chiefComplaint"
+        (ngModelChange)="noteForm.set({ ...noteForm(), chiefComplaint: $event })"
+        rows="2"
+        class="w-full"
+      ></textarea>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="noteHistory" class="text-sm font-medium text-slate-700">History of Presenting Illness</label>
-      <textarea pTextarea id="noteHistory" [ngModel]="noteForm().historyOfPresentingIllness" (ngModelChange)="noteForm.set({ ...noteForm(), historyOfPresentingIllness: $event })" rows="2" class="w-full"></textarea>
+      <label for="noteHistory" class="text-sm font-medium text-slate-700"
+        >History of Presenting Illness</label
+      >
+      <textarea
+        pTextarea
+        id="noteHistory"
+        [ngModel]="noteForm().historyOfPresentingIllness"
+        (ngModelChange)="noteForm.set({ ...noteForm(), historyOfPresentingIllness: $event })"
+        rows="2"
+        class="w-full"
+      ></textarea>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="noteExam" class="text-sm font-medium text-slate-700">Physical Examination</label>
-      <textarea pTextarea id="noteExam" [ngModel]="noteForm().physicalExamination" (ngModelChange)="noteForm.set({ ...noteForm(), physicalExamination: $event })" rows="2" class="w-full"></textarea>
+      <label for="noteExam" class="text-sm font-medium text-slate-700"
+        >Physical Examination</label
+      >
+      <textarea
+        pTextarea
+        id="noteExam"
+        [ngModel]="noteForm().physicalExamination"
+        (ngModelChange)="noteForm.set({ ...noteForm(), physicalExamination: $event })"
+        rows="2"
+        class="w-full"
+      ></textarea>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="notePlan" class="text-sm font-medium text-slate-700">Plan</label>
-      <textarea pTextarea id="notePlan" [ngModel]="noteForm().plan" (ngModelChange)="noteForm.set({ ...noteForm(), plan: $event })" rows="2" class="w-full"></textarea>
+      <label for="notePlan" class="text-sm font-medium text-slate-700"
+        >Plan</label
+      >
+      <textarea
+        pTextarea
+        id="notePlan"
+        [ngModel]="noteForm().plan"
+        (ngModelChange)="noteForm.set({ ...noteForm(), plan: $event })"
+        rows="2"
+        class="w-full"
+      ></textarea>
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showNoteModal.set(false)"></p-button>
-      <p-button label="Save" [loading]="noteSaving()" (onClick)="submitNote()"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showNoteModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Save"
+        [loading]="noteSaving()"
+        (onClick)="submitNote()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- Create Order Modal -->
-<p-dialog header="Create Order" [(visible)]="showOrderModal" [modal]="true" [style]="{ width: '600px' }" styleClass="surface-modal">
+<p-dialog
+  header="Create Order"
+  [(visible)]="showOrderModal"
+  [modal]="true"
+  [style]="{ width: '600px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     @for (item of orderForm().items; track $index) {
     <div class="flex items-start gap-2 border border-slate-200 rounded-lg p-3">
       <div class="flex flex-col gap-2 flex-1">
         <div class="grid grid-cols-2 gap-2">
           <div class="flex flex-col gap-1">
-            <label [for]="'orderItemType-' + $index" class="text-xs font-medium text-slate-700">Type</label>
+            <label
+              [for]="'orderItemType-' + $index"
+              class="text-xs font-medium text-slate-700"
+              >Type</label
+            >
             <p-select
               [inputId]="'orderItemType-' + $index"
               [options]="orderItemTypes"
@@ -731,7 +1308,11 @@
             ></p-select>
           </div>
           <div class="flex flex-col gap-1">
-            <label [for]="'orderItemPriority-' + $index" class="text-xs font-medium text-slate-700">Priority</label>
+            <label
+              [for]="'orderItemPriority-' + $index"
+              class="text-xs font-medium text-slate-700"
+              >Priority</label
+            >
             <p-select
               [inputId]="'orderItemPriority-' + $index"
               [options]="[{ label: 'Routine', value: 'Routine' }, { label: 'Urgent', value: 'Urgent' }, { label: 'STAT', value: 'STAT' }]"
@@ -743,84 +1324,230 @@
           </div>
         </div>
         <div class="flex flex-col gap-1">
-          <label [for]="'orderItemDesc-' + $index" class="text-xs font-medium text-slate-700">Description</label>
-          <input [id]="'orderItemDesc-' + $index" pInputText [ngModel]="item.itemDescription" (ngModelChange)="patchOrderItem($index, { itemDescription: $event })" placeholder="e.g. Complete Blood Count" class="w-full" />
+          <label
+            [for]="'orderItemDesc-' + $index"
+            class="text-xs font-medium text-slate-700"
+            >Description</label
+          >
+          <input
+            [id]="'orderItemDesc-' + $index"
+            pInputText
+            [ngModel]="item.itemDescription"
+            (ngModelChange)="patchOrderItem($index, { itemDescription: $event })"
+            placeholder="e.g. Complete Blood Count"
+            class="w-full"
+          />
         </div>
       </div>
       @if (orderForm().items.length > 1) {
-      <p-button icon="pi pi-trash" [text]="true" severity="danger" size="small" ariaLabel="Remove item" (onClick)="removeOrderItem($index)"></p-button>
+      <p-button
+        icon="pi pi-trash"
+        [text]="true"
+        severity="danger"
+        size="small"
+        ariaLabel="Remove item"
+        (onClick)="removeOrderItem($index)"
+      ></p-button>
       }
     </div>
     }
-    <p-button label="Add Item" icon="pi pi-plus" [text]="true" size="small" class="self-start" (onClick)="addOrderItem()"></p-button>
+    <p-button
+      label="Add Item"
+      icon="pi pi-plus"
+      [text]="true"
+      size="small"
+      class="self-start"
+      (onClick)="addOrderItem()"
+    ></p-button>
     <div class="flex flex-col gap-2">
-      <label for="orderNotes" class="text-sm font-medium text-slate-700">Notes</label>
-      <textarea pTextarea id="orderNotes" [ngModel]="orderForm().notes" (ngModelChange)="orderForm.set({ ...orderForm(), notes: $event })" rows="2" class="w-full"></textarea>
+      <label for="orderNotes" class="text-sm font-medium text-slate-700"
+        >Notes</label
+      >
+      <textarea
+        pTextarea
+        id="orderNotes"
+        [ngModel]="orderForm().notes"
+        (ngModelChange)="orderForm.set({ ...orderForm(), notes: $event })"
+        rows="2"
+        class="w-full"
+      ></textarea>
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showOrderModal.set(false)"></p-button>
-      <p-button label="Place Order" [loading]="orderSaving()" (onClick)="submitOrder()"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showOrderModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Place Order"
+        [loading]="orderSaving()"
+        (onClick)="submitOrder()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- Add Diagnosis Modal -->
-<p-dialog header="Add Diagnosis" [(visible)]="showDiagnosisModal" [modal]="true" [style]="{ width: '500px' }" styleClass="surface-modal">
+<p-dialog
+  header="Add Diagnosis"
+  [(visible)]="showDiagnosisModal"
+  [modal]="true"
+  [style]="{ width: '500px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     <div class="flex flex-col gap-2">
-      <label for="dxIcd10" class="text-sm font-medium text-slate-700">ICD-10 Code</label>
-      <input id="dxIcd10" pInputText [ngModel]="diagnosisForm().icd10Code" (ngModelChange)="diagnosisForm.set({ ...diagnosisForm(), icd10Code: $event })" class="w-full" />
+      <label for="dxIcd10" class="text-sm font-medium text-slate-700"
+        >ICD-10 Code</label
+      >
+      <input
+        id="dxIcd10"
+        pInputText
+        [ngModel]="diagnosisForm().icd10Code"
+        (ngModelChange)="diagnosisForm.set({ ...diagnosisForm(), icd10Code: $event })"
+        class="w-full"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="dxDescription" class="text-sm font-medium text-slate-700">Description</label>
-      <textarea pTextarea id="dxDescription" [ngModel]="diagnosisForm().description" (ngModelChange)="diagnosisForm.set({ ...diagnosisForm(), description: $event })" rows="2" class="w-full"></textarea>
+      <label for="dxDescription" class="text-sm font-medium text-slate-700"
+        >Description</label
+      >
+      <textarea
+        pTextarea
+        id="dxDescription"
+        [ngModel]="diagnosisForm().description"
+        (ngModelChange)="diagnosisForm.set({ ...diagnosisForm(), description: $event })"
+        rows="2"
+        class="w-full"
+      ></textarea>
     </div>
     <div class="flex items-center gap-2">
-      <p-checkbox [binary]="true" inputId="isPrimary" [ngModel]="diagnosisForm().isPrimary" (ngModelChange)="diagnosisForm.set({ ...diagnosisForm(), isPrimary: $event })"></p-checkbox>
-      <label for="isPrimary" class="text-sm text-slate-700 cursor-pointer">Primary Diagnosis</label>
+      <p-checkbox
+        [binary]="true"
+        inputId="isPrimary"
+        [ngModel]="diagnosisForm().isPrimary"
+        (ngModelChange)="diagnosisForm.set({ ...diagnosisForm(), isPrimary: $event })"
+      ></p-checkbox>
+      <label for="isPrimary" class="text-sm text-slate-700 cursor-pointer"
+        >Primary Diagnosis</label
+      >
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showDiagnosisModal.set(false)"></p-button>
-      <p-button label="Save" [loading]="diagnosisSaving()" (onClick)="submitDiagnosis()" [disabled]="!diagnosisForm().description"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showDiagnosisModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Save"
+        [loading]="diagnosisSaving()"
+        (onClick)="submitDiagnosis()"
+        [disabled]="!diagnosisForm().description"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- Add Prescription Modal -->
-<p-dialog header="Add Prescription" [(visible)]="showPrescriptionModal" [modal]="true" [style]="{ width: '550px' }" styleClass="surface-modal">
+<p-dialog
+  header="Add Prescription"
+  [(visible)]="showPrescriptionModal"
+  [modal]="true"
+  [style]="{ width: '550px' }"
+  styleClass="surface-modal"
+>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
     <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-      <label for="rxMed" class="text-sm font-medium text-slate-700">Medication Name</label>
-      <input id="rxMed" pInputText [ngModel]="prescriptionForm().medicationName" (ngModelChange)="prescriptionForm.set({ ...prescriptionForm(), medicationName: $event })" class="w-full" />
+      <label for="rxMed" class="text-sm font-medium text-slate-700"
+        >Medication Name</label
+      >
+      <input
+        id="rxMed"
+        pInputText
+        [ngModel]="prescriptionForm().medicationName"
+        (ngModelChange)="prescriptionForm.set({ ...prescriptionForm(), medicationName: $event })"
+        class="w-full"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="rxDosage" class="text-sm font-medium text-slate-700">Dosage</label>
-      <input id="rxDosage" pInputText [ngModel]="prescriptionForm().dosage" (ngModelChange)="prescriptionForm.set({ ...prescriptionForm(), dosage: $event })" placeholder="e.g. 500mg" class="w-full" />
+      <label for="rxDosage" class="text-sm font-medium text-slate-700"
+        >Dosage</label
+      >
+      <input
+        id="rxDosage"
+        pInputText
+        [ngModel]="prescriptionForm().dosage"
+        (ngModelChange)="prescriptionForm.set({ ...prescriptionForm(), dosage: $event })"
+        placeholder="e.g. 500mg"
+        class="w-full"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="rxFrequency" class="text-sm font-medium text-slate-700">Frequency</label>
-      <input id="rxFrequency" pInputText [ngModel]="prescriptionForm().frequency" (ngModelChange)="prescriptionForm.set({ ...prescriptionForm(), frequency: $event })" placeholder="e.g. Twice daily" class="w-full" />
+      <label for="rxFrequency" class="text-sm font-medium text-slate-700"
+        >Frequency</label
+      >
+      <input
+        id="rxFrequency"
+        pInputText
+        [ngModel]="prescriptionForm().frequency"
+        (ngModelChange)="prescriptionForm.set({ ...prescriptionForm(), frequency: $event })"
+        placeholder="e.g. Twice daily"
+        class="w-full"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="rxRoute" class="text-sm font-medium text-slate-700">Route</label>
-      <input id="rxRoute" pInputText [ngModel]="prescriptionForm().route" (ngModelChange)="prescriptionForm.set({ ...prescriptionForm(), route: $event })" placeholder="e.g. Oral" class="w-full" />
+      <label for="rxRoute" class="text-sm font-medium text-slate-700"
+        >Route</label
+      >
+      <input
+        id="rxRoute"
+        pInputText
+        [ngModel]="prescriptionForm().route"
+        (ngModelChange)="prescriptionForm.set({ ...prescriptionForm(), route: $event })"
+        placeholder="e.g. Oral"
+        class="w-full"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="rxDuration" class="text-sm font-medium text-slate-700">Duration (days)</label>
-      <p-inputNumber inputId="rxDuration" [ngModel]="prescriptionForm().durationDays" (ngModelChange)="prescriptionForm.set({ ...prescriptionForm(), durationDays: $event })" [min]="1" class="w-full"></p-inputNumber>
+      <label for="rxDuration" class="text-sm font-medium text-slate-700"
+        >Duration (days)</label
+      >
+      <p-inputNumber
+        inputId="rxDuration"
+        [ngModel]="prescriptionForm().durationDays"
+        (ngModelChange)="prescriptionForm.set({ ...prescriptionForm(), durationDays: $event })"
+        [min]="1"
+        class="w-full"
+      ></p-inputNumber>
     </div>
     <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-      <label for="rxNotes" class="text-sm font-medium text-slate-700">Notes</label>
-      <textarea pTextarea id="rxNotes" [ngModel]="prescriptionForm().notes" (ngModelChange)="prescriptionForm.set({ ...prescriptionForm(), notes: $event })" rows="2" class="w-full"></textarea>
+      <label for="rxNotes" class="text-sm font-medium text-slate-700"
+        >Notes</label
+      >
+      <textarea
+        pTextarea
+        id="rxNotes"
+        [ngModel]="prescriptionForm().notes"
+        (ngModelChange)="prescriptionForm.set({ ...prescriptionForm(), notes: $event })"
+        rows="2"
+        class="w-full"
+      ></textarea>
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showPrescriptionModal.set(false)"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showPrescriptionModal.set(false)"
+      ></p-button>
       <p-button
         label="Save"
         [loading]="prescriptionSaving()"
@@ -840,68 +1567,138 @@
   styleClass="surface-modal"
 >
   @if (patient(); as p) {
-  <div class="p-6 bg-white border border-slate-200 rounded-xl flex flex-col gap-5 text-slate-800" id="rx-slip-content">
+  <div
+    class="p-6 bg-white border border-slate-200 rounded-xl flex flex-col gap-5 text-slate-800"
+    id="rx-slip-content"
+  >
     <!-- Clinic Header -->
-    <div class="flex items-start justify-between border-b-2 border-primary-700 pb-4">
+    <div
+      class="flex items-start justify-between border-b-2 border-primary-700 pb-4"
+    >
       <div>
-        <h2 class="text-xl font-bold text-primary-800 tracking-tight">{{ branding.displayName() || 'Vaidya Healthcare' }}</h2>
+        <h2 class="text-xl font-bold text-primary-800 tracking-tight">
+          {{ branding.displayName() || 'Vaidya Healthcare' }}
+        </h2>
         <p class="text-xs text-slate-500">Outpatient Clinical Prescription</p>
       </div>
       <div class="text-right text-xs text-slate-500">
-        <div>Date: <strong class="text-slate-700">{{ todayFormatted() }}</strong></div>
-        <div>Doctor: <strong class="text-slate-700">{{ currentDoctorName() }}</strong></div>
+        <div>
+          Date: <strong class="text-slate-700">{{ todayFormatted() }}</strong>
+        </div>
+        <div>
+          Doctor:
+          <strong class="text-slate-700">{{ currentDoctorName() }}</strong>
+        </div>
       </div>
     </div>
 
     <!-- Patient Demographics Strip -->
-    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs grid grid-cols-2 sm:grid-cols-4 gap-2">
-      <div><span class="text-slate-500">Patient:</span> <strong class="text-slate-900">{{ p.firstName }} {{ p.lastName }}</strong></div>
-      <div><span class="text-slate-500">UHID:</span> <strong class="text-slate-900 font-mono">{{ p.patientNo }}</strong></div>
-      <div><span class="text-slate-500">Age / Gender:</span> <strong class="text-slate-900">{{ age(p.dateOfBirth) ? age(p.dateOfBirth) + 'y' : 'N/A' }} / {{ p.gender }}</strong></div>
-      <div><span class="text-slate-500">Phone:</span> <strong class="text-slate-900">{{ p.phoneNumber || 'N/A' }}</strong></div>
+    <div
+      class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs grid grid-cols-2 sm:grid-cols-4 gap-2"
+    >
+      <div>
+        <span class="text-slate-500">Patient:</span>
+        <strong class="text-slate-900"
+          >{{ p.firstName }} {{ p.lastName }}</strong
+        >
+      </div>
+      <div>
+        <span class="text-slate-500">UHID:</span>
+        <strong class="text-slate-900 font-mono">{{ p.patientNo }}</strong>
+      </div>
+      <div>
+        <span class="text-slate-500">Age / Gender:</span>
+        <strong class="text-slate-900"
+          >{{ age(p.dateOfBirth) ? age(p.dateOfBirth) + 'y' : 'N/A' }} / {{
+          p.gender }}</strong
+        >
+      </div>
+      <div>
+        <span class="text-slate-500">Phone:</span>
+        <strong class="text-slate-900">{{ p.phoneNumber || 'N/A' }}</strong>
+      </div>
     </div>
 
     @if (p.allergies) {
-    <div class="bg-red-50 border border-red-200 text-red-800 text-xs px-3 py-1.5 rounded-lg flex items-center gap-2 font-medium">
+    <div
+      class="bg-red-50 border border-red-200 text-red-800 text-xs px-3 py-1.5 rounded-lg flex items-center gap-2 font-medium"
+    >
       <i class="pi pi-exclamation-triangle text-red-600" aria-hidden="true"></i>
       <span>Known Allergies: {{ p.allergies }}</span>
     </div>
-    }
-
-    @if (primaryDiagnoses().length > 0) {
+    } @if (primaryDiagnoses().length > 0) {
     <div class="text-xs text-slate-700">
-      <span class="text-slate-500 font-medium">Provisional / Final Diagnosis: </span>
+      <span class="text-slate-500 font-medium"
+        >Provisional / Final Diagnosis:
+      </span>
       <span class="font-semibold">{{ primaryDiagnoses().join(', ') }}</span>
     </div>
     }
 
     <!-- Rx Prescriptions Table -->
     <div>
-      <div class="text-2xl font-bold text-primary-700 font-serif mb-2 flex items-center gap-2">
+      <div
+        class="text-2xl font-bold text-primary-700 font-serif mb-2 flex items-center gap-2"
+      >
         <span>℞</span>
-        <span class="text-xs font-semibold tracking-wider text-slate-600 uppercase font-sans">Medications</span>
+        <span
+          class="text-xs font-semibold tracking-wider text-slate-600 uppercase font-sans"
+          >Medications</span
+        >
       </div>
 
-      <table class="w-full text-xs text-left border-collapse border border-slate-200">
+      <table
+        class="w-full text-xs text-left border-collapse border border-slate-200"
+      >
         <thead>
           <tr class="bg-slate-100 text-slate-700">
-            <th class="border border-slate-200 px-3 py-2 font-semibold w-10 text-center">#</th>
-            <th class="border border-slate-200 px-3 py-2 font-semibold">Medication</th>
-            <th class="border border-slate-200 px-3 py-2 font-semibold">Dosage</th>
-            <th class="border border-slate-200 px-3 py-2 font-semibold">Frequency</th>
-            <th class="border border-slate-200 px-3 py-2 font-semibold">Route</th>
-            <th class="border border-slate-200 px-3 py-2 font-semibold">Duration</th>
+            <th
+              class="border border-slate-200 px-3 py-2 font-semibold w-10 text-center"
+            >
+              #
+            </th>
+            <th class="border border-slate-200 px-3 py-2 font-semibold">
+              Medication
+            </th>
+            <th class="border border-slate-200 px-3 py-2 font-semibold">
+              Dosage
+            </th>
+            <th class="border border-slate-200 px-3 py-2 font-semibold">
+              Frequency
+            </th>
+            <th class="border border-slate-200 px-3 py-2 font-semibold">
+              Route
+            </th>
+            <th class="border border-slate-200 px-3 py-2 font-semibold">
+              Duration
+            </th>
           </tr>
         </thead>
         <tbody>
           @for (rx of activePrescriptions(); track rx.id; let i = $index) {
           <tr class="hover:bg-slate-50">
-            <td class="border border-slate-200 px-3 py-2 font-mono text-slate-500 text-center">{{ i + 1 }}</td>
-            <td class="border border-slate-200 px-3 py-2 font-bold text-slate-900">{{ rx.medicationName }}</td>
-            <td class="border border-slate-200 px-3 py-2 text-slate-700">{{ rx.dosage }}</td>
-            <td class="border border-slate-200 px-3 py-2 text-slate-700">{{ rx.frequency }}</td>
-            <td class="border border-slate-200 px-3 py-2 text-slate-700">{{ rx.route }}</td>
-            <td class="border border-slate-200 px-3 py-2 text-slate-700">{{ rx.durationDays }} days</td>
+            <td
+              class="border border-slate-200 px-3 py-2 font-mono text-slate-500 text-center"
+            >
+              {{ i + 1 }}
+            </td>
+            <td
+              class="border border-slate-200 px-3 py-2 font-bold text-slate-900"
+            >
+              {{ rx.medicationName }}
+            </td>
+            <td class="border border-slate-200 px-3 py-2 text-slate-700">
+              {{ rx.dosage }}
+            </td>
+            <td class="border border-slate-200 px-3 py-2 text-slate-700">
+              {{ rx.frequency }}
+            </td>
+            <td class="border border-slate-200 px-3 py-2 text-slate-700">
+              {{ rx.route }}
+            </td>
+            <td class="border border-slate-200 px-3 py-2 text-slate-700">
+              {{ rx.durationDays }} days
+            </td>
           </tr>
           }
         </tbody>
@@ -909,14 +1706,21 @@
     </div>
 
     <!-- Advice & Signature Footer -->
-    <div class="mt-4 pt-6 border-t border-slate-200 flex items-end justify-between text-xs">
+    <div
+      class="mt-4 pt-6 border-t border-slate-200 flex items-end justify-between text-xs"
+    >
       <div class="text-slate-500 max-w-sm">
         <p class="font-medium text-slate-700 mb-1">Advice / Instructions:</p>
-        <p>Take medications strictly as prescribed. Complete full course if indicated. Consult clinic immediately in case of adverse reactions.</p>
+        <p>
+          Take medications strictly as prescribed. Complete full course if
+          indicated. Consult clinic immediately in case of adverse reactions.
+        </p>
       </div>
       <div class="text-center">
         <div class="w-48 border-b border-slate-400 mb-1"></div>
-        <span class="text-slate-600 font-medium">Doctor's Signature &amp; Stamp</span>
+        <span class="text-slate-600 font-medium"
+          >Doctor's Signature &amp; Stamp</span
+        >
       </div>
     </div>
   </div>
@@ -924,8 +1728,17 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Close" severity="secondary" [text]="true" (onClick)="showRxPrintModal.set(false)"></p-button>
-      <p-button label="Print Slip" icon="pi pi-print" (onClick)="printRxSlip()"></p-button>
+      <p-button
+        label="Close"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showRxPrintModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Print Slip"
+        icon="pi pi-print"
+        (onClick)="printRxSlip()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
@@ -941,16 +1754,31 @@
 >
   @if (portalInviteResult(); as invite) {
   <div class="flex flex-col gap-4 py-4">
-    <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 flex items-start gap-2" role="alert">
-      <i class="pi pi-exclamation-triangle text-amber-600 mt-0.5" aria-hidden="true"></i>
-      <span>Share this one-time initial password with the patient now. It will not be shown again after you close this dialog.</span>
+    <div
+      class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 flex items-start gap-2"
+      role="alert"
+    >
+      <i
+        class="pi pi-exclamation-triangle text-amber-600 mt-0.5"
+        aria-hidden="true"
+      ></i>
+      <span
+        >Share this one-time initial password with the patient now. It will not
+        be shown again after you close this dialog.</span
+      >
     </div>
     <div class="flex flex-col gap-1">
       <span class="text-xs font-medium text-slate-500">Username</span>
-      <span class="font-mono text-sm font-semibold text-slate-900">{{ invite.username }}</span>
+      <span class="font-mono text-sm font-semibold text-slate-900"
+        >{{ invite.username }}</span
+      >
     </div>
     <div class="flex flex-col gap-2">
-      <label for="portalInitialPassword" class="text-xs font-medium text-slate-500">One-time Initial Password</label>
+      <label
+        for="portalInitialPassword"
+        class="text-xs font-medium text-slate-500"
+        >One-time Initial Password</label
+      >
       <div class="flex items-center gap-2">
         <input
           id="portalInitialPassword"
@@ -971,7 +1799,9 @@
   } @else {
   <div class="flex flex-col gap-4 py-4">
     <div class="flex flex-col gap-2">
-      <label for="portalUsername" class="text-sm font-medium text-slate-700">Username</label>
+      <label for="portalUsername" class="text-sm font-medium text-slate-700"
+        >Username</label
+      >
       <input
         id="portalUsername"
         pInputText
@@ -982,7 +1812,9 @@
       />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="portalEmail" class="text-sm font-medium text-slate-700">Email (Optional)</label>
+      <label for="portalEmail" class="text-sm font-medium text-slate-700"
+        >Email (Optional)</label
+      >
       <input
         id="portalEmail"
         pInputText
@@ -1002,7 +1834,12 @@
       @if (portalInviteResult()) {
       <p-button label="Done" (onClick)="closePortalInviteModal()"></p-button>
       } @else {
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="closePortalInviteModal()"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="closePortalInviteModal()"
+      ></p-button>
       <p-button
         label="Create Invite"
         icon="pi pi-user-plus"
