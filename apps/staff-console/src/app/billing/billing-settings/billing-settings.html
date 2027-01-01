@@ -45,6 +45,7 @@
                 <input
                   id="hospitalLegalName"
                   pInputText
+                  [disabled]="!canManageSettings"
                   [ngModel]="settingsForm().hospitalLegalName"
                   (ngModelChange)="settingsForm.set({ ...settingsForm(), hospitalLegalName: $event })"
                   class="w-full"
@@ -60,6 +61,7 @@
                   <input
                     id="gstin"
                     pInputText
+                    [disabled]="!canManageSettings"
                     [ngModel]="settingsForm().gstin"
                     (ngModelChange)="settingsForm.set({ ...settingsForm(), gstin: $event })"
                     class="w-full uppercase"
@@ -74,6 +76,7 @@
                   <input
                     id="stateCode"
                     pInputText
+                    [disabled]="!canManageSettings"
                     [ngModel]="settingsForm().stateCode"
                     (ngModelChange)="settingsForm.set({ ...settingsForm(), stateCode: $event })"
                     class="w-full"
@@ -90,6 +93,7 @@
                 >
                 <p-inputNumber
                   inputId="defaultTaxPercent"
+                  [disabled]="!canManageSettings"
                   [ngModel]="settingsForm().defaultTaxPercent"
                   (ngModelChange)="settingsForm.set({ ...settingsForm(), defaultTaxPercent: $event ?? 0 })"
                   [min]="0"
@@ -106,6 +110,7 @@
                 </p>
               </div>
 
+              @if (canManageSettings) {
               <div class="flex justify-end mt-4">
                 <p-button
                   label="Save Settings"
@@ -115,6 +120,13 @@
                   [disabled]="!settingsForm().hospitalLegalName || !settingsForm().gstin || !settingsForm().stateCode"
                 ></p-button>
               </div>
+              } @else {
+              <p class="text-xs text-slate-500">
+                You have read-only access to billing settings. Editing GSTIN,
+                legal name, state code, or the default GST rate requires the
+                master-data management permission.
+              </p>
+              }
             </div>
             }
           </div>

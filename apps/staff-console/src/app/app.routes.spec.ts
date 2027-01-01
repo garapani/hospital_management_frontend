@@ -1,0 +1,50 @@
+import { TestBed } from '@angular/core/testing';
+import { CanActivateFn, Route, provideRouter } from '@angular/router';
+import { AuthService } from '@org/auth';
+import { appRoutes } from './app.routes.js';
+
+function findRoute(routes: Route[], path: string): Route | undefined {
+  for (const route of routes) {
+    if (route.path === path) {
+      return route;
+    }
+    if (route.children) {
+      const nested = findRoute(route.children, path);
+      if (nested) {
+        return nested;
+      }
+    }
+  }
+  return undefined;
+}
+
+describe('appRoutes billing-settings guard', () => {
+  const route = findRoute(appRoutes, 'admin/billing-settings');
+
+  function evaluate(permissions: string[]): unknown {
+    const auth = {
+      hasPermission: (permission: string) => permissions.includes(permission),
+    } as unknown as AuthService;
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
+    });
+    const guard = route?.canActivate?.[0] as CanActivateFn | undefined;
+    if (!guard) {
+      throw new Error('billing-settings route has no canActivate guard');
+    }
+    return TestBed.runInInjectionContext(() => guard({} as never, {} as never));
+  }
+
+  it('allows billing.read-only users to open billing settings read-only', () => {
+    expect(evaluate(['billing.read'])).toBe(true);
+  });
+
+  it('keeps the existing master-data.manage path working', () => {
+    expect(evaluate(['master-data.manage'])).toBe(true);
+  });
+
+  it('still rejects users who hold neither billing.read nor master-data.manage', () => {
+    const result = evaluate(['billing.manage']);
+    expect(result).not.toBe(true);
+  });
+});

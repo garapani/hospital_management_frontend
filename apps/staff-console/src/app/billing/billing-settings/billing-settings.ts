@@ -78,6 +78,11 @@ export class BillingSettingsComponent {
   readonly auth = inject(AuthService);
 
   readonly canReadBilling = this.auth.hasPermission(Permissions.BILLING_READ);
+  // Billing settings edits (GSTIN, legal name, state code, default tax rate) stay gated by the
+  // existing master-data.manage permission; billing.read opens the page read-only.
+  readonly canManageSettings = this.auth.hasPermission(
+    Permissions.MASTER_DATA_MANAGE,
+  );
   // Tenant rate overrides are admin configuration: counter staff with billing.manage are
   // read-only and never see Add/Edit/deactivate controls (Phase 8.7 Tech Lead decision).
   readonly canManageOverrides = this.auth.hasPermission(
@@ -163,6 +168,9 @@ export class BillingSettingsComponent {
   }
 
   save(): void {
+    if (!this.canManageSettings) {
+      return;
+    }
     this.saving.set(true);
     this.api.updateSettings(this.settingsForm()).subscribe({
       next: () => {
@@ -205,6 +213,9 @@ export class BillingSettingsComponent {
   }
 
   openCreateRateModal(): void {
+    if (!this.canManageOverrides) {
+      return;
+    }
     this.editingRateId.set(null);
     this.rateForm.set(emptyRateForm());
     this.rateError.set(null);
@@ -212,6 +223,9 @@ export class BillingSettingsComponent {
   }
 
   openEditRateModal(rate: HsnSacTaxRate): void {
+    if (!this.canManageOverrides) {
+      return;
+    }
     this.editingRateId.set(rate.id);
     this.rateForm.set({
       code: rate.code,
@@ -225,6 +239,9 @@ export class BillingSettingsComponent {
   }
 
   submitRate(): void {
+    if (!this.canManageOverrides) {
+      return;
+    }
     const form = this.rateForm();
     const code = form.code.trim();
     const description = form.description.trim();
@@ -275,6 +292,9 @@ export class BillingSettingsComponent {
   }
 
   toggleRateActive(rate: HsnSacTaxRate): void {
+    if (!this.canManageOverrides) {
+      return;
+    }
     this.api.updateHsnSacRate(rate.id, { isActive: !rate.isActive }).subscribe({
       next: () => {
         this.loadRates();
@@ -295,6 +315,9 @@ export class BillingSettingsComponent {
   }
 
   openAddVersionModal(rate: HsnSacTaxRate): void {
+    if (!this.canManageOverrides) {
+      return;
+    }
     this.versionTargetId.set(rate.id);
     this.versionTargetCode.set(rate.code);
     this.editingVersionId.set(null);
@@ -307,6 +330,9 @@ export class BillingSettingsComponent {
     rate: HsnSacTaxRate,
     version: HsnSacOverrideVersion,
   ): void {
+    if (!this.canManageOverrides) {
+      return;
+    }
     this.versionTargetId.set(rate.id);
     this.versionTargetCode.set(rate.code);
     this.editingVersionId.set(version.id);
@@ -319,6 +345,9 @@ export class BillingSettingsComponent {
   }
 
   submitVersion(): void {
+    if (!this.canManageOverrides) {
+      return;
+    }
     const targetId = this.versionTargetId();
     const form = this.versionForm();
     if (
@@ -369,6 +398,9 @@ export class BillingSettingsComponent {
   }
 
   openHistoryModal(rate: HsnSacTaxRate): void {
+    if (!this.canManageOverrides) {
+      return;
+    }
     this.historyTargetId.set(rate.id);
     this.history.set(null);
     this.showHistoryModal.set(true);

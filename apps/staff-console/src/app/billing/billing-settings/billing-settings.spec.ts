@@ -96,6 +96,7 @@ describe('BillingSettingsComponent', () => {
       'billing.read',
       'billing.manage',
       'billing.gst-override.manage',
+      'master-data.manage',
     ],
   ) {
     const api = {
@@ -234,6 +235,48 @@ describe('BillingSettingsComponent', () => {
     await fixture.whenStable();
 
     expect(fixture.componentInstance.canManageOverrides).toBe(true);
+  });
+
+  it('opens read-only for billing.read users, hiding settings edits and rate writes', async () => {
+    const { fixture, api } = setup('ok', ['billing.read']);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.canReadBilling).toBe(true);
+    expect(fixture.componentInstance.canManageSettings).toBe(false);
+    expect(fixture.componentInstance.canManageOverrides).toBe(false);
+    expect(api.getSettings).toHaveBeenCalledTimes(1);
+    expect(api.listHsnSacRates).toHaveBeenCalledTimes(1);
+    expect(api.getGstSummary).toHaveBeenCalledTimes(1);
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).not.toContain('Save Settings');
+    expect(text).not.toContain('Add Rate');
+    expect(text).not.toContain('New Version');
+    expect(text).not.toContain('Deactivate');
+    const gstin = (fixture.nativeElement as HTMLElement).querySelector(
+      '#gstin',
+    ) as HTMLInputElement | null;
+    expect(gstin).not.toBeNull();
+    expect(gstin?.disabled).toBe(true);
+
+    // Programmatic calls cannot bypass the permission gates either.
+    fixture.componentInstance.save();
+    fixture.componentInstance.openCreateRateModal();
+    fixture.componentInstance.openEditRateModal(RATE);
+    fixture.componentInstance.submitRate();
+    fixture.componentInstance.openAddVersionModal(RATE);
+    fixture.componentInstance.submitVersion();
+    fixture.componentInstance.openHistoryModal(RATE);
+    fixture.componentInstance.toggleRateActive(RATE);
+    expect(api.updateSettings).not.toHaveBeenCalled();
+    expect(api.createHsnSacRate).not.toHaveBeenCalled();
+    expect(api.updateHsnSacRate).not.toHaveBeenCalled();
+    expect(api.addHsnSacRateVersion).not.toHaveBeenCalled();
+    expect(api.getHsnSacRateHistory).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.showRateModal()).toBe(false);
+    expect(fixture.componentInstance.showVersionModal()).toBe(false);
+    expect(fixture.componentInstance.showHistoryModal()).toBe(false);
   });
 
   it('creates a rate with an effective date and edits metadata without changing the rate', async () => {

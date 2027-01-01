@@ -12,6 +12,7 @@ describe('AppShell', () => {
     const authMock = {
       hasPermission: jest.fn((perm: string) => permissions.includes(perm)),
       hasRole: jest.fn((role: string) => roles.includes(role)),
+      isPlatformAdmin: jest.fn(() => false),
       currentUser: jest.fn(() => ({ sub: 'u1', roles, permissions })),
       isAuthenticated: () => true,
     };
@@ -42,14 +43,20 @@ describe('AppShell', () => {
   });
 
   it('hides Vitals and Encounters from the sidebar for a Doctor', async () => {
-    const { compiled } = await createShell(['Doctor'], ['vitals.manage', 'encounter.read']);
+    const { compiled } = await createShell(
+      ['Doctor'],
+      ['vitals.manage', 'encounter.read'],
+    );
     const navText = compiled.querySelector('aside')?.textContent ?? '';
     expect(navText).not.toContain('Vitals');
     expect(navText).not.toContain('Encounters');
   });
 
   it('shows Vitals and Encounters in the sidebar for a Nurse', async () => {
-    const { compiled } = await createShell(['Nurse'], ['vitals.manage', 'encounter.read']);
+    const { compiled } = await createShell(
+      ['Nurse'],
+      ['vitals.manage', 'encounter.read'],
+    );
     const navText = compiled.querySelector('aside')?.textContent ?? '';
     expect(navText).toContain('Vitals');
     expect(navText).toContain('Encounters');
@@ -64,5 +71,21 @@ describe('AppShell', () => {
     expect(navText).toContain('Vitals');
     expect(navText).toContain('Encounters');
   });
-});
 
+  it('shows Billing Settings in the sidebar for billing.read users without master-data.manage', async () => {
+    const { compiled } = await createShell(
+      ['Billing/Accounts Staff'],
+      ['billing.read'],
+    );
+    const navText = compiled.querySelector('aside')?.textContent ?? '';
+    expect(navText).toContain('Administration');
+    expect(navText).toContain('Billing Settings');
+    expect(navText).not.toContain('Master Data');
+  });
+
+  it('hides Billing Settings when the user has neither billing.read nor master-data.manage', async () => {
+    const { compiled } = await createShell([], ['patients.read']);
+    const navText = compiled.querySelector('aside')?.textContent ?? '';
+    expect(navText).not.toContain('Billing Settings');
+  });
+});

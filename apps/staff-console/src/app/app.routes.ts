@@ -153,7 +153,15 @@ export const appRoutes: Route[] = [
           import('./billing/billing-settings/billing-settings.js').then(
             (m) => m.BillingSettingsComponent,
           ),
-        canActivate: [permissionGuard(Permissions.MASTER_DATA_MANAGE)],
+        // billing.read opens the page read-only (rate overrides, GST summary, settings view);
+        // every write control inside independently checks master-data.manage or
+        // billing.gst-override.manage, matching the backend's PATCH permission split.
+        canActivate: [
+          permissionGuard([
+            Permissions.MASTER_DATA_MANAGE,
+            Permissions.BILLING_READ,
+          ]),
+        ],
       },
       {
         path: 'accounting',
