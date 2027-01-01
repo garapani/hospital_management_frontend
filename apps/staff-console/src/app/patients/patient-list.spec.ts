@@ -6,13 +6,27 @@ import { PatientList } from './patient-list.js';
 import { PatientsApiService, Patient } from './patients-api.service.js';
 
 describe('PatientList', () => {
+  const consentNotice = {
+    version: 'v1',
+    title: 'Patient Privacy and Consent Notice',
+    body: 'We process your data to provide care.',
+    contentHash: 'a'.repeat(64),
+    effectiveFrom: '2027-01-01T00:00:00.000Z',
+  };
+
   function setup(overrides: Partial<PatientsApiService> = {}) {
     const patientsApi = {
-      search: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } })),
+      search: jest.fn().mockReturnValue(
+        of({
+          data: [],
+          meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+        }),
+      ),
       create: jest.fn().mockReturnValue(of({ id: 'patient-1' } as Patient)),
       checkDuplicates: jest.fn().mockReturnValue(of([])),
       getConsents: jest.fn().mockReturnValue(of([])),
       updateConsents: jest.fn().mockReturnValue(of([])),
+      getConsentNotice: jest.fn().mockReturnValue(of(consentNotice)),
       ...overrides,
     } as unknown as PatientsApiService;
     const auth = { hasPermission: () => true } as unknown as AuthService;
@@ -56,7 +70,10 @@ describe('PatientList', () => {
     await fixture.componentInstance.checkAndSubmit();
 
     expect(patientsApi.create).toHaveBeenCalledWith(
-      expect.objectContaining({ insuranceProvider: 'Star Health', insurancePolicyNumber: 'SH-001' }),
+      expect.objectContaining({
+        insuranceProvider: 'Star Health',
+        insurancePolicyNumber: 'SH-001',
+      }),
     );
   });
 
@@ -127,17 +144,28 @@ describe('PatientList', () => {
     await fixture.componentInstance.checkAndSubmit();
 
     expect(patientsApi.checkDuplicates).toHaveBeenCalledWith(
-      expect.objectContaining({ firstName: 'Kiran', lastName: 'Sharma', phoneNumber: '9812345670' }),
+      expect.objectContaining({
+        firstName: 'Kiran',
+        lastName: 'Sharma',
+        phoneNumber: '9812345670',
+      }),
     );
     expect(fixture.componentInstance.showDuplicateWarning()).toBe(true);
-    expect(fixture.componentInstance.duplicateMatches()).toEqual([existingMatch]);
+    expect(fixture.componentInstance.duplicateMatches()).toEqual([
+      existingMatch,
+    ]);
     expect(patientsApi.create).not.toHaveBeenCalled();
 
     fixture.componentInstance.proceedWithDuplicate();
     await fixture.whenStable();
 
     expect(patientsApi.create).toHaveBeenCalledWith(
-      expect.objectContaining({ firstName: 'Kiran', lastName: 'Sharma', phoneNumber: '9812345670', allowDuplicate: true }),
+      expect.objectContaining({
+        firstName: 'Kiran',
+        lastName: 'Sharma',
+        phoneNumber: '9812345670',
+        allowDuplicate: true,
+      }),
     );
   });
 
@@ -148,20 +176,25 @@ describe('PatientList', () => {
 
     fixture.componentInstance.searchQuery.set('Sharma');
     fixture.componentInstance.search();
-    expect(patientsApi.search).toHaveBeenCalledWith(expect.objectContaining({ q: 'Sharma', page: 1 }));
+    expect(patientsApi.search).toHaveBeenCalledWith(
+      expect.objectContaining({ q: 'Sharma', page: 1 }),
+    );
 
     fixture.componentInstance.clearSearch();
     expect(fixture.componentInstance.searchQuery()).toBe('');
     expect(fixture.componentInstance.firstRecord()).toBe(0);
-    expect(patientsApi.search).toHaveBeenCalledWith(expect.objectContaining({ q: undefined, page: 1 }));
+    expect(patientsApi.search).toHaveBeenCalledWith(
+      expect.objectContaining({ q: undefined, page: 1 }),
+    );
   });
 
-  it('captures all three explicit consent decisions in the registration payload', async () => {
+  it('captures all four explicit consent decisions, including DataSharing, in the registration payload', async () => {
     const { fixture, patientsApi } = setup();
     fixture.detectChanges();
     fixture.componentInstance.openRegistration();
     fixture.componentInstance.setRegistrationConsent('Registration', true);
     fixture.componentInstance.setRegistrationConsent('Treatment', true);
+    fixture.componentInstance.setRegistrationConsent('DataSharing', true);
     fixture.componentInstance.patientForm.set({
       firstName: 'Asha',
       lastName: 'Rao',
@@ -177,6 +210,7 @@ describe('PatientList', () => {
           { consentType: 'Registration', granted: true },
           { consentType: 'Treatment', granted: true },
           { consentType: 'Marketing', granted: false },
+          { consentType: 'DataSharing', granted: true },
         ],
       }),
     );
@@ -195,7 +229,47 @@ describe('PatientList', () => {
       Registration: false,
       Treatment: false,
       Marketing: false,
+      DataSharing: false,
     });
+  });
+
+  it('loads and displays the current versioned consent notice when registration opens', async () => {
+    const { fixture, patientsApi } = setup();
+    fixture.detectChanges();
+
+    fixture.componentInstance.openRegistration();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(patientsApi.getConsentNotice).toHaveBeenCalled();
+    expect(fixture.componentInstance.consentNotice()).toEqual(consentNotice);
+    expect(fixture.componentInstance.consentNoticeLoading()).toBe(false);
+    expect(fixture.componentInstance.consentNoticeError()).toBeNull();
+  });
+
+  it('shows an unavailable-notice error instead of recording consent when no notice is published', async () => {
+    const { fixture, patientsApi } = setup({
+      getConsentNotice: jest.fn().mockReturnValue(
+        throwError(() => ({
+          status: 404,
+          message: 'No consent notice is currently published',
+        })),
+      ),
+    });
+    fixture.detectChanges();
+
+    fixture.componentInstance.openRegistration();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(patientsApi.getConsentNotice).toHaveBeenCalled();
+    expect(fixture.componentInstance.consentNotice()).toBeNull();
+    expect(fixture.componentInstance.consentNoticeError()).toContain(
+      'No consent notice is currently published',
+    );
+    expect(
+      fixture.componentInstance.shortNoticeHash(consentNotice.contentHash),
+    ).toBe('aaaaaaaaaaaa…');
   });
 
   it('loads a patient consents into the management modal and saves explicit changes', async () => {
@@ -210,9 +284,30 @@ describe('PatientList', () => {
     const { fixture, patientsApi } = setup({
       getConsents: jest.fn().mockReturnValue(
         of([
-          { consentType: 'Registration', granted: true },
-          { consentType: 'Treatment', granted: true },
-          { consentType: 'Marketing', granted: false },
+          {
+            consentType: 'Registration',
+            granted: true,
+            noticeVersion: 'v1',
+            noticeContentHash: 'a'.repeat(64),
+          },
+          {
+            consentType: 'Treatment',
+            granted: true,
+            noticeVersion: 'v1',
+            noticeContentHash: 'a'.repeat(64),
+          },
+          {
+            consentType: 'Marketing',
+            granted: false,
+            noticeVersion: null,
+            noticeContentHash: null,
+          },
+          {
+            consentType: 'DataSharing',
+            granted: false,
+            noticeVersion: 'v1',
+            noticeContentHash: 'a'.repeat(64),
+          },
         ]),
       ),
     });
@@ -222,11 +317,20 @@ describe('PatientList', () => {
     await fixture.whenStable();
 
     expect(patientsApi.getConsents).toHaveBeenCalledWith('patient-1');
+    expect(patientsApi.getConsentNotice).toHaveBeenCalled();
     expect(fixture.componentInstance.showConsentsModal()).toBe(true);
+    expect(fixture.componentInstance.consentNotice()).toEqual(consentNotice);
+    expect(
+      fixture.componentInstance.consentRow('Registration')?.noticeVersion,
+    ).toBe('v1');
+    expect(
+      fixture.componentInstance.consentRow('Registration')?.noticeContentHash,
+    ).toBe('a'.repeat(64));
     expect(fixture.componentInstance.consentForm()).toEqual({
       Registration: true,
       Treatment: true,
       Marketing: false,
+      DataSharing: false,
     });
 
     fixture.componentInstance.setConsent('Marketing', true);
@@ -238,6 +342,7 @@ describe('PatientList', () => {
         { consentType: 'Registration', granted: true },
         { consentType: 'Treatment', granted: true },
         { consentType: 'Marketing', granted: true },
+        { consentType: 'DataSharing', granted: false },
       ],
     });
     expect(fixture.componentInstance.showConsentsModal()).toBe(false);
@@ -253,7 +358,9 @@ describe('PatientList', () => {
       isActive: true,
     } as Patient;
     const { fixture } = setup({
-      getConsents: jest.fn().mockReturnValue(throwError(() => new Error('boom'))),
+      getConsents: jest
+        .fn()
+        .mockReturnValue(throwError(() => new Error('boom'))),
     });
     fixture.detectChanges();
 

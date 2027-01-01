@@ -1,6 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClientService } from '@org/api-client';
-import { PatientConsent, PatientConsentDecision } from './patient.model.js';
+import {
+  ConsentNotice,
+  PatientConsent,
+  PatientConsentDecision,
+} from './patient.model.js';
 
 export interface PatientAddress {
   addressType?: string;
@@ -159,5 +163,11 @@ export class PatientsApiService {
       `/patients/${id}/consents`,
       data,
     );
+  }
+
+  /** Current versioned DPDP consent notice (GET /patients/consent-notice). Backend consent
+   *  capture is fail-closed, so a missing notice (404) blocks recording decisions there. */
+  getConsentNotice() {
+    return this.apiClient.get<ConsentNotice>('/patients/consent-notice');
   }
 }

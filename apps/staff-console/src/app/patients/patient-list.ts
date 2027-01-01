@@ -15,9 +15,14 @@ import { MessageService } from 'primeng/api';
 
 import { ApiError } from '@org/api-client';
 import { AuthService } from '@org/auth';
-import { PatientsApiService, Patient, CreatePatientDto } from './patients-api.service.js';
+import {
+  PatientsApiService,
+  Patient,
+  CreatePatientDto,
+} from './patients-api.service.js';
 import {
   PATIENT_CONSENT_OPTIONS,
+  ConsentNotice,
   PatientConsent,
   PatientConsentDecisions,
   PatientConsentType,
@@ -27,6 +32,7 @@ import {
   emptyConsentDecisions,
   isValidEmail,
   isValidPhoneNumber,
+  shortNoticeHash,
 } from './patient.model.js';
 
 @Component({
@@ -82,15 +88,23 @@ export class PatientList implements OnInit {
   });
 
   readonly hasInsurance = signal(false);
-  readonly registrationConsents = signal<PatientConsentDecisions>(emptyConsentDecisions());
+  readonly registrationConsents = signal<PatientConsentDecisions>(
+    emptyConsentDecisions(),
+  );
   readonly consentOptions = PATIENT_CONSENT_OPTIONS;
 
   readonly showConsentsModal = signal(false);
   readonly consentPatient = signal<Patient | null>(null);
   readonly consentsLoading = signal(false);
   readonly consentSaving = signal(false);
-  readonly consentForm = signal<PatientConsentDecisions>(emptyConsentDecisions());
+  readonly consentForm = signal<PatientConsentDecisions>(
+    emptyConsentDecisions(),
+  );
   readonly consentRows = signal<PatientConsent[]>([]);
+  readonly consentNotice = signal<ConsentNotice | null>(null);
+  readonly consentNoticeLoading = signal(false);
+  readonly consentNoticeError = signal<string | null>(null);
+  readonly shortNoticeHash = shortNoticeHash;
 
   readonly genderOptions = [
     { label: 'Male', value: 'Male' },
@@ -160,12 +174,21 @@ export class PatientList implements OnInit {
     this.router.navigate(['/clinical/patients', patient.id]);
   }
 
-  setRegistrationConsent(consentType: PatientConsentType, granted: boolean): void {
-    this.registrationConsents.update((decisions) => ({ ...decisions, [consentType]: granted }));
+  setRegistrationConsent(
+    consentType: PatientConsentType,
+    granted: boolean,
+  ): void {
+    this.registrationConsents.update((decisions) => ({
+      ...decisions,
+      [consentType]: granted,
+    }));
   }
 
   setConsent(consentType: PatientConsentType, granted: boolean): void {
-    this.consentForm.update((decisions) => ({ ...decisions, [consentType]: granted }));
+    this.consentForm.update((decisions) => ({
+      ...decisions,
+      [consentType]: granted,
+    }));
   }
 
   openConsents(patient: Patient): void {
@@ -174,6 +197,7 @@ export class PatientList implements OnInit {
     this.consentForm.set(emptyConsentDecisions());
     this.consentsLoading.set(true);
     this.showConsentsModal.set(true);
+    this.loadConsentNotice();
 
     this.api.getConsents(patient.id).subscribe({
       next: (rows) => {
@@ -197,6 +221,26 @@ export class PatientList implements OnInit {
     return this.consentRows().find((row) => row.consentType === consentType);
   }
 
+  private loadConsentNotice(): void {
+    this.consentNotice.set(null);
+    this.consentNoticeError.set(null);
+    this.consentNoticeLoading.set(true);
+    this.api.getConsentNotice().subscribe({
+      next: (notice) => {
+        this.consentNotice.set(notice);
+        this.consentNoticeLoading.set(false);
+      },
+      error: (err: ApiError) => {
+        this.consentNoticeLoading.set(false);
+        this.consentNoticeError.set(
+          err.status === 404
+            ? 'No consent notice is currently published. Contact your hospital administrator before recording consent.'
+            : err.message || 'Failed to load the consent notice.',
+        );
+      },
+    });
+  }
+
   closeConsents(): void {
     if (this.consentSaving()) return;
     this.showConsentsModal.set(false);
@@ -207,7 +251,9 @@ export class PatientList implements OnInit {
     if (!patient) return;
     this.consentSaving.set(true);
     this.api
-      .updateConsents(patient.id, { consents: consentDecisionPayload(this.consentForm()) })
+      .updateConsents(patient.id, {
+        consents: consentDecisionPayload(this.consentForm()),
+      })
       .subscribe({
         next: (rows) => {
           this.consentRows.set(rows);
@@ -246,6 +292,7 @@ export class PatientList implements OnInit {
     this.showDuplicateWarning.set(false);
     this.duplicateMatches.set([]);
     this.showRegistrationModal.set(true);
+    this.loadConsentNotice();
   }
 
   async checkAndSubmit() {

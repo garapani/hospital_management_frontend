@@ -6,6 +6,7 @@ import {
   emptyConsentDecisions,
   isValidEmail,
   isValidPhoneNumber,
+  shortNoticeHash,
 } from './patient.model.js';
 
 describe('isValidPhoneNumber', () => {
@@ -56,7 +57,7 @@ describe('calculateAge', () => {
     expect(calculateAge('not-a-date')).toBeNull();
   });
 
-  it('computes full years elapsed, accounting for whether this year\'s birthday has passed', () => {
+  it("computes full years elapsed, accounting for whether this year's birthday has passed", () => {
     // Built from local Y/M/D components directly (not toISOString(), which converts to UTC and
     // can shift the calendar date across midnight depending on the local timezone offset).
     function isoDate(year: number, month: number, day: number): string {
@@ -65,18 +66,24 @@ describe('calculateAge', () => {
     }
 
     const now = new Date();
-    expect(calculateAge(isoDate(now.getFullYear() - 1, now.getMonth(), now.getDate()))).toBe(1);
-    expect(calculateAge(isoDate(now.getFullYear() - 10, now.getMonth(), now.getDate() + 1))).toBe(9);
+    expect(
+      calculateAge(
+        isoDate(now.getFullYear() - 1, now.getMonth(), now.getDate()),
+      ),
+    ).toBe(1);
+    expect(
+      calculateAge(
+        isoDate(now.getFullYear() - 10, now.getMonth(), now.getDate() + 1),
+      ),
+    ).toBe(9);
   });
 });
 
 describe('patient consent helpers', () => {
-  it('covers registration, treatment, and marketing in the canonical order', () => {
-    expect(PATIENT_CONSENT_OPTIONS.map((option) => option.consentType)).toEqual([
-      'Registration',
-      'Treatment',
-      'Marketing',
-    ]);
+  it('covers registration, treatment, marketing, and data sharing in the canonical order', () => {
+    expect(PATIENT_CONSENT_OPTIONS.map((option) => option.consentType)).toEqual(
+      ['Registration', 'Treatment', 'Marketing', 'DataSharing'],
+    );
   });
 
   it('defaults every purpose to not granted', () => {
@@ -84,6 +91,7 @@ describe('patient consent helpers', () => {
       Registration: false,
       Treatment: false,
       Marketing: false,
+      DataSharing: false,
     });
   });
 
@@ -97,6 +105,7 @@ describe('patient consent helpers', () => {
       Registration: false,
       Treatment: true,
       Marketing: false,
+      DataSharing: false,
     });
   });
 
@@ -106,11 +115,21 @@ describe('patient consent helpers', () => {
         Registration: true,
         Treatment: true,
         Marketing: false,
+        DataSharing: false,
       }),
     ).toEqual([
       { consentType: 'Registration', granted: true },
       { consentType: 'Treatment', granted: true },
       { consentType: 'Marketing', granted: false },
+      { consentType: 'DataSharing', granted: false },
     ]);
+  });
+
+  it('abbreviates long notice content hashes for compact display', () => {
+    expect(shortNoticeHash('abcdef0123456789abcdef0123456789')).toBe(
+      'abcdef012345…',
+    );
+    expect(shortNoticeHash('short')).toBe('short');
+    expect(shortNoticeHash(null)).toBe('');
   });
 });
