@@ -37,9 +37,10 @@ Nx MCP server, use the CLI instead: `pnpm exec nx ...` and `pnpm exec nx --help`
 
 - Use the pinned pnpm and Nx targets (`pnpm exec nx ...`), not a global CLI. Check scripts, targets,
   or `--help` before guessing flags; prefer `nx run` / `nx run-many` for affected projects.
-- Run focused tests while iterating. Before finishing, run the relevant CI gates (see
+- For code or config changes, run focused tests while iterating, then the relevant CI gates (see
   `.github/workflows/ci.yml`): `nx sync --check`, format check, `run-many -t lint test typecheck`, and
-  `nx run staff-console:build` for build-affecting changes. Report exact commands and results.
+  `nx run staff-console:build` for build-affecting changes. Docs-only edits need no CI run or wait.
+  Report exact commands and results.
 - Keep HTTP shape in per-domain `*-api.service.ts`. New or changed API calls must use
   `this.apiClient` (not `this.api`) so the backend OpenAPI contract check can see them; legacy
   `this.api` services are a known scanner blind spot. Match paths and fields to the backend Swagger.
