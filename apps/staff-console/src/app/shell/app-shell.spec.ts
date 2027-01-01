@@ -89,7 +89,7 @@ describe('AppShell', () => {
     expect(navText).not.toContain('Billing Settings');
   });
 
-  it('shows Data Subject Requests and Grievances for privacy.read users', async () => {
+  it('shows all privacy screens for privacy.read users', async () => {
     const { compiled } = await createShell(
       ['Auditor/Compliance'],
       ['privacy.read'],
@@ -98,6 +98,8 @@ describe('AppShell', () => {
     expect(navText).toContain('Administration');
     expect(navText).toContain('Data Subject Requests');
     expect(navText).toContain('Grievances');
+    expect(navText).toContain('Retention Policies');
+    expect(navText).toContain('Breach Contacts');
     expect(navText).not.toContain('Master Data');
   });
 
@@ -106,5 +108,7 @@ describe('AppShell', () => {
     const navText = compiled.querySelector('aside')?.textContent ?? '';
     expect(navText).not.toContain('Data Subject Requests');
     expect(navText).not.toContain('Grievances');
+    expect(navText).not.toContain('Retention Policies');
+    expect(navText).not.toContain('Breach Contacts');
   });
 });

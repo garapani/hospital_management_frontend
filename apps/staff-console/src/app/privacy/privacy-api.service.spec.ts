@@ -181,4 +181,71 @@ describe('PrivacyApiService', () => {
     });
     patchReq.flush({ id: 'gr-1', status: 'Resolved' });
   });
+
+  it('lists and saves retention policies and runs the dry-run evaluation', () => {
+    service.listRetentionPolicies().subscribe();
+    const listReq = httpMock.expectOne(
+      'https://gateway.example/api/privacy/retention-policies',
+    );
+    expect(listReq.request.method).toBe('GET');
+    listReq.flush({ categories: [] });
+
+    service
+      .upsertRetentionPolicy('Clinical', {
+        enabled: true,
+        retentionDays: 365,
+        notes: 'Internal policy',
+      })
+      .subscribe();
+    const putReq = httpMock.expectOne(
+      'https://gateway.example/api/privacy/retention-policies/Clinical',
+    );
+    expect(putReq.request.method).toBe('PUT');
+    expect(putReq.request.body).toEqual({
+      enabled: true,
+      retentionDays: 365,
+      notes: 'Internal policy',
+    });
+    putReq.flush({ category: 'Clinical' });
+
+    service.evaluateRetentionPolicies().subscribe();
+    const evalReq = httpMock.expectOne(
+      'https://gateway.example/api/privacy/retention-policies/evaluate',
+    );
+    expect(evalReq.request.method).toBe('POST');
+    expect(evalReq.request.body).toEqual({});
+    evalReq.flush({
+      dryRun: true,
+      deletionsPerformed: 0,
+      evaluatedAt: '2027-01-01T10:00:00.000Z',
+      policies: [],
+    });
+  });
+
+  it('lists and saves breach contacts', () => {
+    service.listBreachContacts().subscribe();
+    const listReq = httpMock.expectOne(
+      'https://gateway.example/api/privacy/breach-contacts',
+    );
+    expect(listReq.request.method).toBe('GET');
+    listReq.flush({ contacts: [] });
+
+    service
+      .upsertBreachContact('DPO', {
+        name: 'Priya Sharma',
+        email: 'dpo@hospital.example',
+        phone: null,
+      })
+      .subscribe();
+    const putReq = httpMock.expectOne(
+      'https://gateway.example/api/privacy/breach-contacts/DPO',
+    );
+    expect(putReq.request.method).toBe('PUT');
+    expect(putReq.request.body).toEqual({
+      name: 'Priya Sharma',
+      email: 'dpo@hospital.example',
+      phone: null,
+    });
+    putReq.flush({ role: 'DPO', name: 'Priya Sharma' });
+  });
 });

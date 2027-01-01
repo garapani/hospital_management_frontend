@@ -2,6 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@org/api-client';
 import {
+  BreachContact,
+  BreachContactListResponse,
+  BreachContactRole,
   CreateDataSubjectRequestDto,
   CreateGrievanceDto,
   DataSubjectRequest,
@@ -9,8 +12,14 @@ import {
   ListDataSubjectRequestsParams,
   ListGrievancesParams,
   PrivacyListResult,
+  RetentionCategory,
+  RetentionEvaluationResponse,
+  RetentionPolicy,
+  RetentionPolicyListResponse,
   UpdateDataSubjectRequestDto,
   UpdateGrievanceDto,
+  UpsertBreachContactDto,
+  UpsertRetentionPolicyDto,
 } from './privacy.model.js';
 
 /**
@@ -86,5 +95,44 @@ export class PrivacyApiService {
 
   updateGrievance(id: string, dto: UpdateGrievanceDto): Observable<Grievance> {
     return this.apiClient.patch<Grievance>(`/privacy/grievances/${id}`, dto);
+  }
+
+  listRetentionPolicies(): Observable<RetentionPolicyListResponse> {
+    return this.apiClient.get<RetentionPolicyListResponse>(
+      '/privacy/retention-policies',
+    );
+  }
+
+  upsertRetentionPolicy(
+    category: RetentionCategory,
+    dto: UpsertRetentionPolicyDto,
+  ): Observable<RetentionPolicy> {
+    return this.apiClient.put<RetentionPolicy>(
+      `/privacy/retention-policies/${category}`,
+      dto,
+    );
+  }
+
+  evaluateRetentionPolicies(): Observable<RetentionEvaluationResponse> {
+    return this.apiClient.post<RetentionEvaluationResponse>(
+      '/privacy/retention-policies/evaluate',
+      {},
+    );
+  }
+
+  listBreachContacts(): Observable<BreachContactListResponse> {
+    return this.apiClient.get<BreachContactListResponse>(
+      '/privacy/breach-contacts',
+    );
+  }
+
+  upsertBreachContact(
+    role: BreachContactRole,
+    dto: UpsertBreachContactDto,
+  ): Observable<BreachContact> {
+    return this.apiClient.put<BreachContact>(
+      `/privacy/breach-contacts/${role}`,
+      dto,
+    );
   }
 }

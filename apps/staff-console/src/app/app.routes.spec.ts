@@ -66,11 +66,13 @@ describe('appRoutes privacy guards', () => {
     return TestBed.runInInjectionContext(() => guard({} as never, {} as never));
   }
 
-  it('allows privacy.read users to open data-subject requests and grievances', () => {
+  it('allows privacy.read users to open privacy screens', () => {
     expect(evaluate('privacy/data-subject-requests', ['privacy.read'])).toBe(
       true,
     );
     expect(evaluate('privacy/grievances', ['privacy.read'])).toBe(true);
+    expect(evaluate('privacy/retention-policies', ['privacy.read'])).toBe(true);
+    expect(evaluate('privacy/breach-contacts', ['privacy.read'])).toBe(true);
   });
 
   it('allows privacy.manage users who also hold privacy.read', () => {
@@ -83,6 +85,15 @@ describe('appRoutes privacy guards', () => {
     expect(
       evaluate('privacy/grievances', ['privacy.read', 'privacy.manage']),
     ).toBe(true);
+    expect(
+      evaluate('privacy/retention-policies', [
+        'privacy.read',
+        'privacy.manage',
+      ]),
+    ).toBe(true);
+    expect(
+      evaluate('privacy/breach-contacts', ['privacy.read', 'privacy.manage']),
+    ).toBe(true);
   });
 
   it('rejects users without privacy.read', () => {
@@ -90,5 +101,20 @@ describe('appRoutes privacy guards', () => {
       evaluate('privacy/data-subject-requests', ['patients.read']),
     ).not.toBe(true);
     expect(evaluate('privacy/grievances', ['patients.read'])).not.toBe(true);
+    expect(evaluate('privacy/retention-policies', ['patients.read'])).not.toBe(
+      true,
+    );
+    expect(evaluate('privacy/breach-contacts', ['patients.read'])).not.toBe(
+      true,
+    );
+  });
+
+  it('sets titles for the retention and breach-contact screens', () => {
+    expect(findRoute(appRoutes, 'privacy/retention-policies')?.title).toBe(
+      'Retention Policies',
+    );
+    expect(findRoute(appRoutes, 'privacy/breach-contacts')?.title).toBe(
+      'Breach Contacts',
+    );
   });
 });

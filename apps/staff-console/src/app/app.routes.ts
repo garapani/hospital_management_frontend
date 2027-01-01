@@ -333,6 +333,22 @@ export const appRoutes: Route[] = [
         canActivate: [permissionGuard(Permissions.PRIVACY_READ)],
       },
       {
+        path: 'privacy/retention-policies',
+        title: 'Retention Policies',
+        loadComponent: () =>
+          import('./privacy/retention-policies.js').then(
+            (m) => m.RetentionPolicies,
+          ),
+        canActivate: [permissionGuard(Permissions.PRIVACY_READ)],
+      },
+      {
+        path: 'privacy/breach-contacts',
+        title: 'Breach Contacts',
+        loadComponent: () =>
+          import('./privacy/breach-contacts.js').then((m) => m.BreachContacts),
+        canActivate: [permissionGuard(Permissions.PRIVACY_READ)],
+      },
+      {
         path: 'clinical/patients',
         title: 'Patients (PMI)',
         loadComponent: () =>

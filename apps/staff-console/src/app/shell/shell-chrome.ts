@@ -138,6 +138,8 @@ export function resolvePageTitle(url: string): string {
   if (cleanUrl === '/privacy/data-subject-requests')
     return 'Data Subject Requests';
   if (cleanUrl === '/privacy/grievances') return 'Grievances';
+  if (cleanUrl === '/privacy/retention-policies') return 'Retention Policies';
+  if (cleanUrl === '/privacy/breach-contacts') return 'Breach Contacts';
   if (cleanUrl === '/clinical/patients') return 'Patients (PMI)';
   if (cleanUrl === '/clinical/triage') return 'Triage / ER';
   if (cleanUrl === '/clinical/vitals') return 'Vitals';

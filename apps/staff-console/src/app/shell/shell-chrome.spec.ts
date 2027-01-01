@@ -309,6 +309,12 @@ describe('ShellChrome user menu', () => {
         'Data Subject Requests',
       );
       expect(resolvePageTitle('/privacy/grievances')).toBe('Grievances');
+      expect(resolvePageTitle('/privacy/retention-policies')).toBe(
+        'Retention Policies',
+      );
+      expect(resolvePageTitle('/privacy/breach-contacts')).toBe(
+        'Breach Contacts',
+      );
     });
 
     it('updates pageTitle from the deepest active route snapshot.title on NavigationEnd and falls back to Dashboard', async () => {

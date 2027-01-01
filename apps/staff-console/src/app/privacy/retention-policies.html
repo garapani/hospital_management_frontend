@@ -1,0 +1,360 @@
+<div class="flex flex-col gap-6">
+  <div class="surface-panel p-6 flex flex-col gap-4">
+    <div
+      class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+    >
+      <div>
+        <h1 class="page-title">Retention Policies</h1>
+        <p class="page-subtitle">
+          Configure tenant-level retention windows by data category. Every
+          category starts disabled and no statutory duration is applied by the
+          platform. Evaluation is a dry-run that counts and flags candidate
+          records only — it never deletes or modifies records.
+        </p>
+      </div>
+      @if (canManage) {
+      <p-button
+        label="Run Dry-Run Evaluation"
+        icon="pi pi-search"
+        styleClass="accent-bg rounded-lg border-none shadow-md px-6"
+        [loading]="evaluating()"
+        (onClick)="evaluate()"
+      ></p-button>
+      }
+    </div>
+  </div>
+
+  <div class="surface-panel overflow-hidden">
+    <p-table
+      [value]="policies()"
+      [loading]="loading()"
+      dataKey="category"
+      styleClass="p-datatable-sm p-datatable-gridlines"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="table-header-cell">Category</th>
+          <th class="table-header-cell">Status</th>
+          <th class="table-header-cell">Retention Days</th>
+          <th class="table-header-cell">Notes</th>
+          <th class="table-header-cell">Last Updated</th>
+          @if (canManage) {
+          <th class="table-header-cell w-24">Actions</th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-policy>
+        <tr class="hover:bg-slate-100 transition-colors">
+          <td class="border-b border-slate-200 font-medium text-slate-800">
+            {{ policy.category }}
+          </td>
+          <td class="border-b border-slate-200">
+            <p-tag
+              [value]="policyStatusLabel(policy)"
+              [severity]="policyStatusSeverity(policy)"
+              styleClass="rounded-full px-3"
+            ></p-tag>
+          </td>
+          <td
+            class="border-b border-slate-200 font-mono text-sm text-slate-700"
+          >
+            @if (policy.retentionDays !== null) { {{ policy.retentionDays }}
+            day{{ policy.retentionDays === 1 ? '' : 's' }} } @else {
+            <span class="text-slate-400">—</span>
+            }
+          </td>
+          <td class="border-b border-slate-200 max-w-80">
+            @if (policy.notes) {
+            <span class="text-sm text-slate-600 whitespace-pre-line"
+              >{{ policy.notes }}</span
+            >
+            } @else {
+            <span class="text-slate-400">—</span>
+            }
+          </td>
+          <td class="border-b border-slate-200 text-xs text-slate-500">
+            @if (policy.updatedAt) {
+            <span class="block">{{ policy.updatedAt | date: 'medium' }}</span>
+            @if (policy.updatedBy) {
+            <span class="block text-slate-400">By {{ policy.updatedBy }}</span>
+            } } @else {
+            <span class="text-slate-400">Never</span>
+            }
+          </td>
+          @if (canManage) {
+          <td class="border-b border-slate-200">
+            <p-button
+              label="Edit"
+              [text]="true"
+              size="small"
+              (onClick)="openEdit(policy)"
+            ></p-button>
+          </td>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td
+            [attr.colspan]="canManage ? 6 : 5"
+            class="py-8 text-center text-sm text-slate-500"
+          >
+            No retention categories found.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  @if (evaluationError()) {
+  <div
+    class="flex items-center gap-2 rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-700"
+  >
+    <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+    {{ evaluationError() }}
+  </div>
+  } @if (evaluation(); as result) {
+  <div class="surface-panel p-6 flex flex-col gap-4">
+    <div
+      class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between"
+    >
+      <div>
+        <h2 class="text-lg font-semibold text-slate-800">
+          Dry-Run Evaluation Results
+        </h2>
+        <p class="text-sm text-slate-500">
+          Evaluated {{ result.evaluatedAt | date: 'medium' }}. This is a dry-run
+          report only: flagged candidates are surfaced for manual review and
+          nothing is deleted or modified.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <p-tag
+          [value]="result.dryRun ? 'Dry run — no records deleted' : 'Non-dry-run response'"
+          [severity]="result.dryRun ? 'success' : 'danger'"
+          styleClass="rounded-full px-3"
+        ></p-tag>
+        <p-tag
+          [value]="'Deletions performed: ' + result.deletionsPerformed"
+          severity="secondary"
+          styleClass="rounded-full px-3"
+        ></p-tag>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <p-table
+        [value]="result.policies"
+        dataKey="category"
+        styleClass="p-datatable-sm p-datatable-gridlines"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="table-header-cell">Category</th>
+            <th class="table-header-cell">Evaluated</th>
+            <th class="table-header-cell">Retention Days</th>
+            <th class="table-header-cell">Cutoff</th>
+            <th class="table-header-cell text-right">Candidate Count</th>
+            <th class="table-header-cell">Tables</th>
+            <th class="table-header-cell">Flagged Sample</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr>
+            <td class="border-b border-slate-200 font-medium text-slate-800">
+              {{ item.category }} @if (item.evaluated) {
+              <span class="block text-xs text-slate-400"
+                >Audit record: {{ item.auditRecordId || '—' }}</span
+              >
+              }
+            </td>
+            <td class="border-b border-slate-200">
+              <p-tag
+                [value]="item.evaluated ? 'Evaluated' : 'Not evaluated'"
+                [severity]="item.evaluated ? 'info' : 'secondary'"
+                styleClass="rounded-full px-3"
+              ></p-tag>
+              @if (!item.evaluated) {
+              <span class="mt-1 block text-xs text-slate-400">
+                {{ item.enabled ? 'Enabled without a duration.' : 'Disabled or
+                unconfigured.' }}
+              </span>
+              }
+            </td>
+            <td
+              class="border-b border-slate-200 font-mono text-sm text-slate-700"
+            >
+              @if (item.retentionDays !== null) { {{ item.retentionDays }} }
+              @else {
+              <span class="text-slate-400">—</span>
+              }
+            </td>
+            <td class="border-b border-slate-200 text-xs text-slate-500">
+              @if (item.cutoff) { {{ item.cutoff | date: 'medium' }} } @else {
+              <span class="text-slate-400">—</span>
+              }
+            </td>
+            <td
+              class="border-b border-slate-200 text-right font-mono text-sm text-slate-700"
+            >
+              {{ item.candidateCount }}
+            </td>
+            <td class="border-b border-slate-200">
+              @if (item.tables.length > 0) {
+              <ul class="flex flex-col gap-0.5 text-xs text-slate-600">
+                @for (table of item.tables; track table.table) {
+                <li class="font-mono">
+                  {{ table.table }}: {{ table.candidateCount }}
+                </li>
+                }
+              </ul>
+              } @else {
+              <span class="text-slate-400">—</span>
+              }
+            </td>
+            <td class="border-b border-slate-200 max-w-72">
+              @if (item.flaggedCandidates.length > 0) {
+              <div
+                class="max-h-40 overflow-y-auto rounded border border-slate-200 bg-slate-50 p-2"
+              >
+                <ul class="flex flex-col gap-0.5 text-[11px] text-slate-600">
+                  @for (candidate of item.flaggedCandidates; track
+                  candidate.table + ':' + candidate.id) {
+                  <li class="break-all font-mono">
+                    {{ candidate.table }} · {{ candidate.id }}
+                  </li>
+                  }
+                </ul>
+              </div>
+              @if (item.candidatesTruncated) {
+              <span class="mt-1 block text-xs text-amber-700">
+                Showing {{ item.flaggedCandidates.length }} of {{
+                item.candidateCount }} candidates.
+              </span>
+              } } @else if (item.evaluated) {
+              <span class="text-xs text-slate-400">No candidates</span>
+              } @else {
+              <span class="text-slate-400">—</span>
+              }
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="7" class="py-8 text-center text-sm text-slate-500">
+              No evaluation results returned.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+  }
+</div>
+
+<!-- Edit retention policy modal -->
+<p-dialog
+  header="Edit Retention Policy"
+  [(visible)]="showEditModal"
+  [modal]="true"
+  [style]="{ width: '560px' }"
+  styleClass="surface-modal"
+  [draggable]="false"
+>
+  @if (editingCategory(); as category) {
+  <div class="flex flex-col gap-4 py-2">
+    @if (editError()) {
+    <div
+      class="flex items-center gap-2 rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-700"
+    >
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ editError() }}
+    </div>
+    }
+
+    <div>
+      <p class="text-sm font-medium text-slate-800">{{ category }}</p>
+      <p class="mt-1 text-xs text-slate-500">
+        Retention is an admin setting for this tenant. No duration is prescribed
+        by the platform; entering a duration keeps the policy disabled until you
+        enable it.
+      </p>
+    </div>
+
+    <label
+      class="flex items-start gap-2 cursor-pointer rounded-lg border border-slate-200 p-3"
+    >
+      <input
+        type="checkbox"
+        class="mt-1"
+        [ngModel]="editForm().enabled"
+        (ngModelChange)="editForm.set({ ...editForm(), enabled: $event })"
+      />
+      <span>
+        <span class="block text-sm font-medium text-slate-700">
+          Enable retention evaluation and flagging for this category
+        </span>
+        <span class="block text-xs text-slate-500">
+          Disabled categories are skipped by the dry-run evaluation. No
+          automatic deletion is enabled this round.
+        </span>
+      </span>
+    </label>
+
+    <div class="flex flex-col gap-2">
+      <label for="retentionDays" class="text-sm font-medium text-slate-700">
+        Retention days{{ editForm().enabled ? ' *' : '' }}
+      </label>
+      <p-inputnumber
+        inputId="retentionDays"
+        [ngModel]="editForm().retentionDays"
+        (ngModelChange)="setEditRetentionDays($event)"
+        [min]="1"
+        [max]="maxRetentionDays"
+        [useGrouping]="false"
+        placeholder="Whole days, 1-36500"
+        styleClass="w-full"
+      ></p-inputnumber>
+      <span class="text-xs text-slate-500">
+        Whole days from 1 to {{ maxRetentionDays }}. Required when enabled.
+      </span>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="retentionNotes" class="text-sm font-medium text-slate-700"
+        >Notes</label
+      >
+      <textarea
+        id="retentionNotes"
+        pTextarea
+        rows="3"
+        [maxlength]="maxNotesLength"
+        placeholder="Optional note recording the tenant/legal basis for this retention window"
+        [ngModel]="editForm().notes"
+        (ngModelChange)="editForm.set({ ...editForm(), notes: $event })"
+      ></textarea>
+      <span class="text-right text-xs text-slate-400">
+        {{ editForm().notes.length }}/{{ maxNotesLength }}
+      </span>
+    </div>
+  </div>
+  }
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        [disabled]="editSaving()"
+        (onClick)="closeEdit()"
+      ></p-button>
+      <p-button
+        label="Save Policy"
+        icon="pi pi-check"
+        [loading]="editSaving()"
+        (onClick)="submitEdit()"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>

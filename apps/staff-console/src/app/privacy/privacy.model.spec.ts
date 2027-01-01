@@ -1,11 +1,17 @@
 import {
+  BREACH_CONTACT_ROLES,
   DATA_SUBJECT_REQUEST_STATUS_OPTIONS,
   DATA_SUBJECT_REQUEST_TRANSITIONS,
   DATA_SUBJECT_REQUEST_TYPE_OPTIONS,
   GRIEVANCE_STATUS_OPTIONS,
   GRIEVANCE_TRANSITIONS,
+  MAX_RETENTION_DAYS,
+  RETENTION_CATEGORIES,
+  breachContactRoleLabel,
   dataSubjectRequestNextStatuses,
   grievanceNextStatuses,
+  prepareBreachContactPayload,
+  prepareRetentionPolicyPayload,
   privacyStatusLabel,
   privacyStatusSeverity,
   statusRequiresResolution,
@@ -84,5 +90,189 @@ describe('privacy lifecycle helpers', () => {
       'Resolved',
       'Rejected',
     ]);
+  });
+});
+
+describe('retention policy helpers', () => {
+  it('matches the backend category set and duration bound', () => {
+    expect(RETENTION_CATEGORIES).toEqual([
+      'Patients',
+      'Clinical',
+      'Billing',
+      'Lab',
+      'Radiology',
+    ]);
+    expect(MAX_RETENTION_DAYS).toBe(36500);
+  });
+
+  it('normalizes an enabled policy with trimmed notes', () => {
+    expect(
+      prepareRetentionPolicyPayload({
+        enabled: true,
+        retentionDays: 365,
+        notes: '  Internal policy basis  ',
+      }),
+    ).toEqual({
+      dto: {
+        enabled: true,
+        retentionDays: 365,
+        notes: 'Internal policy basis',
+      },
+      error: null,
+    });
+  });
+
+  it('allows a disabled policy with blank notes and an optional duration', () => {
+    expect(
+      prepareRetentionPolicyPayload({
+        enabled: false,
+        retentionDays: null,
+        notes: '   ',
+      }),
+    ).toEqual({
+      dto: { enabled: false, retentionDays: null, notes: null },
+      error: null,
+    });
+    expect(
+      prepareRetentionPolicyPayload({
+        enabled: false,
+        retentionDays: 90,
+        notes: '',
+      }),
+    ).toEqual({
+      dto: { enabled: false, retentionDays: 90, notes: null },
+      error: null,
+    });
+  });
+
+  it('requires retentionDays when enabling and enforces the 1-36500 integer bound', () => {
+    expect(
+      prepareRetentionPolicyPayload({
+        enabled: true,
+        retentionDays: null,
+        notes: '',
+      }).error,
+    ).toContain('Retention days is required');
+    expect(
+      prepareRetentionPolicyPayload({
+        enabled: true,
+        retentionDays: 0,
+        notes: '',
+      }).error,
+    ).toContain('between 1 and 36500');
+    expect(
+      prepareRetentionPolicyPayload({
+        enabled: true,
+        retentionDays: 36501,
+        notes: '',
+      }).error,
+    ).toContain('between 1 and 36500');
+    expect(
+      prepareRetentionPolicyPayload({
+        enabled: true,
+        retentionDays: 1.5,
+        notes: '',
+      }).error,
+    ).toContain('between 1 and 36500');
+    expect(
+      prepareRetentionPolicyPayload({
+        enabled: false,
+        retentionDays: 36500,
+        notes: '',
+      }).dto,
+    ).toEqual({ enabled: false, retentionDays: 36500, notes: null });
+  });
+
+  it('rejects notes longer than 500 characters', () => {
+    expect(
+      prepareRetentionPolicyPayload({
+        enabled: false,
+        retentionDays: null,
+        notes: 'x'.repeat(501),
+      }).error,
+    ).toContain('500');
+  });
+});
+
+describe('breach contact helpers', () => {
+  it('matches the three backend roles and their display labels', () => {
+    expect(BREACH_CONTACT_ROLES).toEqual(['IncidentCommander', 'DPO', 'Legal']);
+    expect(breachContactRoleLabel('IncidentCommander')).toBe(
+      'Incident Commander',
+    );
+    expect(breachContactRoleLabel('DPO')).toBe('Data Protection Officer (DPO)');
+    expect(breachContactRoleLabel('Legal')).toBe('Legal');
+  });
+
+  it('trims name/email/phone and sends null for blank channels', () => {
+    expect(
+      prepareBreachContactPayload({
+        name: '  Priya Sharma ',
+        email: '  dpo@hospital.example ',
+        phone: ' +91 98765 43210 ',
+      }),
+    ).toEqual({
+      dto: {
+        name: 'Priya Sharma',
+        email: 'dpo@hospital.example',
+        phone: '+91 98765 43210',
+      },
+      error: null,
+    });
+    expect(
+      prepareBreachContactPayload({
+        name: 'Ravi Nair',
+        email: '   ',
+        phone: '+91 98765 43210',
+      }),
+    ).toEqual({
+      dto: { name: 'Ravi Nair', email: null, phone: '+91 98765 43210' },
+      error: null,
+    });
+  });
+
+  it('requires a name and at least one of email or phone', () => {
+    expect(
+      prepareBreachContactPayload({ name: '   ', email: 'a@b.co', phone: '' })
+        .error,
+    ).toContain('Contact name is required');
+    expect(
+      prepareBreachContactPayload({
+        name: 'Priya',
+        email: '  ',
+        phone: '',
+      }).error,
+    ).toContain('at least one of email or phone');
+  });
+
+  it('validates email and phone formats and length limits', () => {
+    expect(
+      prepareBreachContactPayload({
+        name: 'Priya',
+        email: 'not-an-email',
+        phone: '',
+      }).error,
+    ).toContain('valid email');
+    expect(
+      prepareBreachContactPayload({
+        name: 'Priya',
+        email: '',
+        phone: '1234',
+      }).error,
+    ).toContain('Phone must be');
+    expect(
+      prepareBreachContactPayload({
+        name: 'Priya',
+        email: '',
+        phone: 'abcde12345',
+      }).error,
+    ).toContain('Phone must be');
+    expect(
+      prepareBreachContactPayload({
+        name: 'x'.repeat(151),
+        email: 'a@b.co',
+        phone: '',
+      }).error,
+    ).toContain('150');
   });
 });
