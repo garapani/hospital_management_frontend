@@ -1,10 +1,26 @@
 <div class="h-full flex flex-col gap-6">
-  <div>
-    <h1 class="page-title">Lab Test Catalog</h1>
-    <p class="text-sm text-slate-500 mt-1">Browse lab test categories and their tests.</p>
+  <div class="flex items-start justify-between gap-4 flex-wrap">
+    <div>
+      <h1 class="page-title">Lab Test Catalog</h1>
+      <p class="text-sm text-slate-500 mt-1">
+        Browse lab test categories and their tests. A test's HSN/SAC code drives
+        the GST rate resolved at charge capture.
+      </p>
+    </div>
+    @if (canManageCatalog) {
+    <p-button
+      label="Add Test"
+      icon="pi pi-plus"
+      size="small"
+      [disabled]="!selectedCategoryId()"
+      (onClick)="openAddTestModal()"
+    ></p-button>
+    }
   </div>
 
-  <div class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4">
+  <div
+    class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4"
+  >
     @if (loadingCategories()) {
     <div class="flex items-center justify-center py-12">
       <i class="pi pi-spin pi-spinner text-4xl text-sky-600"></i>
@@ -12,7 +28,11 @@
     } @else if (categories().length === 0) {
     <p class="text-center p-8 text-slate-500">No lab test categories found.</p>
     } @else {
-    <p-tabs [value]="selectedCategoryId()" (valueChange)="selectCategory($event)" styleClass="w-full">
+    <p-tabs
+      [value]="selectedCategoryId()"
+      (valueChange)="selectCategory($event)"
+      styleClass="w-full"
+    >
       <p-tablist>
         @for (category of categories(); track category.id) {
         <p-tab [value]="category.id">{{ category.name }}</p-tab>
@@ -32,20 +52,42 @@
                 <th class="table-header-cell">Test Name</th>
                 <th class="table-header-cell">Code</th>
                 <th class="table-header-cell">Specimen</th>
+                <th class="table-header-cell">HSN/SAC</th>
                 <th class="table-header-cell">Price</th>
+                @if (canManageCatalog) {
+                <th class="table-header-cell w-24">Actions</th>
+                }
               </tr>
             </ng-template>
             <ng-template pTemplate="body" let-test>
-              <tr [class]="price(test) === 'Not priced' ? 'status-rail-warn' : 'status-rail-success'">
+              <tr
+                [class]="price(test) === 'Not priced' ? 'status-rail-warn' : 'status-rail-success'"
+              >
                 <td class="font-medium">{{ test.name }}</td>
                 <td class="font-mono text-xs">{{ test.code }}</td>
                 <td>{{ test.specimenType }}</td>
+                <td class="font-mono text-xs">{{ test.hsnSacCode || '-' }}</td>
                 <td>{{ price(test) }}</td>
+                @if (canManageCatalog) {
+                <td>
+                  <p-button
+                    label="Edit"
+                    [text]="true"
+                    size="small"
+                    (onClick)="openEditTestModal(test)"
+                  ></p-button>
+                </td>
+                }
               </tr>
             </ng-template>
             <ng-template pTemplate="emptymessage">
               <tr>
-                <td colspan="4" class="text-center p-6 text-slate-500">No tests in this category.</td>
+                <td
+                  [attr.colspan]="canManageCatalog ? 6 : 5"
+                  class="text-center p-6 text-slate-500"
+                >
+                  No tests in this category.
+                </td>
               </tr>
             </ng-template>
           </p-table>
@@ -56,3 +98,117 @@
     }
   </div>
 </div>
+
+<!-- Add / Edit Lab Test Dialog -->
+<p-dialog
+  [header]="editingTestId() ? 'Edit Lab Test' : 'Add Lab Test'"
+  [(visible)]="showTestModal"
+  [modal]="true"
+  [closable]="!testSaving()"
+  [closeOnEscape]="!testSaving()"
+  [style]="{ width: '480px' }"
+  styleClass="surface-modal"
+>
+  <div class="flex flex-col gap-4 py-4">
+    @if (testError()) {
+    <div
+      role="alert"
+      class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2"
+    >
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ testError() }}
+    </div>
+    }
+    <div class="flex flex-col gap-2">
+      <label for="labTestName" class="text-sm font-medium text-slate-700"
+        >Test Name</label
+      >
+      <input
+        id="labTestName"
+        pInputText
+        [ngModel]="testForm().name"
+        (ngModelChange)="testForm.set({ ...testForm(), name: $event })"
+        class="w-full"
+      />
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="labTestCode" class="text-sm font-medium text-slate-700"
+          >Code</label
+        >
+        <input
+          id="labTestCode"
+          pInputText
+          [ngModel]="testForm().code"
+          (ngModelChange)="testForm.set({ ...testForm(), code: $event })"
+          class="w-full font-mono"
+        />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="labTestSpecimen" class="text-sm font-medium text-slate-700"
+          >Specimen Type</label
+        >
+        <input
+          id="labTestSpecimen"
+          pInputText
+          [ngModel]="testForm().specimenType"
+          (ngModelChange)="testForm.set({ ...testForm(), specimenType: $event })"
+          placeholder="e.g. Blood"
+          class="w-full"
+        />
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="labTestPrice" class="text-sm font-medium text-slate-700"
+          >Price (INR)</label
+        >
+        <p-inputNumber
+          inputId="labTestPrice"
+          [ngModel]="testForm().price"
+          (ngModelChange)="testForm.set({ ...testForm(), price: $event })"
+          mode="decimal"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          [min]="0"
+          styleClass="w-full"
+        />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="labTestHsnSac" class="text-sm font-medium text-slate-700"
+          >HSN/SAC Code</label
+        >
+        <input
+          id="labTestHsnSac"
+          pInputText
+          maxlength="20"
+          [ngModel]="testForm().hsnSacCode"
+          (ngModelChange)="testForm.set({ ...testForm(), hsnSacCode: $event })"
+          placeholder="e.g. 9993"
+          class="w-full font-mono uppercase"
+        />
+      </div>
+    </div>
+    <p class="text-xs text-slate-500">
+      The HSN/SAC code resolves the GST rate at charge capture (tenant override,
+      then global catalog). Leave blank to use the billing settings' default GST
+      rate.
+    </p>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button
+        label="Back"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showTestModal.set(false)"
+      ></p-button>
+      <p-button
+        [label]="editingTestId() ? 'Save Changes' : 'Add Test'"
+        [loading]="testSaving()"
+        [disabled]="!testForm().name.trim() || !testForm().code.trim() || !testForm().specimenType.trim()"
+        (onClick)="submitTest()"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>

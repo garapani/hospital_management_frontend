@@ -27,9 +27,18 @@
       <i class="pi pi-globe text-base" aria-hidden="true"></i>
       Global Catalog
     </a>
-    <div class="nav-section-label">
-      Platform
-    </div>
+    @if (auth.hasPermission('billing.gst-catalog.manage')) {
+    <a
+      routerLink="/platform/gst-catalog"
+      routerLinkActive="nav-item-active"
+      [routerLinkActiveOptions]="{ exact: false }"
+      class="nav-item"
+    >
+      <i class="pi pi-percent text-base" aria-hidden="true"></i>
+      HSN/SAC Catalog
+    </a>
+    }
+    <div class="nav-section-label">Platform</div>
     <a
       routerLink="/platform/admins"
       routerLinkActive="nav-item-active"

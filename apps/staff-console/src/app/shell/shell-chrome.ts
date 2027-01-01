@@ -1,6 +1,21 @@
-import { Component, ElementRef, HostListener, ViewChild, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  ViewChild,
+  inject,
+  signal,
+  computed,
+  OnInit,
+  OnDestroy,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterModule,
+} from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '@org/auth';
 import { ApiError } from '@org/api-client';
@@ -12,7 +27,10 @@ import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
-import { NotificationsApiService, Notification } from '../notifications/notifications-api.service.js';
+import {
+  NotificationsApiService,
+  Notification,
+} from '../notifications/notifications-api.service.js';
 import { BrandingService } from '../branding/branding.service.js';
 import { GlobalSearchComponent } from './global-search/global-search.js';
 import { Subscription, filter } from 'rxjs';
@@ -21,28 +39,81 @@ export function resolvePageTitle(url: string): string {
   const cleanUrl = url.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
 
   // Specific detail paths (order matters: subpaths before parents)
-  if (cleanUrl.startsWith('/platform/tenants/') && cleanUrl !== '/platform/tenants') return 'Tenant Details';
-  if (cleanUrl.startsWith('/platform/admins/') && cleanUrl !== '/platform/admins') return 'Platform Admin Details';
-  if (cleanUrl.startsWith('/clinical/patients/') && cleanUrl !== '/clinical/patients') return 'Patient Details';
-  if (cleanUrl.startsWith('/clinical/appointments/') && cleanUrl !== '/clinical/appointments') return 'Appointment Details';
-  if (cleanUrl.startsWith('/clinical/triage/') && cleanUrl !== '/clinical/triage') return 'Triage Details';
-  if (cleanUrl.startsWith('/clinical/orders/') && cleanUrl !== '/clinical/orders') return 'Order Details';
+  if (
+    cleanUrl.startsWith('/platform/tenants/') &&
+    cleanUrl !== '/platform/tenants'
+  )
+    return 'Tenant Details';
+  if (
+    cleanUrl.startsWith('/platform/admins/') &&
+    cleanUrl !== '/platform/admins'
+  )
+    return 'Platform Admin Details';
+  if (
+    cleanUrl.startsWith('/clinical/patients/') &&
+    cleanUrl !== '/clinical/patients'
+  )
+    return 'Patient Details';
+  if (
+    cleanUrl.startsWith('/clinical/appointments/') &&
+    cleanUrl !== '/clinical/appointments'
+  )
+    return 'Appointment Details';
+  if (
+    cleanUrl.startsWith('/clinical/triage/') &&
+    cleanUrl !== '/clinical/triage'
+  )
+    return 'Triage Details';
+  if (
+    cleanUrl.startsWith('/clinical/orders/') &&
+    cleanUrl !== '/clinical/orders'
+  )
+    return 'Order Details';
   if (cleanUrl === '/clinical/lab/catalog') return 'Lab Test Catalog';
-  if (cleanUrl.startsWith('/clinical/lab/') && cleanUrl !== '/clinical/lab') return 'Lab Requisition Details';
+  if (cleanUrl.startsWith('/clinical/lab/') && cleanUrl !== '/clinical/lab')
+    return 'Lab Requisition Details';
   if (cleanUrl === '/clinical/radiology/catalog') return 'Radiology Catalog';
-  if (cleanUrl.startsWith('/clinical/radiology/') && cleanUrl !== '/clinical/radiology') return 'Radiology Requisition Details';
-  if (cleanUrl.startsWith('/clinical/pharmacy/') && cleanUrl !== '/clinical/pharmacy') return 'Pharmacy Dispensing Details';
-  if (cleanUrl.startsWith('/billing/invoices/') && cleanUrl !== '/billing/invoices') return 'Invoice Details';
-  if (cleanUrl.startsWith('/helpdesk/') && cleanUrl !== '/helpdesk') return 'Ticket Details';
-  if (cleanUrl.startsWith('/admin/users/') && cleanUrl !== '/admin/users') return 'Staff Account Details';
-  if (cleanUrl.startsWith('/inventory/purchase-orders/') && cleanUrl !== '/inventory/purchase-orders') return 'Purchase Order Details';
-  if (cleanUrl.startsWith('/inventory/requisitions/') && cleanUrl !== '/inventory/requisitions') return 'Stock Requisition Details';
-  if (cleanUrl.startsWith('/admissions/') && cleanUrl !== '/admissions' && cleanUrl !== '/admissions/ward-board') return 'Admission Details';
+  if (
+    cleanUrl.startsWith('/clinical/radiology/') &&
+    cleanUrl !== '/clinical/radiology'
+  )
+    return 'Radiology Requisition Details';
+  if (
+    cleanUrl.startsWith('/clinical/pharmacy/') &&
+    cleanUrl !== '/clinical/pharmacy'
+  )
+    return 'Pharmacy Dispensing Details';
+  if (
+    cleanUrl.startsWith('/billing/invoices/') &&
+    cleanUrl !== '/billing/invoices'
+  )
+    return 'Invoice Details';
+  if (cleanUrl.startsWith('/helpdesk/') && cleanUrl !== '/helpdesk')
+    return 'Ticket Details';
+  if (cleanUrl.startsWith('/admin/users/') && cleanUrl !== '/admin/users')
+    return 'Staff Account Details';
+  if (
+    cleanUrl.startsWith('/inventory/purchase-orders/') &&
+    cleanUrl !== '/inventory/purchase-orders'
+  )
+    return 'Purchase Order Details';
+  if (
+    cleanUrl.startsWith('/inventory/requisitions/') &&
+    cleanUrl !== '/inventory/requisitions'
+  )
+    return 'Stock Requisition Details';
+  if (
+    cleanUrl.startsWith('/admissions/') &&
+    cleanUrl !== '/admissions' &&
+    cleanUrl !== '/admissions/ward-board'
+  )
+    return 'Admission Details';
 
   // Base list / feature paths
   if (cleanUrl === '/platform/dashboard') return 'Platform Dashboard';
   if (cleanUrl === '/platform/tenants') return 'Tenants';
   if (cleanUrl === '/platform/catalog') return 'Global Catalog';
+  if (cleanUrl === '/platform/gst-catalog') return 'HSN/SAC Catalog';
   if (cleanUrl === '/platform/admins') return 'Platform Admins';
   if (cleanUrl === '/platform/audit') return 'Platform Audit';
 
@@ -124,8 +195,10 @@ export class ShellChrome implements OnInit, OnDestroy {
   readonly notificationsOpen = signal(false);
   readonly sidebarOpen = signal(false);
 
-  @ViewChild('userMenuContainer') private readonly userMenuContainer?: ElementRef<HTMLElement>;
-  @ViewChild('notificationsMenu') private readonly notificationsMenu?: ElementRef<HTMLElement>;
+  @ViewChild('userMenuContainer')
+  private readonly userMenuContainer?: ElementRef<HTMLElement>;
+  @ViewChild('notificationsMenu')
+  private readonly notificationsMenu?: ElementRef<HTMLElement>;
 
   // Neither dropdown previously closed on an outside click or Escape — only their own toggle
   // button did (review-comments.md "Shell chrome ships mock placeholder identity, a hardcoded
@@ -133,10 +206,16 @@ export class ShellChrome implements OnInit, OnDestroy {
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as Node;
-    if (this.userMenuOpen() && !this.userMenuContainer?.nativeElement.contains(target)) {
+    if (
+      this.userMenuOpen() &&
+      !this.userMenuContainer?.nativeElement.contains(target)
+    ) {
       this.userMenuOpen.set(false);
     }
-    if (this.notificationsOpen() && !this.notificationsMenu?.nativeElement.contains(target)) {
+    if (
+      this.notificationsOpen() &&
+      !this.notificationsMenu?.nativeElement.contains(target)
+    ) {
       this.notificationsOpen.set(false);
     }
   }
@@ -153,7 +232,11 @@ export class ShellChrome implements OnInit, OnDestroy {
 
   // Self-service password rotation (signed-in user).
   readonly showPasswordModal = signal(false);
-  readonly passwordForm = signal({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  readonly passwordForm = signal({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
   readonly passwordSaving = signal(false);
   readonly passwordError = signal<string | null>(null);
 
@@ -167,7 +250,9 @@ export class ShellChrome implements OnInit, OnDestroy {
 
   // A user can hold more than one role (e.g. Front Desk covering Nurse duties) — show all of
   // them, not just roles[0], or the header would arbitrarily hide half of what the account can do.
-  readonly roleLabel = computed(() => this.currentUser()?.roles.join(', ') || null);
+  readonly roleLabel = computed(
+    () => this.currentUser()?.roles.join(', ') || null,
+  );
 
   readonly userInitials = computed(() => {
     const label = this.displayName();
@@ -175,7 +260,12 @@ export class ShellChrome implements OnInit, OnDestroy {
     // [...label] rather than label[i] so a 2-word name outside the BMP (astral-plane characters —
     // rare, but a surrogate pair split mid-character otherwise produces a mangled avatar glyph)
     // doesn't corrupt the first letter.
-    return label.split(' ').map((n) => [...n][0]).join('').toUpperCase().slice(0, 2);
+    return label
+      .split(' ')
+      .map((n) => [...n][0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
   });
 
   logout(): void {
@@ -191,7 +281,11 @@ export class ShellChrome implements OnInit, OnDestroy {
   }
 
   openPasswordModal(): void {
-    this.passwordForm.set({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    this.passwordForm.set({
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: '',
+    });
     this.passwordError.set(null);
     this.userMenuOpen.set(false);
     this.showPasswordModal.set(true);
@@ -217,25 +311,31 @@ export class ShellChrome implements OnInit, OnDestroy {
     }
     this.passwordError.set(null);
     this.passwordSaving.set(true);
-    this.auth.changeOwnPassword(form.currentPassword, form.newPassword).subscribe({
-      next: () => {
-        this.passwordSaving.set(false);
-        this.showPasswordModal.set(false);
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Password changed',
-          detail: 'Your password has been updated.',
-        });
-      },
-      error: (error: ApiError) => {
-        this.passwordSaving.set(false);
-        if (error.status === 400) {
-          this.passwordError.set(error.message || 'Could not change the password.');
-          return;
-        }
-        this.passwordError.set('Could not change the password. Please try again.');
-      },
-    });
+    this.auth
+      .changeOwnPassword(form.currentPassword, form.newPassword)
+      .subscribe({
+        next: () => {
+          this.passwordSaving.set(false);
+          this.showPasswordModal.set(false);
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Password changed',
+            detail: 'Your password has been updated.',
+          });
+        },
+        error: (error: ApiError) => {
+          this.passwordSaving.set(false);
+          if (error.status === 400) {
+            this.passwordError.set(
+              error.message || 'Could not change the password.',
+            );
+            return;
+          }
+          this.passwordError.set(
+            'Could not change the password. Please try again.',
+          );
+        },
+      });
   }
 
   toggleUserMenu(): void {
@@ -267,7 +367,11 @@ export class ShellChrome implements OnInit, OnDestroy {
     this.loadNotifications();
     this.updatePageTitle(this.router.url);
     this.routerSubscription = this.router.events
-      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .pipe(
+        filter(
+          (event): event is NavigationEnd => event instanceof NavigationEnd,
+        ),
+      )
       .subscribe((event) => {
         this.updatePageTitle(event.urlAfterRedirects || event.url);
       });
@@ -279,25 +383,27 @@ export class ShellChrome implements OnInit, OnDestroy {
   }
 
   loadNotifications(): void {
-    this.notificationSubscription = this.notificationsApi.getSummary().subscribe({
-      next: (summary) => {
-        this.unreadCount.set(summary.unreadCount);
-        this.recentNotifications.set(summary.recentNotifications);
-      },
-      error: () => {
-        // Silently fail - notifications are not critical
-        this.unreadCount.set(0);
-        this.recentNotifications.set([]);
-      },
-    });
+    this.notificationSubscription = this.notificationsApi
+      .getSummary()
+      .subscribe({
+        next: (summary) => {
+          this.unreadCount.set(summary.unreadCount);
+          this.recentNotifications.set(summary.recentNotifications);
+        },
+        error: () => {
+          // Silently fail - notifications are not critical
+          this.unreadCount.set(0);
+          this.recentNotifications.set([]);
+        },
+      });
   }
 
   markAllAsRead(): void {
     this.notificationsApi.markAllAsRead().subscribe({
       next: () => {
         this.unreadCount.set(0);
-        this.recentNotifications.update(notifications => 
-          notifications.map(n => ({ ...n, isRead: true }))
+        this.recentNotifications.update((notifications) =>
+          notifications.map((n) => ({ ...n, isRead: true })),
         );
       },
       error: () => {

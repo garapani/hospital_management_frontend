@@ -3,9 +3,13 @@ import { ApiClientService } from '@org/api-client';
 import { Observable } from 'rxjs';
 import {
   BillingSettings,
+  CreateHsnSacRateOverrideVersionDto,
   CreateHsnSacTaxRateDto,
   GstSummaryReport,
+  HsnSacOverrideHistory,
+  HsnSacOverrideVersion,
   HsnSacTaxRate,
+  UpdateHsnSacRateOverrideVersionDto,
   UpdateHsnSacTaxRateDto,
 } from './billing-settings.model.js';
 
@@ -29,11 +33,68 @@ export class BillingSettingsApiService {
     return this.api.post<HsnSacTaxRate>('/billing/hsn-sac-rates', dto);
   }
 
-  updateHsnSacRate(id: string, dto: UpdateHsnSacTaxRateDto): Observable<HsnSacTaxRate> {
+  updateHsnSacRate(
+    id: string,
+    dto: UpdateHsnSacTaxRateDto,
+  ): Observable<HsnSacTaxRate> {
     return this.api.patch<HsnSacTaxRate>(`/billing/hsn-sac-rates/${id}`, dto);
   }
 
-  getGstSummary(params: { from?: string; to?: string } = {}): Observable<GstSummaryReport> {
+  getHsnSacRateHistory(id: string): Observable<HsnSacOverrideHistory> {
+    return this.api.get<HsnSacOverrideHistory>(
+      `/billing/hsn-sac-rates/${id}/history`,
+    );
+  }
+
+  addHsnSacRateVersion(
+    id: string,
+    dto: CreateHsnSacRateOverrideVersionDto,
+  ): Observable<HsnSacOverrideVersion> {
+    return this.api.post<HsnSacOverrideVersion>(
+      `/billing/hsn-sac-rates/${id}/versions`,
+      dto,
+    );
+  }
+
+  updateHsnSacRateVersion(
+    id: string,
+    versionId: string,
+    dto: UpdateHsnSacRateOverrideVersionDto,
+  ): Observable<HsnSacOverrideVersion> {
+    return this.api.patch<HsnSacOverrideVersion>(
+      `/billing/hsn-sac-rates/${id}/versions/${versionId}`,
+      dto,
+    );
+  }
+
+  getGstSummary(
+    params: { from?: string; to?: string } = {},
+  ): Observable<GstSummaryReport> {
+    return this.api.get<GstSummaryReport>('/billing/reports/gst-summary', {
+      params: this.gstSummaryQuery(params),
+    });
+  }
+
+  exportGstSummaryCsv(
+    params: { from?: string; to?: string } = {},
+  ): Observable<Blob> {
+    return this.api.getBlob('/billing/reports/gst-summary/export.csv', {
+      params: this.gstSummaryQuery(params),
+    });
+  }
+
+  exportGstSummaryExcel(
+    params: { from?: string; to?: string } = {},
+  ): Observable<Blob> {
+    return this.api.getBlob('/billing/reports/gst-summary/export.xlsx', {
+      params: this.gstSummaryQuery(params),
+    });
+  }
+
+  private gstSummaryQuery(params: {
+    from?: string;
+    to?: string;
+  }): Record<string, string> {
     const query: Record<string, string> = {};
     if (params.from) {
       query['from'] = params.from;
@@ -41,6 +102,6 @@ export class BillingSettingsApiService {
     if (params.to) {
       query['to'] = params.to;
     }
-    return this.api.get<GstSummaryReport>('/billing/reports/gst-summary', { params: query });
+    return query;
   }
 }

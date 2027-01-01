@@ -36,6 +36,8 @@ export interface InventoryItem {
   minimumStock: string;
   /** Selling price in INR; null = not priced yet. Transformed to a number by the backend. */
   salePrice: number | null;
+  /** HSN/SAC code used to resolve the GST rate at charge-capture; null = billing default. */
+  hsnSacCode: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -59,6 +61,18 @@ export interface CreateInventoryItemDto {
   reorderLevel?: number;
   minimumStock?: number;
   salePrice?: number;
+  hsnSacCode?: string | null;
+}
+
+export interface UpdateInventoryItemDto {
+  name?: string;
+  code?: string;
+  unitOfMeasure?: string;
+  reorderLevel?: number;
+  minimumStock?: number;
+  salePrice?: number;
+  /** null clears the code. */
+  hsnSacCode?: string | null;
 }
 
 export interface CreateInventoryVendorDto {
@@ -87,7 +101,8 @@ export interface InventoryVendor {
   updatedAt: string;
 }
 
-export type PurchaseOrderStatus = 'Ordered' | 'PartiallyReceived' | 'Received' | 'Cancelled';
+export type PurchaseOrderStatus =
+  'Ordered' | 'PartiallyReceived' | 'Received' | 'Cancelled';
 
 export interface PurchaseOrder {
   id: string;
@@ -114,9 +129,12 @@ export interface PurchaseOrderItem {
 }
 
 /** GET /inventory/purchase-orders/:id returns the order with its lines. */
-export type PurchaseOrderDetail = PurchaseOrder & { items: PurchaseOrderItem[] };
+export type PurchaseOrderDetail = PurchaseOrder & {
+  items: PurchaseOrderItem[];
+};
 
-export type StockRequisitionStatus = 'Pending' | 'PartiallyFulfilled' | 'Fulfilled' | 'Cancelled';
+export type StockRequisitionStatus =
+  'Pending' | 'PartiallyFulfilled' | 'Fulfilled' | 'Cancelled';
 
 export interface StockRequisition {
   id: string;
@@ -141,7 +159,9 @@ export interface StockRequisitionItem {
 }
 
 /** GET /inventory/requisitions/:id returns the requisition with its lines. */
-export type StockRequisitionDetail = StockRequisition & { items: StockRequisitionItem[] };
+export type StockRequisitionDetail = StockRequisition & {
+  items: StockRequisitionItem[];
+};
 
 export interface CreatePurchaseOrderItemDto {
   itemId: string;
@@ -210,11 +230,15 @@ export class InventoryApiService {
     return this.api.get<InventoryItemCategory[]>('/inventory/categories');
   }
 
-  createCategory(dto: CreateInventoryItemCategoryDto): Observable<InventoryItemCategory> {
+  createCategory(
+    dto: CreateInventoryItemCategoryDto,
+  ): Observable<InventoryItemCategory> {
     return this.api.post<InventoryItemCategory>('/inventory/categories', dto);
   }
 
-  listSubCategories(categoryId: string): Observable<InventoryItemSubCategory[]> {
+  listSubCategories(
+    categoryId: string,
+  ): Observable<InventoryItemSubCategory[]> {
     return this.api
       .get<PaginatedResponse<InventoryItemSubCategory>>(
         `/inventory/categories/${categoryId}/sub-categories`,
@@ -223,15 +247,23 @@ export class InventoryApiService {
       .pipe(map((res) => res.data));
   }
 
-  createSubCategory(dto: CreateInventoryItemSubCategoryDto): Observable<InventoryItemSubCategory> {
-    return this.api.post<InventoryItemSubCategory>('/inventory/sub-categories', dto);
+  createSubCategory(
+    dto: CreateInventoryItemSubCategoryDto,
+  ): Observable<InventoryItemSubCategory> {
+    return this.api.post<InventoryItemSubCategory>(
+      '/inventory/sub-categories',
+      dto,
+    );
   }
 
   listItemsBySubCategory(subCategoryId: string): Observable<InventoryItem[]> {
     return this.api
-      .get<PaginatedResponse<InventoryItem>>(`/inventory/sub-categories/${subCategoryId}/items`, {
-        params: { limit: 100 },
-      })
+      .get<PaginatedResponse<InventoryItem>>(
+        `/inventory/sub-categories/${subCategoryId}/items`,
+        {
+          params: { limit: 100 },
+        },
+      )
       .pipe(map((res) => res.data));
   }
 
@@ -239,9 +271,18 @@ export class InventoryApiService {
     return this.api.post<InventoryItem>('/inventory/items', dto);
   }
 
+  updateItem(
+    id: string,
+    dto: UpdateInventoryItemDto,
+  ): Observable<InventoryItem> {
+    return this.api.patch<InventoryItem>(`/inventory/items/${id}`, dto);
+  }
+
   listVendors(): Observable<InventoryVendor[]> {
     return this.api
-      .get<PaginatedResponse<InventoryVendor>>('/inventory/vendors', { params: { limit: 100 } })
+      .get<PaginatedResponse<InventoryVendor>>('/inventory/vendors', {
+        params: { limit: 100 },
+      })
       .pipe(map((res) => res.data));
   }
 
@@ -250,31 +291,49 @@ export class InventoryApiService {
   }
 
   listLowStockItems(): Observable<LowStockItem[]> {
-    return this.api.get<LowStockItem[]>('/inventory/purchase-orders/stock-balances/low-stock');
+    return this.api.get<LowStockItem[]>(
+      '/inventory/purchase-orders/stock-balances/low-stock',
+    );
   }
 
   // ---- Procurement (purchase orders) ----
 
   listPurchaseOrders(filters: PurchaseOrderFilters) {
-    return this.api.get<PaginatedResponse<PurchaseOrder>>('/inventory/purchase-orders', {
-      params: {
-        ...(filters.vendorId ? { vendorId: filters.vendorId } : {}),
-        ...(filters.page !== undefined ? { page: filters.page } : {}),
-        ...(filters.limit !== undefined ? { limit: filters.limit } : {}),
+    return this.api.get<PaginatedResponse<PurchaseOrder>>(
+      '/inventory/purchase-orders',
+      {
+        params: {
+          ...(filters.vendorId ? { vendorId: filters.vendorId } : {}),
+          ...(filters.page !== undefined ? { page: filters.page } : {}),
+          ...(filters.limit !== undefined ? { limit: filters.limit } : {}),
+        },
       },
-    });
+    );
   }
 
   getPurchaseOrder(id: string): Observable<PurchaseOrderDetail> {
-    return this.api.get<PurchaseOrderDetail>(`/inventory/purchase-orders/${id}`);
+    return this.api.get<PurchaseOrderDetail>(
+      `/inventory/purchase-orders/${id}`,
+    );
   }
 
-  createPurchaseOrder(data: CreatePurchaseOrderDto): Observable<PurchaseOrderDetail> {
-    return this.api.post<PurchaseOrderDetail>('/inventory/purchase-orders', data);
+  createPurchaseOrder(
+    data: CreatePurchaseOrderDto,
+  ): Observable<PurchaseOrderDetail> {
+    return this.api.post<PurchaseOrderDetail>(
+      '/inventory/purchase-orders',
+      data,
+    );
   }
 
-  cancelPurchaseOrder(id: string, cancelReason?: string): Observable<PurchaseOrderDetail> {
-    return this.api.patch<PurchaseOrderDetail>(`/inventory/purchase-orders/${id}/cancel`, { cancelReason });
+  cancelPurchaseOrder(
+    id: string,
+    cancelReason?: string,
+  ): Observable<PurchaseOrderDetail> {
+    return this.api.patch<PurchaseOrderDetail>(
+      `/inventory/purchase-orders/${id}/cancel`,
+      { cancelReason },
+    );
   }
 
   recordGoodsReceipt(
@@ -289,26 +348,44 @@ export class InventoryApiService {
 
   // ---- Requisitions (dispatch) ----
 
-  createRequisition(data: CreateStockRequisitionDto): Observable<StockRequisitionDetail> {
-    return this.api.post<StockRequisitionDetail>('/inventory/requisitions', data);
+  createRequisition(
+    data: CreateStockRequisitionDto,
+  ): Observable<StockRequisitionDetail> {
+    return this.api.post<StockRequisitionDetail>(
+      '/inventory/requisitions',
+      data,
+    );
   }
 
-  cancelRequisition(id: string, cancelReason?: string): Observable<StockRequisitionDetail> {
-    return this.api.patch<StockRequisitionDetail>(`/inventory/requisitions/${id}/cancel`, { cancelReason });
+  cancelRequisition(
+    id: string,
+    cancelReason?: string,
+  ): Observable<StockRequisitionDetail> {
+    return this.api.patch<StockRequisitionDetail>(
+      `/inventory/requisitions/${id}/cancel`,
+      { cancelReason },
+    );
   }
 
   listRequisitions(filters: StockRequisitionFilters) {
-    return this.api.get<PaginatedResponse<StockRequisition>>('/inventory/requisitions', {
-      params: {
-        ...(filters.departmentId ? { departmentId: filters.departmentId } : {}),
-        ...(filters.page !== undefined ? { page: filters.page } : {}),
-        ...(filters.limit !== undefined ? { limit: filters.limit } : {}),
+    return this.api.get<PaginatedResponse<StockRequisition>>(
+      '/inventory/requisitions',
+      {
+        params: {
+          ...(filters.departmentId
+            ? { departmentId: filters.departmentId }
+            : {}),
+          ...(filters.page !== undefined ? { page: filters.page } : {}),
+          ...(filters.limit !== undefined ? { limit: filters.limit } : {}),
+        },
       },
-    });
+    );
   }
 
   getRequisition(id: string): Observable<StockRequisitionDetail> {
-    return this.api.get<StockRequisitionDetail>(`/inventory/requisitions/${id}`);
+    return this.api.get<StockRequisitionDetail>(
+      `/inventory/requisitions/${id}`,
+    );
   }
 
   fulfillRequisitionItem(

@@ -3,6 +3,7 @@ import { ApiClientService } from '@org/api-client';
 import { Observable } from 'rxjs';
 
 import {
+  CreateRadiologyImagingItemDto,
   CreateRadiologyRequisitionDto,
   EnterReportDto,
   PaginatedRadiologyRequisitions,
@@ -10,6 +11,7 @@ import {
   RadiologyImagingType,
   RadiologyListFilters,
   RadiologyRequisition,
+  UpdateRadiologyImagingItemDto,
 } from './radiology.model.js';
 
 /**
@@ -20,7 +22,9 @@ import {
 export class RadiologyApiService {
   private readonly apiClient = inject(ApiClientService);
 
-  list(filters: RadiologyListFilters = {}): Observable<PaginatedRadiologyRequisitions> {
+  list(
+    filters: RadiologyListFilters = {},
+  ): Observable<PaginatedRadiologyRequisitions> {
     const query: Record<string, string | number> = {};
     if (filters.orderItemId) {
       query['orderItemId'] = filters.orderItemId;
@@ -37,15 +41,22 @@ export class RadiologyApiService {
     if (filters.limit !== undefined) {
       query['limit'] = filters.limit;
     }
-    return this.apiClient.get<PaginatedRadiologyRequisitions>('/radiology/requisitions', { params: query });
+    return this.apiClient.get<PaginatedRadiologyRequisitions>(
+      '/radiology/requisitions',
+      { params: query },
+    );
   }
 
   getById(id: string): Observable<RadiologyRequisition> {
-    return this.apiClient.get<RadiologyRequisition>(`/radiology/requisitions/${id}`);
+    return this.apiClient.get<RadiologyRequisition>(
+      `/radiology/requisitions/${id}`,
+    );
   }
 
   getRequisitionLabelPdf(id: string): Observable<Blob> {
-    return this.apiClient.getBlob(`/radiology/requisitions/${id}/requisition-label.pdf`);
+    return this.apiClient.getBlob(
+      `/radiology/requisitions/${id}/requisition-label.pdf`,
+    );
   }
 
   getReportPdf(id: string): Observable<Blob> {
@@ -53,26 +64,44 @@ export class RadiologyApiService {
   }
 
   create(dto: CreateRadiologyRequisitionDto): Observable<RadiologyRequisition> {
-    return this.apiClient.post<RadiologyRequisition>('/radiology/requisitions', dto);
+    return this.apiClient.post<RadiologyRequisition>(
+      '/radiology/requisitions',
+      dto,
+    );
   }
 
   markScanned(id: string): Observable<RadiologyRequisition> {
     // The backend resolves the actor from the authenticated tenant context; MarkScannedDto is
     // only a fallback for non-HTTP callers, so no scannedBy is sent.
-    return this.apiClient.patch<RadiologyRequisition>(`/radiology/requisitions/${id}/mark-scanned`, {});
+    return this.apiClient.patch<RadiologyRequisition>(
+      `/radiology/requisitions/${id}/mark-scanned`,
+      {},
+    );
   }
 
-  enterReport(id: string, dto: EnterReportDto): Observable<RadiologyRequisition> {
-    return this.apiClient.post<RadiologyRequisition>(`/radiology/requisitions/${id}/report`, dto);
+  enterReport(
+    id: string,
+    dto: EnterReportDto,
+  ): Observable<RadiologyRequisition> {
+    return this.apiClient.post<RadiologyRequisition>(
+      `/radiology/requisitions/${id}/report`,
+      dto,
+    );
   }
 
   verify(id: string): Observable<RadiologyRequisition> {
     // Same actor-resolution note as markScanned: verifiedBy is resolved from the tenant context.
-    return this.apiClient.patch<RadiologyRequisition>(`/radiology/requisitions/${id}/verify`, {});
+    return this.apiClient.patch<RadiologyRequisition>(
+      `/radiology/requisitions/${id}/verify`,
+      {},
+    );
   }
 
   cancel(id: string, cancelReason?: string): Observable<RadiologyRequisition> {
-    return this.apiClient.patch<RadiologyRequisition>(`/radiology/requisitions/${id}/cancel`, { cancelReason });
+    return this.apiClient.patch<RadiologyRequisition>(
+      `/radiology/requisitions/${id}/cancel`,
+      { cancelReason },
+    );
   }
 
   listImagingTypes(): Observable<RadiologyImagingType[]> {
@@ -80,6 +109,24 @@ export class RadiologyApiService {
   }
 
   listItemsByType(imagingTypeId: string): Observable<RadiologyImagingItem[]> {
-    return this.apiClient.get<RadiologyImagingItem[]>(`/radiology/types/${imagingTypeId}/items`);
+    return this.apiClient.get<RadiologyImagingItem[]>(
+      `/radiology/types/${imagingTypeId}/items`,
+    );
+  }
+
+  createItem(
+    dto: CreateRadiologyImagingItemDto,
+  ): Observable<RadiologyImagingItem> {
+    return this.apiClient.post<RadiologyImagingItem>('/radiology/items', dto);
+  }
+
+  updateItem(
+    id: string,
+    dto: UpdateRadiologyImagingItemDto,
+  ): Observable<RadiologyImagingItem> {
+    return this.apiClient.patch<RadiologyImagingItem>(
+      `/radiology/items/${id}`,
+      dto,
+    );
   }
 }

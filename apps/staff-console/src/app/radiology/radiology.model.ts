@@ -58,8 +58,29 @@ export interface RadiologyImagingItem {
   procedureCode: string | null;
   displaySequence: number;
   price: number | null;
+  /** HSN/SAC code used to resolve the GST rate at charge-capture; null = billing default. */
+  hsnSacCode: string | null;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CreateRadiologyImagingItemDto {
+  imagingTypeId: string;
+  name: string;
+  procedureCode?: string;
+  displaySequence?: number;
+  price?: number;
+  hsnSacCode?: string | null;
+}
+
+export interface UpdateRadiologyImagingItemDto {
+  name?: string;
+  procedureCode?: string;
+  displaySequence?: number;
+  price?: number;
+  /** null clears the code. */
+  hsnSacCode?: string | null;
 }
 
 export interface EnterReportDto {
@@ -91,11 +112,24 @@ export interface PaginatedRadiologyRequisitions {
   };
 }
 
-export const RADIOLOGY_STATUSES = ['Pending', 'Scanned', 'ReportEntered', 'Verified', 'Cancelled'];
+export const RADIOLOGY_STATUSES = [
+  'Pending',
+  'Scanned',
+  'ReportEntered',
+  'Verified',
+  'Cancelled',
+];
 
-export const NON_TERMINAL_RADIOLOGY_STATUSES = ['Pending', 'Scanned', 'ReportEntered'];
+export const NON_TERMINAL_RADIOLOGY_STATUSES = [
+  'Pending',
+  'Scanned',
+  'ReportEntered',
+];
 
-const STATUS_SEVERITY: Record<string, 'success' | 'warn' | 'danger' | 'info' | 'secondary'> = {
+const STATUS_SEVERITY: Record<
+  string,
+  'success' | 'warn' | 'danger' | 'info' | 'secondary'
+> = {
   Pending: 'warn',
   Scanned: 'info',
   ReportEntered: 'info',
@@ -103,6 +137,8 @@ const STATUS_SEVERITY: Record<string, 'success' | 'warn' | 'danger' | 'info' | '
   Cancelled: 'danger',
 };
 
-export function radiologyStatusSeverity(status: string): 'success' | 'warn' | 'danger' | 'info' | 'secondary' {
+export function radiologyStatusSeverity(
+  status: string,
+): 'success' | 'warn' | 'danger' | 'info' | 'secondary' {
   return STATUS_SEVERITY[status] ?? 'secondary';
 }

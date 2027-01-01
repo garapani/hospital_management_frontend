@@ -1,34 +1,56 @@
 <div class="h-full flex flex-col gap-6">
   <div>
     <h1 class="page-title">Inventory Items</h1>
-    <p class="text-sm text-slate-500 mt-1">Browse the item catalog by category and sub-category.</p>
+    <p class="text-sm text-slate-500 mt-1">
+      Browse the item catalog by category and sub-category.
+    </p>
   </div>
 
   @if (lowStockItems().length > 0) {
-  <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3" role="status">
+  <div
+    class="rounded-xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3"
+    role="status"
+  >
     <i class="pi pi-exclamation-triangle text-amber-600 mt-0.5"></i>
     <div class="flex-1">
       <p class="text-sm font-semibold text-amber-800">
-        {{ lowStockItems().length }} item{{ lowStockItems().length === 1 ? '' : 's' }} at or below reorder level
+        {{ lowStockItems().length }} item{{ lowStockItems().length === 1 ? '' :
+        's' }} at or below reorder level
       </p>
       <ul class="mt-2 flex flex-col gap-1">
         @for (item of lowStockItems().slice(0, 5); track item.itemId) {
-        <li class="text-sm text-amber-700 flex items-center justify-between gap-4">
-          <span>{{ item.name }} <span class="font-mono text-xs text-amber-600">({{ item.code }})</span></span>
-          <span class="font-mono text-xs">{{ item.availableQuantity }} available / reorder at {{ item.reorderLevel }}</span>
+        <li
+          class="text-sm text-amber-700 flex items-center justify-between gap-4"
+        >
+          <span
+            >{{ item.name }}
+            <span class="font-mono text-xs text-amber-600"
+              >({{ item.code }})</span
+            ></span
+          >
+          <span class="font-mono text-xs"
+            >{{ item.availableQuantity }} available / reorder at {{
+            item.reorderLevel }}</span
+          >
         </li>
         }
       </ul>
       @if (lowStockItems().length > 5) {
-      <p class="text-xs text-amber-600 mt-1">+ {{ lowStockItems().length - 5 }} more</p>
+      <p class="text-xs text-amber-600 mt-1">
+        + {{ lowStockItems().length - 5 }} more
+      </p>
       }
     </div>
   </div>
   }
 
-  <div class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3">
+  <div
+    class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3"
+  >
     <div class="flex flex-col gap-2">
-      <label for="filterCategory" class="text-xs font-semibold text-slate-600">Category</label>
+      <label for="filterCategory" class="text-xs font-semibold text-slate-600"
+        >Category</label
+      >
       <p-select
         inputId="filterCategory"
         [options]="categories()"
@@ -43,10 +65,21 @@
       ></p-select>
     </div>
     @if (canManageCatalog) {
-    <p-button label="Add Category" icon="pi pi-plus" size="small" severity="secondary" [text]="true" (onClick)="openAddCategoryModal()"></p-button>
+    <p-button
+      label="Add Category"
+      icon="pi pi-plus"
+      size="small"
+      severity="secondary"
+      [text]="true"
+      (onClick)="openAddCategoryModal()"
+    ></p-button>
     }
     <div class="flex flex-col gap-2">
-      <label for="filterSubCategory" class="text-xs font-semibold text-slate-600">Sub-category</label>
+      <label
+        for="filterSubCategory"
+        class="text-xs font-semibold text-slate-600"
+        >Sub-category</label
+      >
       <p-select
         inputId="filterSubCategory"
         [options]="subCategories()"
@@ -71,13 +104,20 @@
       [disabled]="!selectedCategoryId()"
       (onClick)="openAddSubCategoryModal()"
     ></p-button>
-    }
-    @if (selectedCategoryId()) {
-    <p-button label="Reset" size="small" [text]="true" severity="secondary" (onClick)="resetFilters()"></p-button>
+    } @if (selectedCategoryId()) {
+    <p-button
+      label="Reset"
+      size="small"
+      [text]="true"
+      severity="secondary"
+      (onClick)="resetFilters()"
+    ></p-button>
     }
   </div>
 
-  <div class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4">
+  <div
+    class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4"
+  >
     @if (canManageCatalog) {
     <div class="flex justify-end mb-3">
       <p-button
@@ -102,7 +142,11 @@
           <th class="table-header-cell">Unit of Measure</th>
           <th class="table-header-cell">Reorder Level</th>
           <th class="table-header-cell">Sale Price</th>
+          <th class="table-header-cell">HSN/SAC</th>
           <th class="table-header-cell">Stock Status</th>
+          @if (canManageCatalog) {
+          <th class="table-header-cell w-24">Actions</th>
+          }
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-item>
@@ -113,11 +157,14 @@
           <td class="font-mono text-xs">{{ item.reorderLevel }}</td>
           <td>
             @if (item.salePrice !== null) {
-            <span class="font-mono">{{ item.salePrice | number: '1.2-2' }}</span>
+            <span class="font-mono"
+              >{{ item.salePrice | number: '1.2-2' }}</span
+            >
             } @else {
             <span class="text-slate-400">Not priced</span>
             }
           </td>
+          <td class="font-mono text-xs">{{ item.hsnSacCode || '-' }}</td>
           <td>
             @if (getLowStockInfo(item.id); as lowStock) {
             <p-tag
@@ -130,18 +177,27 @@
             <p-tag value="Adequate" severity="success" [rounded]="true"></p-tag>
             }
           </td>
+          @if (canManageCatalog) {
+          <td>
+            <p-button
+              label="Edit"
+              [text]="true"
+              size="small"
+              (onClick)="openEditItemModal(item)"
+            ></p-button>
+          </td>
+          }
         </tr>
       </ng-template>
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="6" class="text-center p-6 text-slate-500">
-            @if (!selectedCategoryId()) {
-            Select a category to view items.
-            } @else if (!selectedSubCategoryId()) {
-            Select a sub-category to view items.
-            } @else {
-            No items found in this sub-category.
-            }
+          <td
+            [attr.colspan]="canManageCatalog ? 8 : 7"
+            class="text-center p-6 text-slate-500"
+          >
+            @if (!selectedCategoryId()) { Select a category to view items. }
+            @else if (!selectedSubCategoryId()) { Select a sub-category to view
+            items. } @else { No items found in this sub-category. }
           </td>
         </tr>
       </ng-template>
@@ -149,97 +205,247 @@
   </div>
 </div>
 
-<p-dialog header="Add Category" [(visible)]="showAddCategoryModal" [modal]="true" [closable]="!categorySaving()" [closeOnEscape]="!categorySaving()" [style]="{ width: '420px' }" styleClass="surface-modal">
+<p-dialog
+  header="Add Category"
+  [(visible)]="showAddCategoryModal"
+  [modal]="true"
+  [closable]="!categorySaving()"
+  [closeOnEscape]="!categorySaving()"
+  [style]="{ width: '420px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     @if (categoryError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+    <div
+      class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2"
+    >
       <i class="pi pi-exclamation-circle"></i>
       {{ categoryError() }}
     </div>
     }
     <div class="flex flex-col gap-2">
-      <label for="newCategoryName" class="text-sm font-medium text-slate-700">Name</label>
-      <input pInputText id="newCategoryName" [ngModel]="categoryName()" (ngModelChange)="categoryName.set($event)" class="w-full" />
+      <label for="newCategoryName" class="text-sm font-medium text-slate-700"
+        >Name</label
+      >
+      <input
+        pInputText
+        id="newCategoryName"
+        [ngModel]="categoryName()"
+        (ngModelChange)="categoryName.set($event)"
+        class="w-full"
+      />
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Back" severity="secondary" [text]="true" (onClick)="showAddCategoryModal.set(false)"></p-button>
-      <p-button label="Add Category" [loading]="categorySaving()" [disabled]="!categoryName().trim()" (onClick)="submitAddCategory()"></p-button>
+      <p-button
+        label="Back"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showAddCategoryModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Add Category"
+        [loading]="categorySaving()"
+        [disabled]="!categoryName().trim()"
+        (onClick)="submitAddCategory()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
 
-<p-dialog header="Add Sub-category" [(visible)]="showAddSubCategoryModal" [modal]="true" [closable]="!subCategorySaving()" [closeOnEscape]="!subCategorySaving()" [style]="{ width: '420px' }" styleClass="surface-modal">
+<p-dialog
+  header="Add Sub-category"
+  [(visible)]="showAddSubCategoryModal"
+  [modal]="true"
+  [closable]="!subCategorySaving()"
+  [closeOnEscape]="!subCategorySaving()"
+  [style]="{ width: '420px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     @if (subCategoryError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+    <div
+      class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2"
+    >
       <i class="pi pi-exclamation-circle"></i>
       {{ subCategoryError() }}
     </div>
     }
     <div class="flex flex-col gap-2">
-      <label for="newSubCategoryName" class="text-sm font-medium text-slate-700">Name</label>
-      <input pInputText id="newSubCategoryName" [ngModel]="subCategoryName()" (ngModelChange)="subCategoryName.set($event)" class="w-full" />
+      <label for="newSubCategoryName" class="text-sm font-medium text-slate-700"
+        >Name</label
+      >
+      <input
+        pInputText
+        id="newSubCategoryName"
+        [ngModel]="subCategoryName()"
+        (ngModelChange)="subCategoryName.set($event)"
+        class="w-full"
+      />
     </div>
     <div class="flex items-center gap-2">
-      <p-checkbox inputId="newSubCategoryConsumable" [binary]="true" [ngModel]="subCategoryIsConsumable()" (ngModelChange)="subCategoryIsConsumable.set($event)"></p-checkbox>
-      <label for="newSubCategoryConsumable" class="text-sm text-slate-700">Consumable</label>
+      <p-checkbox
+        inputId="newSubCategoryConsumable"
+        [binary]="true"
+        [ngModel]="subCategoryIsConsumable()"
+        (ngModelChange)="subCategoryIsConsumable.set($event)"
+      ></p-checkbox>
+      <label for="newSubCategoryConsumable" class="text-sm text-slate-700"
+        >Consumable</label
+      >
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Back" severity="secondary" [text]="true" (onClick)="showAddSubCategoryModal.set(false)"></p-button>
-      <p-button label="Add Sub-category" [loading]="subCategorySaving()" [disabled]="!subCategoryName().trim()" (onClick)="submitAddSubCategory()"></p-button>
+      <p-button
+        label="Back"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showAddSubCategoryModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Add Sub-category"
+        [loading]="subCategorySaving()"
+        [disabled]="!subCategoryName().trim()"
+        (onClick)="submitAddSubCategory()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
 
-<p-dialog header="Add Item" [(visible)]="showAddItemModal" [modal]="true" [closable]="!itemSaving()" [closeOnEscape]="!itemSaving()" [style]="{ width: '450px' }" styleClass="surface-modal">
+<p-dialog
+  [header]="editingItemId() ? 'Edit Item' : 'Add Item'"
+  [(visible)]="showAddItemModal"
+  [modal]="true"
+  [closable]="!itemSaving()"
+  [closeOnEscape]="!itemSaving()"
+  [style]="{ width: '480px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     @if (itemError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+    <div
+      class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2"
+    >
       <i class="pi pi-exclamation-circle"></i>
       {{ itemError() }}
     </div>
     }
     <div class="flex flex-col gap-2">
-      <label for="newItemName" class="text-sm font-medium text-slate-700">Name</label>
-      <input pInputText id="newItemName" [ngModel]="itemForm().name" (ngModelChange)="itemForm.set({ ...itemForm(), name: $event })" class="w-full" />
+      <label for="newItemName" class="text-sm font-medium text-slate-700"
+        >Name</label
+      >
+      <input
+        pInputText
+        id="newItemName"
+        [ngModel]="itemForm().name"
+        (ngModelChange)="itemForm.set({ ...itemForm(), name: $event })"
+        class="w-full"
+      />
     </div>
     <div class="grid grid-cols-2 gap-4">
       <div class="flex flex-col gap-2">
-        <label for="newItemCode" class="text-sm font-medium text-slate-700">Code</label>
-        <input pInputText id="newItemCode" [ngModel]="itemForm().code" (ngModelChange)="itemForm.set({ ...itemForm(), code: $event })" class="w-full" />
+        <label for="newItemCode" class="text-sm font-medium text-slate-700"
+          >Code</label
+        >
+        <input
+          pInputText
+          id="newItemCode"
+          [ngModel]="itemForm().code"
+          (ngModelChange)="itemForm.set({ ...itemForm(), code: $event })"
+          class="w-full"
+        />
       </div>
       <div class="flex flex-col gap-2">
-        <label for="newItemUnit" class="text-sm font-medium text-slate-700">Unit of Measure</label>
-        <input pInputText id="newItemUnit" [ngModel]="itemForm().unitOfMeasure" (ngModelChange)="itemForm.set({ ...itemForm(), unitOfMeasure: $event })" class="w-full" />
+        <label for="newItemUnit" class="text-sm font-medium text-slate-700"
+          >Unit of Measure</label
+        >
+        <input
+          pInputText
+          id="newItemUnit"
+          [ngModel]="itemForm().unitOfMeasure"
+          (ngModelChange)="itemForm.set({ ...itemForm(), unitOfMeasure: $event })"
+          class="w-full"
+        />
       </div>
     </div>
     <div class="grid grid-cols-2 gap-4">
       <div class="flex flex-col gap-2">
-        <label for="newItemReorderLevel" class="text-sm font-medium text-slate-700">Reorder Level</label>
-        <p-inputNumber inputId="newItemReorderLevel" [ngModel]="itemForm().reorderLevel" (ngModelChange)="itemForm.set({ ...itemForm(), reorderLevel: $event })" [min]="0" styleClass="w-full" />
+        <label
+          for="newItemReorderLevel"
+          class="text-sm font-medium text-slate-700"
+          >Reorder Level</label
+        >
+        <p-inputNumber
+          inputId="newItemReorderLevel"
+          [ngModel]="itemForm().reorderLevel"
+          (ngModelChange)="itemForm.set({ ...itemForm(), reorderLevel: $event })"
+          [min]="0"
+          styleClass="w-full"
+        />
       </div>
       <div class="flex flex-col gap-2">
-        <label for="newItemMinStock" class="text-sm font-medium text-slate-700">Minimum Stock</label>
-        <p-inputNumber inputId="newItemMinStock" [ngModel]="itemForm().minimumStock" (ngModelChange)="itemForm.set({ ...itemForm(), minimumStock: $event })" [min]="0" styleClass="w-full" />
+        <label for="newItemMinStock" class="text-sm font-medium text-slate-700"
+          >Minimum Stock</label
+        >
+        <p-inputNumber
+          inputId="newItemMinStock"
+          [ngModel]="itemForm().minimumStock"
+          (ngModelChange)="itemForm.set({ ...itemForm(), minimumStock: $event })"
+          [min]="0"
+          styleClass="w-full"
+        />
       </div>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="newItemSalePrice" class="text-sm font-medium text-slate-700">Sale Price</label>
-      <p-inputNumber inputId="newItemSalePrice" [ngModel]="itemForm().salePrice" (ngModelChange)="itemForm.set({ ...itemForm(), salePrice: $event })" mode="decimal" [minFractionDigits]="2" [maxFractionDigits]="2" [min]="0" styleClass="w-full" />
+      <label for="newItemSalePrice" class="text-sm font-medium text-slate-700"
+        >Sale Price</label
+      >
+      <p-inputNumber
+        inputId="newItemSalePrice"
+        [ngModel]="itemForm().salePrice"
+        (ngModelChange)="itemForm.set({ ...itemForm(), salePrice: $event })"
+        mode="decimal"
+        [minFractionDigits]="2"
+        [maxFractionDigits]="2"
+        [min]="0"
+        styleClass="w-full"
+      />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="newItemHsnSac" class="text-sm font-medium text-slate-700"
+        >HSN/SAC Code</label
+      >
+      <input
+        pInputText
+        id="newItemHsnSac"
+        maxlength="20"
+        [ngModel]="itemForm().hsnSacCode"
+        (ngModelChange)="itemForm.set({ ...itemForm(), hsnSacCode: $event })"
+        placeholder="e.g. 30049099"
+        class="w-full font-mono uppercase"
+      />
+      <p class="text-xs text-slate-500">
+        Used to resolve the GST rate at charge capture (tenant override, then
+        global catalog). Leave blank to use the billing settings' default GST
+        rate.
+      </p>
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Back" severity="secondary" [text]="true" (onClick)="showAddItemModal.set(false)"></p-button>
       <p-button
-        label="Add Item"
+        label="Back"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showAddItemModal.set(false)"
+      ></p-button>
+      <p-button
+        [label]="editingItemId() ? 'Save Changes' : 'Add Item'"
         [loading]="itemSaving()"
         [disabled]="!itemForm().name.trim() || !itemForm().code.trim() || !itemForm().unitOfMeasure.trim()"
-        (onClick)="submitAddItem()"
+        (onClick)="submitItem()"
       ></p-button>
     </div>
   </ng-template>

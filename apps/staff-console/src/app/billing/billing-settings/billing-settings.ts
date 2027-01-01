@@ -1,6 +1,7 @@
-import { DecimalPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { DecimalPipe, JsonPipe } from '@angular/common';
+import { Component, WritableSignal, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Observable } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
@@ -15,22 +16,49 @@ import { AuthService, Permissions } from '@org/auth';
 import { BillingSettingsApiService } from './billing-settings-api.service.js';
 import {
   BillingSettings,
-  CreateHsnSacTaxRateDto,
   GstSummaryReport,
   HsnSacCategory,
+  HsnSacOverrideHistory,
+  HsnSacOverrideVersion,
   HsnSacTaxRate,
 } from './billing-settings.model.js';
+import { downloadBlob } from '../../shared/download-blob.util.js';
+import { todayInIndia } from '../../shared/india-date.util.js';
 
-const EMPTY_RATE_FORM: CreateHsnSacTaxRateDto = {
-  code: '',
-  description: '',
-  ratePercent: 0,
-  category: 'SAC',
-};
+interface RateFormState {
+  code: string;
+  description: string;
+  ratePercent: number;
+  category: HsnSacCategory;
+  effectiveFrom: string;
+}
+
+interface VersionFormState {
+  ratePercent: number;
+  effectiveFrom: string;
+}
+
+function emptyRateForm(): RateFormState {
+  return {
+    code: '',
+    description: '',
+    ratePercent: 0,
+    category: 'SAC',
+    effectiveFrom: todayInIndia(),
+  };
+}
+
+function emptyVersionForm(ratePercent = 0): VersionFormState {
+  return {
+    ratePercent,
+    effectiveFrom: todayInIndia(),
+  };
+}
 
 @Component({
   imports: [
     DecimalPipe,
+    JsonPipe,
     FormsModule,
     ButtonModule,
     DialogModule,
@@ -50,7 +78,11 @@ export class BillingSettingsComponent {
   readonly auth = inject(AuthService);
 
   readonly canReadBilling = this.auth.hasPermission(Permissions.BILLING_READ);
-  readonly canManageBilling = this.auth.hasPermission(Permissions.BILLING_MANAGE);
+  // Tenant rate overrides are admin configuration: counter staff with billing.manage are
+  // read-only and never see Add/Edit/deactivate controls (Phase 8.7 Tech Lead decision).
+  readonly canManageOverrides = this.auth.hasPermission(
+    Permissions.BILLING_GST_OVERRIDE_MANAGE,
+  );
 
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -58,9 +90,10 @@ export class BillingSettingsComponent {
     gstin: '',
     stateCode: '',
     hospitalLegalName: '',
+    defaultTaxPercent: 0,
   });
 
-  // HSN/SAC GST Rates
+  // HSN/SAC GST Rates (tenant overrides)
   readonly categoryOptions: { label: string; value: HsnSacCategory }[] = [
     { label: 'SAC (Services)', value: 'SAC' },
     { label: 'HSN (Goods)', value: 'HSN' },
@@ -69,15 +102,32 @@ export class BillingSettingsComponent {
   readonly ratesLoading = signal(false);
   readonly showRateModal = signal(false);
   readonly editingRateId = signal<string | null>(null);
-  readonly rateForm = signal<CreateHsnSacTaxRateDto>({ ...EMPTY_RATE_FORM });
+  readonly rateForm = signal<RateFormState>(emptyRateForm());
   readonly rateSaving = signal(false);
   readonly rateError = signal<string | null>(null);
+
+  // Effective-dated override versions
+  readonly showVersionModal = signal(false);
+  readonly versionTargetId = signal<string | null>(null);
+  readonly versionTargetCode = signal('');
+  readonly editingVersionId = signal<string | null>(null);
+  readonly versionForm = signal<VersionFormState>(emptyVersionForm());
+  readonly versionSaving = signal(false);
+  readonly versionError = signal<string | null>(null);
+
+  // Override history (versions + audit trail)
+  readonly showHistoryModal = signal(false);
+  readonly historyTargetId = signal<string | null>(null);
+  readonly history = signal<HsnSacOverrideHistory | null>(null);
+  readonly historyLoading = signal(false);
 
   // GST Summary Report
   readonly gstFrom = signal('');
   readonly gstTo = signal('');
   readonly gstSummary = signal<GstSummaryReport | null>(null);
   readonly gstLoading = signal(false);
+  readonly exportingGstCsv = signal(false);
+  readonly exportingGstExcel = signal(false);
 
   constructor() {
     this.load();
@@ -92,7 +142,12 @@ export class BillingSettingsComponent {
     this.api.getSettings().subscribe({
       next: (data) => {
         if (data) {
-          this.settingsForm.set(data);
+          this.settingsForm.set({
+            gstin: data.gstin,
+            stateCode: data.stateCode,
+            hospitalLegalName: data.hospitalLegalName,
+            defaultTaxPercent: data.defaultTaxPercent ?? 0,
+          });
         }
         this.loading.set(false);
       },
@@ -129,7 +184,7 @@ export class BillingSettingsComponent {
     });
   }
 
-  // --- HSN/SAC GST Rates ---
+  // --- HSN/SAC GST Rates (tenant overrides) ---
 
   loadRates(): void {
     this.ratesLoading.set(true);
@@ -151,7 +206,7 @@ export class BillingSettingsComponent {
 
   openCreateRateModal(): void {
     this.editingRateId.set(null);
-    this.rateForm.set({ ...EMPTY_RATE_FORM });
+    this.rateForm.set(emptyRateForm());
     this.rateError.set(null);
     this.showRateModal.set(true);
   }
@@ -163,6 +218,7 @@ export class BillingSettingsComponent {
       description: rate.description,
       ratePercent: rate.ratePercent,
       category: rate.category,
+      effectiveFrom: rate.effectiveFrom,
     });
     this.rateError.set(null);
     this.showRateModal.set(true);
@@ -173,17 +229,23 @@ export class BillingSettingsComponent {
     const code = form.code.trim();
     const description = form.description.trim();
     const editingId = this.editingRateId();
-    if ((!editingId && !code) || !description || form.ratePercent < 0 || form.ratePercent > 100) {
+    if (
+      !description ||
+      form.ratePercent < 0 ||
+      form.ratePercent > 100 ||
+      (!editingId && (!code || !form.effectiveFrom))
+    ) {
       return;
     }
 
     this.rateSaving.set(true);
     this.rateError.set(null);
 
+    // Editing the entry only changes metadata — rate changes are effective-dated versions
+    // (Add Version / History), because a past-dated rate is immutable history.
     const request$ = editingId
       ? this.api.updateHsnSacRate(editingId, {
           description,
-          ratePercent: form.ratePercent,
           category: form.category,
         })
       : this.api.createHsnSacRate({
@@ -191,6 +253,7 @@ export class BillingSettingsComponent {
           description,
           ratePercent: form.ratePercent,
           category: form.category,
+          effectiveFrom: form.effectiveFrom,
         });
 
     request$.subscribe({
@@ -231,6 +294,105 @@ export class BillingSettingsComponent {
     });
   }
 
+  openAddVersionModal(rate: HsnSacTaxRate): void {
+    this.versionTargetId.set(rate.id);
+    this.versionTargetCode.set(rate.code);
+    this.editingVersionId.set(null);
+    this.versionForm.set(emptyVersionForm(rate.ratePercent));
+    this.versionError.set(null);
+    this.showVersionModal.set(true);
+  }
+
+  openEditVersionModal(
+    rate: HsnSacTaxRate,
+    version: HsnSacOverrideVersion,
+  ): void {
+    this.versionTargetId.set(rate.id);
+    this.versionTargetCode.set(rate.code);
+    this.editingVersionId.set(version.id);
+    this.versionForm.set({
+      ratePercent: version.ratePercent,
+      effectiveFrom: version.effectiveFrom,
+    });
+    this.versionError.set(null);
+    this.showVersionModal.set(true);
+  }
+
+  submitVersion(): void {
+    const targetId = this.versionTargetId();
+    const form = this.versionForm();
+    if (
+      !targetId ||
+      !form.effectiveFrom ||
+      form.ratePercent === null ||
+      form.ratePercent === undefined ||
+      form.ratePercent < 0 ||
+      form.ratePercent > 100
+    ) {
+      return;
+    }
+
+    this.versionSaving.set(true);
+    this.versionError.set(null);
+    const editingVersionId = this.editingVersionId();
+    const request$ = editingVersionId
+      ? this.api.updateHsnSacRateVersion(targetId, editingVersionId, {
+          ratePercent: form.ratePercent,
+          effectiveFrom: form.effectiveFrom,
+        })
+      : this.api.addHsnSacRateVersion(targetId, {
+          ratePercent: form.ratePercent,
+          effectiveFrom: form.effectiveFrom,
+        });
+
+    request$.subscribe({
+      next: () => {
+        this.versionSaving.set(false);
+        this.showVersionModal.set(false);
+        this.loadRates();
+        if (this.showHistoryModal()) {
+          this.loadHistory(targetId);
+        }
+        this.messageService.add({
+          severity: 'success',
+          summary: editingVersionId ? 'Version updated' : 'Version added',
+          detail: `Effective ${form.effectiveFrom}`,
+        });
+      },
+      error: (err: ApiError) => {
+        this.versionSaving.set(false);
+        this.versionError.set(
+          err.message || 'Failed to save the rate version.',
+        );
+      },
+    });
+  }
+
+  openHistoryModal(rate: HsnSacTaxRate): void {
+    this.historyTargetId.set(rate.id);
+    this.history.set(null);
+    this.showHistoryModal.set(true);
+    this.loadHistory(rate.id);
+  }
+
+  loadHistory(id: string): void {
+    this.historyLoading.set(true);
+    this.api.getHsnSacRateHistory(id).subscribe({
+      next: (history) => {
+        this.history.set(history);
+        this.historyLoading.set(false);
+      },
+      error: () => {
+        this.historyLoading.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Could not load the rate history.',
+        });
+      },
+    });
+  }
+
   // --- GST Summary ---
 
   loadGstSummary(): void {
@@ -260,5 +422,44 @@ export class BillingSettingsComponent {
     this.gstFrom.set('');
     this.gstTo.set('');
     this.loadGstSummary();
+  }
+
+  exportGstCsv(): void {
+    this.exportGstSummary(this.exportingGstCsv, 'gst-summary.csv', (params) =>
+      this.api.exportGstSummaryCsv(params),
+    );
+  }
+
+  exportGstExcel(): void {
+    this.exportGstSummary(
+      this.exportingGstExcel,
+      'gst-summary.xlsx',
+      (params) => this.api.exportGstSummaryExcel(params),
+    );
+  }
+
+  private exportGstSummary(
+    loading: WritableSignal<boolean>,
+    filename: string,
+    exportFn: (params: { from?: string; to?: string }) => Observable<Blob>,
+  ): void {
+    loading.set(true);
+    exportFn({
+      from: this.gstFrom() || undefined,
+      to: this.gstTo() || undefined,
+    }).subscribe({
+      next: (blob) => {
+        loading.set(false);
+        downloadBlob(blob, filename);
+      },
+      error: () => {
+        loading.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Export failed',
+          detail: 'Could not generate the GST summary export.',
+        });
+      },
+    });
   }
 }

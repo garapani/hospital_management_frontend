@@ -31,6 +31,7 @@ interface NewItemForm {
   reorderLevel: number | null;
   minimumStock: number | null;
   salePrice: number | null;
+  hsnSacCode: string;
 }
 
 const EMPTY_ITEM_FORM: NewItemForm = {
@@ -40,6 +41,7 @@ const EMPTY_ITEM_FORM: NewItemForm = {
   reorderLevel: null,
   minimumStock: null,
   salePrice: null,
+  hsnSacCode: '',
 };
 
 @Component({
@@ -65,7 +67,9 @@ export class InventoryItemList {
   private readonly inventoryApi = inject(InventoryApiService);
   private readonly messageService = inject(MessageService);
   readonly auth = inject(AuthService);
-  readonly canManageCatalog = this.auth.hasPermission('inventory.catalog.manage');
+  readonly canManageCatalog = this.auth.hasPermission(
+    'inventory.catalog.manage',
+  );
 
   readonly categories = signal<InventoryItemCategory[]>([]);
   readonly subCategories = signal<InventoryItemSubCategory[]>([]);
@@ -92,6 +96,7 @@ export class InventoryItemList {
   readonly subCategoryError = signal<string | null>(null);
 
   readonly showAddItemModal = signal(false);
+  readonly editingItemId = signal<string | null>(null);
   readonly itemForm = signal<NewItemForm>(EMPTY_ITEM_FORM);
   readonly itemSaving = signal(false);
   readonly itemError = signal<string | null>(null);
@@ -116,7 +121,11 @@ export class InventoryItemList {
           return this.inventoryApi.listSubCategories(categoryId).pipe(
             catchError(() => {
               this.subCategoriesLoading.set(false);
-              this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load sub-categories.' });
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'Could not load sub-categories.',
+              });
               return EMPTY;
             }),
           );
@@ -138,7 +147,11 @@ export class InventoryItemList {
           return this.inventoryApi.listItemsBySubCategory(subCategoryId).pipe(
             catchError(() => {
               this.itemsLoading.set(false);
-              this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load inventory items.' });
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'Could not load inventory items.',
+              });
               return EMPTY;
             }),
           );
@@ -160,7 +173,11 @@ export class InventoryItemList {
       },
       error: () => {
         this.categoriesLoading.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load categories.' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Could not load categories.',
+        });
       },
     });
   }
@@ -244,57 +261,104 @@ export class InventoryItemList {
     this.subCategorySaving.set(true);
     this.subCategoryError.set(null);
     this.inventoryApi
-      .createSubCategory({ categoryId, name, isConsumable: this.subCategoryIsConsumable() })
+      .createSubCategory({
+        categoryId,
+        name,
+        isConsumable: this.subCategoryIsConsumable(),
+      })
       .subscribe({
         next: (subCategory) => {
           this.subCategorySaving.set(false);
           this.showAddSubCategoryModal.set(false);
-          this.subCategories.update((subCategories) => [...subCategories, subCategory]);
+          this.subCategories.update((subCategories) => [
+            ...subCategories,
+            subCategory,
+          ]);
         },
         error: (err: ApiError) => {
           this.subCategorySaving.set(false);
-          this.subCategoryError.set(err.message || 'Failed to add the sub-category.');
+          this.subCategoryError.set(
+            err.message || 'Failed to add the sub-category.',
+          );
         },
       });
   }
 
   openAddItemModal(): void {
-    this.itemForm.set(EMPTY_ITEM_FORM);
+    this.editingItemId.set(null);
+    this.itemForm.set({ ...EMPTY_ITEM_FORM });
     this.itemError.set(null);
     this.showAddItemModal.set(true);
   }
 
-  submitAddItem(): void {
+  openEditItemModal(item: InventoryItem): void {
+    this.editingItemId.set(item.id);
+    this.itemForm.set({
+      name: item.name,
+      code: item.code,
+      unitOfMeasure: item.unitOfMeasure,
+      reorderLevel: item.reorderLevel ? Number(item.reorderLevel) : null,
+      minimumStock: item.minimumStock ? Number(item.minimumStock) : null,
+      salePrice: item.salePrice,
+      hsnSacCode: item.hsnSacCode ?? '',
+    });
+    this.itemError.set(null);
+    this.showAddItemModal.set(true);
+  }
+
+  submitItem(): void {
     const subCategoryId = this.selectedSubCategoryId();
+    const editingId = this.editingItemId();
     const form = this.itemForm();
     const name = form.name.trim();
     const code = form.code.trim();
     const unitOfMeasure = form.unitOfMeasure.trim();
-    if (!subCategoryId || !name || !code || !unitOfMeasure) {
+    if ((!subCategoryId && !editingId) || !name || !code || !unitOfMeasure) {
       return;
     }
+    const hsnSacCode = form.hsnSacCode.trim()
+      ? form.hsnSacCode.trim().toUpperCase()
+      : null;
     this.itemSaving.set(true);
     this.itemError.set(null);
-    this.inventoryApi
-      .createItem({
-        subCategoryId,
-        name,
-        code,
-        unitOfMeasure,
-        reorderLevel: form.reorderLevel ?? undefined,
-        minimumStock: form.minimumStock ?? undefined,
-        salePrice: form.salePrice ?? undefined,
-      })
-      .subscribe({
-        next: (item) => {
-          this.itemSaving.set(false);
-          this.showAddItemModal.set(false);
+    const request$ = editingId
+      ? this.inventoryApi.updateItem(editingId, {
+          name,
+          code,
+          unitOfMeasure,
+          reorderLevel: form.reorderLevel ?? undefined,
+          minimumStock: form.minimumStock ?? undefined,
+          salePrice: form.salePrice ?? undefined,
+          hsnSacCode,
+        })
+      : this.inventoryApi.createItem({
+          subCategoryId: subCategoryId as string,
+          name,
+          code,
+          unitOfMeasure,
+          reorderLevel: form.reorderLevel ?? undefined,
+          minimumStock: form.minimumStock ?? undefined,
+          salePrice: form.salePrice ?? undefined,
+          hsnSacCode,
+        });
+    request$.subscribe({
+      next: (item) => {
+        this.itemSaving.set(false);
+        this.showAddItemModal.set(false);
+        if (editingId) {
+          this.items.update((items) =>
+            items.map((existing) =>
+              existing.id === editingId ? item : existing,
+            ),
+          );
+        } else {
           this.items.update((items) => [...items, item]);
-        },
-        error: (err: ApiError) => {
-          this.itemSaving.set(false);
-          this.itemError.set(err.message || 'Failed to add the item.');
-        },
-      });
+        }
+      },
+      error: (err: ApiError) => {
+        this.itemSaving.set(false);
+        this.itemError.set(err.message || 'Failed to add the item.');
+      },
+    });
   }
 }

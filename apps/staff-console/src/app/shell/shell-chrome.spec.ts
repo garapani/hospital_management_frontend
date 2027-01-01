@@ -16,7 +16,15 @@ import { ShellChrome, resolvePageTitle } from './shell-chrome.js';
 class DummyRouteComponent {}
 
 describe('ShellChrome user menu', () => {
-  function setup(options: { changePassword?: unknown; displayName?: string; roles?: string[]; isPlatformAdmin?: boolean; hasPermission?: (p: string) => boolean } = {}) {
+  function setup(
+    options: {
+      changePassword?: unknown;
+      displayName?: string;
+      roles?: string[];
+      isPlatformAdmin?: boolean;
+      hasPermission?: (p: string) => boolean;
+    } = {},
+  ) {
     const authService = {
       isPlatformAdmin: () => options.isPlatformAdmin ?? false,
       hasPermission: options.hasPermission ?? (() => false),
@@ -53,7 +61,11 @@ describe('ShellChrome user menu', () => {
       imports: [ShellChrome],
       providers: [
         provideRouter([
-          { path: 'custom-titled', title: 'Custom Route Title', component: DummyRouteComponent },
+          {
+            path: 'custom-titled',
+            title: 'Custom Route Title',
+            component: DummyRouteComponent,
+          },
           { path: 'untitled', component: DummyRouteComponent },
         ]),
         provideHttpClient(),
@@ -66,7 +78,17 @@ describe('ShellChrome user menu', () => {
         // ShellChrome mounts <hms-global-search> (Ctrl+K patient search) unconditionally — needs
         // a mock here so its constructor injection succeeds, same as every other API service
         // this spec already fakes rather than wiring real HttpClient/API_BASE_URL/TENANT_ID.
-        { provide: PatientsApiService, useValue: { search: jest.fn().mockReturnValue(of({ data: [], meta: { total: 0, page: 1, limit: 8, totalPages: 0 } })) } },
+        {
+          provide: PatientsApiService,
+          useValue: {
+            search: jest.fn().mockReturnValue(
+              of({
+                data: [],
+                meta: { total: 0, page: 1, limit: 8, totalPages: 0 },
+              }),
+            ),
+          },
+        },
       ],
     });
 
@@ -114,10 +136,14 @@ describe('ShellChrome user menu', () => {
   });
 
   it('shows every assigned role in the header, not just the first, for a multi-role account', () => {
-    const { fixture } = setup({ roles: ['Receptionist / Front Desk', 'Nurse'] });
+    const { fixture } = setup({
+      roles: ['Receptionist / Front Desk', 'Nurse'],
+    });
     openUserMenu(fixture);
 
-    expect(fixture.componentInstance.roleLabel()).toBe('Receptionist / Front Desk, Nurse');
+    expect(fixture.componentInstance.roleLabel()).toBe(
+      'Receptionist / Front Desk, Nurse',
+    );
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Receptionist / Front Desk, Nurse');
   });
@@ -134,19 +160,28 @@ describe('ShellChrome user menu', () => {
     });
     fixture.componentInstance.submitPasswordChange();
 
-    expect(authService.changeOwnPassword).toHaveBeenCalledWith('old-pass', 'new-pass-123');
+    expect(authService.changeOwnPassword).toHaveBeenCalledWith(
+      'old-pass',
+      'new-pass-123',
+    );
     expect(fixture.componentInstance.showPasswordModal()).toBe(false);
     expect(messageService.add).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'success', summary: 'Password changed' }),
+      expect.objectContaining({
+        severity: 'success',
+        summary: 'Password changed',
+      }),
     );
   });
 
   it('shows an inline error on a 400 (wrong current password)', () => {
     const { fixture, authService } = setup({
-      changePassword: throwError(() => ({
-        status: 400,
-        message: 'Current password is incorrect',
-      } as ApiError)),
+      changePassword: throwError(
+        () =>
+          ({
+            status: 400,
+            message: 'Current password is incorrect',
+          }) as ApiError,
+      ),
     });
     openUserMenu(fixture);
 
@@ -158,7 +193,9 @@ describe('ShellChrome user menu', () => {
     });
     fixture.componentInstance.submitPasswordChange();
 
-    expect(fixture.componentInstance.passwordError()).toBe('Current password is incorrect');
+    expect(fixture.componentInstance.passwordError()).toBe(
+      'Current password is incorrect',
+    );
     expect(fixture.componentInstance.showPasswordModal()).toBe(true);
     expect(authService.changeOwnPassword).toHaveBeenCalled();
   });
@@ -203,7 +240,9 @@ describe('ShellChrome user menu', () => {
     // A neutral, non-interactive spot inside the open dropdown panel — not the toggle button or
     // one of the menu's own action buttons, both of which have click handlers that would close (or
     // navigate away from) the menu themselves, making this assertion pass for the wrong reason.
-    const insideElement = (fixture.nativeElement as HTMLElement).querySelector('div.w-56.surface-panel') as HTMLElement;
+    const insideElement = (fixture.nativeElement as HTMLElement).querySelector(
+      'div.w-56.surface-panel',
+    ) as HTMLElement;
     insideElement.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
     expect(fixture.componentInstance.userMenuOpen()).toBe(true);
@@ -218,7 +257,9 @@ describe('ShellChrome user menu', () => {
     openUserMenu(fixture);
     expect(fixture.componentInstance.userMenuOpen()).toBe(true);
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
     fixture.detectChanges();
 
     expect(fixture.componentInstance.userMenuOpen()).toBe(false);
@@ -239,10 +280,18 @@ describe('ShellChrome user menu', () => {
   it('maps each notification type to a distinct icon/colour', () => {
     const { fixture } = setup();
 
-    expect(fixture.componentInstance.notificationIconClass('info')).toContain('pi-info-circle');
-    expect(fixture.componentInstance.notificationIconClass('warning')).toContain('pi-exclamation-triangle');
-    expect(fixture.componentInstance.notificationIconClass('error')).toContain('pi-times-circle');
-    expect(fixture.componentInstance.notificationIconClass('success')).toContain('pi-check-circle');
+    expect(fixture.componentInstance.notificationIconClass('info')).toContain(
+      'pi-info-circle',
+    );
+    expect(
+      fixture.componentInstance.notificationIconClass('warning'),
+    ).toContain('pi-exclamation-triangle');
+    expect(fixture.componentInstance.notificationIconClass('error')).toContain(
+      'pi-times-circle',
+    );
+    expect(
+      fixture.componentInstance.notificationIconClass('success'),
+    ).toContain('pi-check-circle');
   });
 
   describe('resolvePageTitle', () => {
@@ -255,6 +304,7 @@ describe('ShellChrome user menu', () => {
       expect(resolvePageTitle('/accounting')).toBe('Accounting');
       expect(resolvePageTitle('/admissions/ward-board')).toBe('Ward Board');
       expect(resolvePageTitle('/platform/tenants')).toBe('Tenants');
+      expect(resolvePageTitle('/platform/gst-catalog')).toBe('HSN/SAC Catalog');
     });
 
     it('updates pageTitle from the deepest active route snapshot.title on NavigationEnd and falls back to Dashboard', async () => {
@@ -271,15 +321,25 @@ describe('ShellChrome user menu', () => {
     });
 
     it('resolves parameterized detail routes correctly', () => {
-      expect(resolvePageTitle('/clinical/patients/pat-123')).toBe('Patient Details');
-      expect(resolvePageTitle('/clinical/appointments/appt-456')).toBe('Appointment Details');
-      expect(resolvePageTitle('/billing/invoices/inv-789')).toBe('Invoice Details');
+      expect(resolvePageTitle('/clinical/patients/pat-123')).toBe(
+        'Patient Details',
+      );
+      expect(resolvePageTitle('/clinical/appointments/appt-456')).toBe(
+        'Appointment Details',
+      );
+      expect(resolvePageTitle('/billing/invoices/inv-789')).toBe(
+        'Invoice Details',
+      );
       expect(resolvePageTitle('/platform/tenants/demo')).toBe('Tenant Details');
     });
 
     it('ignores query parameters and trailing slashes', () => {
-      expect(resolvePageTitle('/clinical/patients?q=John')).toBe('Patients (PMI)');
-      expect(resolvePageTitle('/clinical/appointments/?date=2026-09-03#section')).toBe('Appointments');
+      expect(resolvePageTitle('/clinical/patients?q=John')).toBe(
+        'Patients (PMI)',
+      );
+      expect(
+        resolvePageTitle('/clinical/appointments/?date=2026-09-03#section'),
+      ).toBe('Appointments');
     });
   });
 
@@ -289,7 +349,9 @@ describe('ShellChrome user menu', () => {
         isPlatformAdmin: false,
         hasPermission: (perm) => perm === 'patients.read',
       });
-      const searchBtn = (fixture.nativeElement as HTMLElement).querySelector('button[aria-label="Search patients"]');
+      const searchBtn = (fixture.nativeElement as HTMLElement).querySelector(
+        'button[aria-label="Search patients"]',
+      );
       expect(searchBtn).toBeTruthy();
     });
 
@@ -298,9 +360,10 @@ describe('ShellChrome user menu', () => {
         isPlatformAdmin: true,
         hasPermission: (perm) => perm === 'patients.read',
       });
-      const searchBtn = (fixture.nativeElement as HTMLElement).querySelector('button[aria-label="Search patients"]');
+      const searchBtn = (fixture.nativeElement as HTMLElement).querySelector(
+        'button[aria-label="Search patients"]',
+      );
       expect(searchBtn).toBeNull();
     });
   });
 });
-

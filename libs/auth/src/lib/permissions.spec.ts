@@ -4,8 +4,16 @@ describe('Permissions', () => {
   it('defines all expected permission constants', () => {
     expect(Permissions.TENANTS_MANAGE).toBe('system-admin.tenants.manage');
     expect(Permissions.BILLING_MANAGE).toBe('billing.manage');
+    expect(Permissions.BILLING_GST_CATALOG_MANAGE).toBe(
+      'billing.gst-catalog.manage',
+    );
+    expect(Permissions.BILLING_GST_OVERRIDE_MANAGE).toBe(
+      'billing.gst-override.manage',
+    );
     expect(Permissions.MASTER_DATA_MANAGE).toBe('master-data.manage');
-    expect(Permissions.IDENTITY_ACCOUNTS_MANAGE).toBe('identity.accounts.manage');
+    expect(Permissions.IDENTITY_ACCOUNTS_MANAGE).toBe(
+      'identity.accounts.manage',
+    );
     expect(Permissions.REPORTING_READ).toBe('reporting.read');
     expect(Permissions.PATIENTS_READ).toBe('patients.read');
     expect(Permissions.TRIAGE_READ).toBe('triage.read');
@@ -15,7 +23,8 @@ describe('Permissions', () => {
 
   it('exports a type-safe Permission type', () => {
     // This test verifies the type is exported correctly
-    const validPermission: typeof Permissions.TENANTS_MANAGE = Permissions.TENANTS_MANAGE;
+    const validPermission: typeof Permissions.TENANTS_MANAGE =
+      Permissions.TENANTS_MANAGE;
     expect(validPermission).toBe('system-admin.tenants.manage');
   });
 });

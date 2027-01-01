@@ -1,0 +1,516 @@
+<div class="h-full flex flex-col gap-6">
+  <div>
+    <h1 class="page-title">HSN/SAC Catalog</h1>
+    <p class="text-sm text-slate-500 mt-1">
+      Manage the platform-global HSN/SAC catalog and its effective-dated GST
+      rates. Tenants use this catalog unless they configure their own override;
+      past rate versions are kept as immutable history.
+    </p>
+  </div>
+
+  <div
+    class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3"
+  >
+    <label for="gstEffectiveOn" class="flex flex-col gap-2">
+      <span class="text-xs font-semibold text-slate-600"
+        >Effective on (India date)</span
+      >
+      <input
+        id="gstEffectiveOn"
+        pInputText
+        type="date"
+        [ngModel]="asOfDate()"
+        (ngModelChange)="asOfDate.set($event)"
+        class="w-44"
+      />
+    </label>
+    <p-button
+      label="Apply"
+      size="small"
+      (onClick)="applyEffectiveOn()"
+    ></p-button>
+    @if (asOfDate()) {
+    <p-button
+      label="Reset"
+      size="small"
+      severity="secondary"
+      [text]="true"
+      (onClick)="resetEffectiveOn()"
+    ></p-button>
+    }
+    <p class="text-xs text-slate-500 pb-1">
+      Defaults to today's India business date; pick a future date to preview
+      scheduled rates.
+    </p>
+    @if (canManage) {
+    <div class="ml-auto">
+      <p-button
+        label="Add HSN/SAC"
+        icon="pi pi-plus"
+        size="small"
+        (onClick)="openCreateEntryModal()"
+      ></p-button>
+    </div>
+    }
+  </div>
+
+  <div
+    class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4"
+  >
+    <p-table
+      [value]="entries()"
+      [loading]="loading()"
+      [rowHover]="true"
+      dataKey="id"
+      styleClass="p-datatable-sm p-datatable-gridlines"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="table-header-cell">Code</th>
+          <th class="table-header-cell">Category</th>
+          <th class="table-header-cell">Description</th>
+          <th class="table-header-cell text-right">Effective Rate %</th>
+          <th class="table-header-cell">Effective From</th>
+          <th class="table-header-cell">Status</th>
+          @if (canManage) {
+          <th class="table-header-cell w-64">Actions</th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-entry>
+        <tr>
+          <td class="font-mono font-semibold">{{ entry.code }}</td>
+          <td>
+            <p-tag
+              [value]="entry.category"
+              severity="info"
+              [rounded]="true"
+            ></p-tag>
+          </td>
+          <td>{{ entry.description }}</td>
+          <td class="text-right font-mono">
+            @if (entry.effectiveRatePercent !== null) { {{
+            entry.effectiveRatePercent | number: '1.2-2' }}% } @else {
+            <span class="text-slate-400">Not scheduled</span>
+            }
+          </td>
+          <td class="font-mono text-xs">{{ entry.effectiveFrom || '-' }}</td>
+          <td>
+            <p-tag
+              [value]="entry.isActive ? 'Active' : 'Inactive'"
+              [severity]="entry.isActive ? 'success' : 'secondary'"
+              [rounded]="true"
+            ></p-tag>
+          </td>
+          @if (canManage) {
+          <td>
+            <div class="flex flex-wrap gap-1">
+              <p-button
+                label="Edit"
+                [text]="true"
+                size="small"
+                (onClick)="openEditEntryModal(entry)"
+              ></p-button>
+              <p-button
+                label="New Version"
+                [text]="true"
+                size="small"
+                (onClick)="openAddVersionModal(entry)"
+              ></p-button>
+              <p-button
+                label="History"
+                [text]="true"
+                size="small"
+                (onClick)="openHistoryModal(entry)"
+              ></p-button>
+              <p-button
+                [label]="entry.isActive ? 'Deactivate' : 'Activate'"
+                [text]="true"
+                size="small"
+                [disabled]="togglingEntryId() !== null"
+                (onClick)="toggleEntryActive(entry)"
+              ></p-button>
+            </div>
+          </td>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td
+            [attr.colspan]="canManage ? 7 : 6"
+            class="text-center p-8 text-slate-500"
+          >
+            @if (canManage) { No HSN/SAC codes in the global catalog yet. Add
+            the first code to populate it. } @else { No HSN/SAC codes in the
+            global catalog yet. }
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<!-- Add / Edit Catalog Entry Dialog -->
+<p-dialog
+  [header]="editingEntryId() ? 'Edit HSN/SAC Catalog Entry' : 'Add HSN/SAC Catalog Entry'"
+  [(visible)]="showEntryModal"
+  [modal]="true"
+  [closable]="!entrySaving()"
+  [closeOnEscape]="!entrySaving()"
+  [style]="{ width: '460px' }"
+  styleClass="surface-modal"
+>
+  <div class="flex flex-col gap-4 py-4">
+    @if (entryError()) {
+    <div
+      role="alert"
+      class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2"
+    >
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ entryError() }}
+    </div>
+    }
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="catalogCode" class="text-sm font-medium text-slate-700"
+          >Code</label
+        >
+        <input
+          id="catalogCode"
+          pInputText
+          [ngModel]="entryForm().code"
+          (ngModelChange)="entryForm.set({ ...entryForm(), code: $event })"
+          [disabled]="!!editingEntryId()"
+          maxlength="20"
+          placeholder="e.g. 30049099"
+          class="w-full font-mono uppercase"
+        />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="catalogCategory" class="text-sm font-medium text-slate-700"
+          >Category</label
+        >
+        <p-select
+          inputId="catalogCategory"
+          [options]="categoryOptions"
+          [ngModel]="entryForm().category"
+          (ngModelChange)="entryForm.set({ ...entryForm(), category: $event })"
+          styleClass="w-full"
+          [appendTo]="'body'"
+        ></p-select>
+      </div>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="catalogDescription" class="text-sm font-medium text-slate-700"
+        >Description</label
+      >
+      <input
+        id="catalogDescription"
+        pInputText
+        [ngModel]="entryForm().description"
+        (ngModelChange)="entryForm.set({ ...entryForm(), description: $event })"
+        placeholder="e.g. Medicaments"
+        class="w-full"
+      />
+    </div>
+    @if (!editingEntryId()) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label
+          for="catalogRatePercent"
+          class="text-sm font-medium text-slate-700"
+          >GST Rate (%)</label
+        >
+        <p-inputNumber
+          inputId="catalogRatePercent"
+          [ngModel]="entryForm().ratePercent"
+          (ngModelChange)="entryForm.set({ ...entryForm(), ratePercent: $event ?? 0 })"
+          [min]="0"
+          [max]="100"
+          mode="decimal"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          styleClass="w-full"
+        />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label
+          for="catalogEffectiveFrom"
+          class="text-sm font-medium text-slate-700"
+          >Effective From</label
+        >
+        <input
+          id="catalogEffectiveFrom"
+          pInputText
+          type="date"
+          [ngModel]="entryForm().effectiveFrom"
+          (ngModelChange)="entryForm.set({ ...entryForm(), effectiveFrom: $event })"
+          class="w-full"
+        />
+      </div>
+    </div>
+    <p class="text-xs text-slate-500">
+      The first version may start on any date to establish a baseline; later
+      rate changes are today-or-future versions. Existing tenants' overrides are
+      unaffected.
+    </p>
+    } @else {
+    <p class="text-xs text-slate-500">
+      Editing changes the description, category, or active flag. To change the
+      rate, add a new effective-dated version from the History dialog — past
+      versions are immutable.
+    </p>
+    }
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button
+        label="Back"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showEntryModal.set(false)"
+      ></p-button>
+      <p-button
+        [label]="editingEntryId() ? 'Save Changes' : 'Add Code'"
+        [loading]="entrySaving()"
+        (onClick)="submitEntry()"
+        [disabled]="!entryForm().description.trim() || (!editingEntryId() && (!entryForm().code.trim() || !entryForm().effectiveFrom))"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Add / Edit Rate Version Dialog -->
+<p-dialog
+  [header]="(editingVersionId() ? 'Edit Rate Version — ' : 'Add Rate Version — ') + versionTargetCode()"
+  [(visible)]="showVersionModal"
+  [modal]="true"
+  [closable]="!versionSaving()"
+  [closeOnEscape]="!versionSaving()"
+  [style]="{ width: '420px' }"
+  styleClass="surface-modal"
+>
+  <div class="flex flex-col gap-4 py-4">
+    @if (versionError()) {
+    <div
+      role="alert"
+      class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2"
+    >
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ versionError() }}
+    </div>
+    }
+    <div class="flex flex-col gap-2">
+      <label for="catalogVersionRate" class="text-sm font-medium text-slate-700"
+        >GST Rate (%)</label
+      >
+      <p-inputNumber
+        inputId="catalogVersionRate"
+        [ngModel]="versionForm().ratePercent"
+        (ngModelChange)="versionForm.set({ ...versionForm(), ratePercent: $event ?? 0 })"
+        [min]="0"
+        [max]="100"
+        mode="decimal"
+        [minFractionDigits]="2"
+        [maxFractionDigits]="2"
+        styleClass="w-full"
+      />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label
+        for="catalogVersionEffectiveFrom"
+        class="text-sm font-medium text-slate-700"
+        >Effective From</label
+      >
+      <input
+        id="catalogVersionEffectiveFrom"
+        pInputText
+        type="date"
+        [ngModel]="versionForm().effectiveFrom"
+        (ngModelChange)="versionForm.set({ ...versionForm(), effectiveFrom: $event })"
+        class="w-full"
+      />
+    </div>
+    <p class="text-xs text-slate-500">
+      Versions effective today or later can be edited; a past version is
+      immutable history.
+    </p>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showVersionModal.set(false)"
+      ></p-button>
+      <p-button
+        [label]="editingVersionId() ? 'Save Version' : 'Add Version'"
+        [loading]="versionSaving()"
+        (onClick)="submitVersion()"
+        [disabled]="!versionForm().effectiveFrom"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Catalog History Dialog -->
+<p-dialog
+  header="HSN/SAC Catalog History"
+  [(visible)]="showHistoryModal"
+  [modal]="true"
+  [style]="{ width: '860px' }"
+  styleClass="surface-modal"
+>
+  <div class="flex flex-col gap-5 py-4">
+    @if (historyLoading()) {
+    <div
+      class="flex justify-center items-center py-8"
+      role="status"
+      aria-label="Loading catalog history"
+    >
+      <i
+        class="pi pi-spinner pi-spin text-3xl text-sky-500"
+        aria-hidden="true"
+      ></i>
+    </div>
+    } @else if (history(); as history) {
+    <div class="flex items-start justify-between gap-4 flex-wrap">
+      <div>
+        <p class="font-mono font-semibold text-slate-800">
+          {{ history.entry.code }}
+        </p>
+        <p class="text-sm text-slate-500">
+          {{ history.entry.description }} · {{ history.entry.category }} · {{
+          history.entry.isActive ? 'Active' : 'Inactive' }} · @if
+          (history.entry.effectiveRatePercent !== null) { current {{
+          history.entry.effectiveRatePercent | number: '1.2-2' }}% effective {{
+          history.entry.effectiveFrom }} } @else { no rate effective today }
+        </p>
+      </div>
+      @if (canManage) {
+      <p-button
+        label="Add Version"
+        icon="pi pi-plus"
+        size="small"
+        (onClick)="openAddVersionModal(history.entry)"
+      ></p-button>
+      }
+    </div>
+
+    <div>
+      <h3 class="text-sm font-semibold text-slate-700 mb-2">Rate versions</h3>
+      <p-table
+        [value]="history.versions"
+        [rowHover]="true"
+        styleClass="p-datatable-sm p-datatable-gridlines"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="table-header-cell">Effective From</th>
+            <th class="table-header-cell text-right">GST Rate %</th>
+            <th class="table-header-cell">Kind</th>
+            <th class="table-header-cell">Updated At</th>
+            @if (canManage) {
+            <th class="table-header-cell w-24">Actions</th>
+            }
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-version>
+          <tr>
+            <td class="font-mono text-xs">{{ version.effectiveFrom }}</td>
+            <td class="text-right font-mono">
+              {{ version.ratePercent | number: '1.2-2' }}%
+            </td>
+            <td>
+              <p-tag
+                [value]="version.editable ? 'Editable' : 'Historical'"
+                [severity]="version.editable ? 'info' : 'secondary'"
+                [rounded]="true"
+              ></p-tag>
+            </td>
+            <td class="font-mono text-xs">{{ version.updatedAt }}</td>
+            @if (canManage) {
+            <td>
+              @if (version.editable) {
+              <p-button
+                label="Edit"
+                [text]="true"
+                size="small"
+                (onClick)="openEditVersionModal(history.entry, version)"
+              ></p-button>
+              } @else {
+              <span class="text-xs text-slate-400">Immutable</span>
+              }
+            </td>
+            }
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td
+              [attr.colspan]="canManage ? 5 : 4"
+              class="text-center p-4 text-slate-500"
+            >
+              No rate versions recorded.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div>
+      <h3 class="text-sm font-semibold text-slate-700 mb-2">Audit trail</h3>
+      <p-table
+        [value]="history.auditTrail"
+        [rowHover]="true"
+        styleClass="p-datatable-sm p-datatable-gridlines"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="table-header-cell">Occurred At</th>
+            <th class="table-header-cell">Action</th>
+            <th class="table-header-cell">Version</th>
+            <th class="table-header-cell">Actor</th>
+            <th class="table-header-cell">After</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-record>
+          <tr>
+            <td class="font-mono text-xs">{{ record.occurredAt }}</td>
+            <td>{{ record.action }}</td>
+            <td class="font-mono text-xs">{{ record.versionId || '-' }}</td>
+            <td class="font-mono text-xs">
+              {{ record.actorAccountId || '-' }}
+            </td>
+            <td class="max-w-xs">
+              <code
+                class="block max-h-24 overflow-auto whitespace-pre-wrap text-[11px] text-slate-600"
+                >{{ record.after | json }}</code
+              >
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="5" class="text-center p-4 text-slate-500">
+              No audit records yet.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    }
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button
+        label="Close"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showHistoryModal.set(false)"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>

@@ -2,11 +2,14 @@
   <div>
     <h1 class="page-title">Billing Settings</h1>
     <p class="text-sm text-slate-500 mt-1">
-      Manage GSTIN, hospital legal name, HSN/SAC tax rate catalog, and GST summary reports.
+      Manage GSTIN, hospital legal name, default GST rate, tenant HSN/SAC rate
+      overrides, and GST summary reports.
     </p>
   </div>
 
-  <div class="surface-panel rounded-xl border border-slate-200 shadow-sm bg-white overflow-hidden">
+  <div
+    class="surface-panel rounded-xl border border-slate-200 shadow-sm bg-white overflow-hidden"
+  >
     <p-tabs value="0">
       <p-tablist>
         <p-tab value="0">General</p-tab>
@@ -21,72 +24,121 @@
         <p-tabpanel value="0">
           <div class="p-8">
             @if (loading()) {
-              <div class="flex justify-center items-center py-12" role="status" aria-label="Loading billing settings">
-                <i class="pi pi-spinner pi-spin text-4xl text-sky-500" aria-hidden="true"></i>
-              </div>
+            <div
+              class="flex justify-center items-center py-12"
+              role="status"
+              aria-label="Loading billing settings"
+            >
+              <i
+                class="pi pi-spinner pi-spin text-4xl text-sky-500"
+                aria-hidden="true"
+              ></i>
+            </div>
             } @else {
-              <div class="flex flex-col gap-6">
+            <div class="flex flex-col gap-6">
+              <div class="flex flex-col gap-2">
+                <label
+                  for="hospitalLegalName"
+                  class="font-medium text-slate-700"
+                  >Hospital Legal Name</label
+                >
+                <input
+                  id="hospitalLegalName"
+                  pInputText
+                  [ngModel]="settingsForm().hospitalLegalName"
+                  (ngModelChange)="settingsForm.set({ ...settingsForm(), hospitalLegalName: $event })"
+                  class="w-full"
+                  placeholder="e.g. NextGen Hospital PVT LTD"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div class="flex flex-col gap-2">
-                  <label for="hospitalLegalName" class="font-medium text-slate-700">Hospital Legal Name</label>
+                  <label for="gstin" class="font-medium text-slate-700"
+                    >GSTIN</label
+                  >
                   <input
-                    id="hospitalLegalName"
+                    id="gstin"
                     pInputText
-                    [ngModel]="settingsForm().hospitalLegalName"
-                    (ngModelChange)="settingsForm.set({ ...settingsForm(), hospitalLegalName: $event })"
-                    class="w-full"
-                    placeholder="e.g. NextGen Hospital PVT LTD"
+                    [ngModel]="settingsForm().gstin"
+                    (ngModelChange)="settingsForm.set({ ...settingsForm(), gstin: $event })"
+                    class="w-full uppercase"
+                    placeholder="e.g. 29ABCDE1234F1Z5"
                   />
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div class="flex flex-col gap-2">
-                    <label for="gstin" class="font-medium text-slate-700">GSTIN</label>
-                    <input
-                      id="gstin"
-                      pInputText
-                      [ngModel]="settingsForm().gstin"
-                      (ngModelChange)="settingsForm.set({ ...settingsForm(), gstin: $event })"
-                      class="w-full uppercase"
-                      placeholder="e.g. 29ABCDE1234F1Z5"
-                    />
-                  </div>
-
-                  <div class="flex flex-col gap-2">
-                    <label for="stateCode" class="font-medium text-slate-700">State Code</label>
-                    <input
-                      id="stateCode"
-                      pInputText
-                      [ngModel]="settingsForm().stateCode"
-                      (ngModelChange)="settingsForm.set({ ...settingsForm(), stateCode: $event })"
-                      class="w-full"
-                      placeholder="e.g. 29"
-                    />
-                  </div>
-                </div>
-
-                <div class="flex justify-end mt-4">
-                  <p-button
-                    label="Save Settings"
-                    icon="pi pi-save"
-                    [loading]="saving()"
-                    (onClick)="save()"
-                    [disabled]="!settingsForm().hospitalLegalName || !settingsForm().gstin || !settingsForm().stateCode"
-                  ></p-button>
+                <div class="flex flex-col gap-2">
+                  <label for="stateCode" class="font-medium text-slate-700"
+                    >State Code</label
+                  >
+                  <input
+                    id="stateCode"
+                    pInputText
+                    [ngModel]="settingsForm().stateCode"
+                    (ngModelChange)="settingsForm.set({ ...settingsForm(), stateCode: $event })"
+                    class="w-full"
+                    placeholder="e.g. 29"
+                  />
                 </div>
               </div>
+
+              <div class="flex flex-col gap-2 max-w-xs">
+                <label
+                  for="defaultTaxPercent"
+                  class="font-medium text-slate-700"
+                  >Default GST Rate (%)</label
+                >
+                <p-inputNumber
+                  inputId="defaultTaxPercent"
+                  [ngModel]="settingsForm().defaultTaxPercent"
+                  (ngModelChange)="settingsForm.set({ ...settingsForm(), defaultTaxPercent: $event ?? 0 })"
+                  [min]="0"
+                  [max]="100"
+                  mode="decimal"
+                  [minFractionDigits]="2"
+                  [maxFractionDigits]="2"
+                  styleClass="w-full"
+                />
+                <p class="text-xs text-slate-500">
+                  Fallback GST rate for auto-captured lab, radiology, and
+                  pharmacy lines when the item has no HSN/SAC code or no
+                  matching effective rate (0 = exempt).
+                </p>
+              </div>
+
+              <div class="flex justify-end mt-4">
+                <p-button
+                  label="Save Settings"
+                  icon="pi pi-save"
+                  [loading]="saving()"
+                  (onClick)="save()"
+                  [disabled]="!settingsForm().hospitalLegalName || !settingsForm().gstin || !settingsForm().stateCode"
+                ></p-button>
+              </div>
+            </div>
             }
           </div>
         </p-tabpanel>
 
         @if (canReadBilling) {
-        <!-- HSN/SAC GST Rates Tab -->
+        <!-- HSN/SAC GST Rates Tab (tenant overrides) -->
         <p-tabpanel value="1">
           <div class="p-6 flex flex-col gap-4">
-            @if (canManageBilling) {
-            <div class="flex justify-end">
-              <p-button label="Add Rate" icon="pi pi-plus" size="small" (onClick)="openCreateRateModal()"></p-button>
+            <div class="flex items-start justify-between gap-4 flex-wrap">
+              <p class="text-sm text-slate-500 max-w-2xl">
+                Tenant rate overrides take precedence over the platform-global
+                HSN/SAC catalog for the effective date. Rate changes are
+                versioned; past versions are immutable history.
+              </p>
+              @if (canManageOverrides) {
+              <p-button
+                label="Add Rate"
+                icon="pi pi-plus"
+                size="small"
+                (onClick)="openCreateRateModal()"
+              ></p-button>
+              }
             </div>
-            }
 
             <p-table
               [value]="rates()"
@@ -101,18 +153,28 @@
                   <th class="table-header-cell">Category</th>
                   <th class="table-header-cell">Description</th>
                   <th class="table-header-cell text-right">GST Rate %</th>
+                  <th class="table-header-cell">Effective From</th>
                   <th class="table-header-cell">Status</th>
-                  @if (canManageBilling) {
-                  <th class="table-header-cell w-44">Actions</th>
+                  @if (canManageOverrides) {
+                  <th class="table-header-cell w-56">Actions</th>
                   }
                 </tr>
               </ng-template>
               <ng-template pTemplate="body" let-rate>
                 <tr>
                   <td class="font-mono font-semibold">{{ rate.code }}</td>
-                  <td><p-tag [value]="rate.category" severity="info" [rounded]="true"></p-tag></td>
+                  <td>
+                    <p-tag
+                      [value]="rate.category"
+                      severity="info"
+                      [rounded]="true"
+                    ></p-tag>
+                  </td>
                   <td>{{ rate.description }}</td>
-                  <td class="text-right font-mono">{{ rate.ratePercent | number: '1.2-2' }}%</td>
+                  <td class="text-right font-mono">
+                    {{ rate.ratePercent | number: '1.2-2' }}%
+                  </td>
+                  <td class="font-mono text-xs">{{ rate.effectiveFrom }}</td>
                   <td>
                     <p-tag
                       [value]="rate.isActive ? 'Active' : 'Inactive'"
@@ -120,23 +182,46 @@
                       [rounded]="true"
                     ></p-tag>
                   </td>
-                  @if (canManageBilling) {
-                  <td class="flex gap-2">
-                    <p-button label="Edit" [text]="true" size="small" (onClick)="openEditRateModal(rate)"></p-button>
-                    <p-button
-                      [label]="rate.isActive ? 'Deactivate' : 'Activate'"
-                      [text]="true"
-                      size="small"
-                      (onClick)="toggleRateActive(rate)"
-                    ></p-button>
+                  @if (canManageOverrides) {
+                  <td>
+                    <div class="flex flex-wrap gap-1">
+                      <p-button
+                        label="Edit"
+                        [text]="true"
+                        size="small"
+                        (onClick)="openEditRateModal(rate)"
+                      ></p-button>
+                      <p-button
+                        label="New Version"
+                        [text]="true"
+                        size="small"
+                        (onClick)="openAddVersionModal(rate)"
+                      ></p-button>
+                      <p-button
+                        label="History"
+                        [text]="true"
+                        size="small"
+                        (onClick)="openHistoryModal(rate)"
+                      ></p-button>
+                      <p-button
+                        [label]="rate.isActive ? 'Deactivate' : 'Activate'"
+                        [text]="true"
+                        size="small"
+                        (onClick)="toggleRateActive(rate)"
+                      ></p-button>
+                    </div>
                   </td>
                   }
                 </tr>
               </ng-template>
               <ng-template pTemplate="emptymessage">
                 <tr>
-                  <td [attr.colspan]="canManageBilling ? 6 : 5" class="py-8 text-center text-sm text-slate-500">
-                    No HSN/SAC tax rates configured yet.
+                  <td
+                    [attr.colspan]="canManageOverrides ? 7 : 6"
+                    class="py-8 text-center text-sm text-slate-500"
+                  >
+                    No tenant HSN/SAC rate overrides configured yet. Without an
+                    override, the platform-global catalog rate applies.
                   </td>
                 </tr>
               </ng-template>
@@ -170,10 +255,40 @@
                   class="w-44"
                 />
               </label>
-              <p-button label="Apply" size="small" (onClick)="loadGstSummary()"></p-button>
+              <p-button
+                label="Apply"
+                size="small"
+                (onClick)="loadGstSummary()"
+              ></p-button>
               @if (gstFrom() || gstTo()) {
-              <p-button label="Reset" severity="secondary" [text]="true" size="small" (onClick)="resetGstFilters()"></p-button>
+              <p-button
+                label="Reset"
+                severity="secondary"
+                [text]="true"
+                size="small"
+                (onClick)="resetGstFilters()"
+              ></p-button>
               }
+              <div class="ml-auto flex items-center gap-1">
+                <p-button
+                  label="CSV"
+                  size="small"
+                  [text]="true"
+                  icon="pi pi-download"
+                  [loading]="exportingGstCsv()"
+                  (onClick)="exportGstCsv()"
+                  ariaLabel="Export GST summary as CSV"
+                ></p-button>
+                <p-button
+                  label="Excel"
+                  size="small"
+                  [text]="true"
+                  icon="pi pi-download"
+                  [loading]="exportingGstExcel()"
+                  (onClick)="exportGstExcel()"
+                  ariaLabel="Export GST summary as XLSX"
+                ></p-button>
+              </div>
             </div>
 
             <p-table
@@ -191,39 +306,103 @@
                   <th class="table-header-cell text-right">SGST</th>
                   <th class="table-header-cell text-right">IGST</th>
                   <th class="table-header-cell text-right">Total Tax</th>
+                  <th class="table-header-cell text-right">Invoices</th>
                 </tr>
               </ng-template>
               <ng-template pTemplate="body" let-row>
                 <tr>
                   <td class="font-mono font-medium">{{ row.hsnSacCode }}</td>
-                  <td class="text-right font-mono">{{ row.taxPercent | number: '1.2-2' }}%</td>
-                  <td class="text-right font-mono">{{ row.taxableAmount | number: '1.2-2' }}</td>
-                  <td class="text-right font-mono">{{ row.cgstAmount | number: '1.2-2' }}</td>
-                  <td class="text-right font-mono">{{ row.sgstAmount | number: '1.2-2' }}</td>
-                  <td class="text-right font-mono">{{ row.igstAmount | number: '1.2-2' }}</td>
-                  <td class="text-right font-mono font-semibold">{{ row.totalTaxAmount | number: '1.2-2' }}</td>
+                  <td class="text-right font-mono">
+                    {{ row.taxPercent | number: '1.2-2' }}%
+                  </td>
+                  <td class="text-right font-mono">
+                    {{ row.taxableAmount | number: '1.2-2' }}
+                  </td>
+                  <td class="text-right font-mono">
+                    {{ row.cgstAmount | number: '1.2-2' }}
+                  </td>
+                  <td class="text-right font-mono">
+                    {{ row.sgstAmount | number: '1.2-2' }}
+                  </td>
+                  <td class="text-right font-mono">
+                    {{ row.igstAmount | number: '1.2-2' }}
+                  </td>
+                  <td class="text-right font-mono font-semibold">
+                    {{ row.totalTaxAmount | number: '1.2-2' }}
+                  </td>
+                  <td class="text-right font-mono">{{ row.invoiceCount }}</td>
                 </tr>
               </ng-template>
               <ng-template pTemplate="footer">
                 @if (gstSummary(); as summary) {
                 <tr class="font-semibold bg-slate-50">
                   <td colspan="2">Totals</td>
-                  <td class="text-right font-mono">{{ summary.totals.taxableAmount | number: '1.2-2' }}</td>
-                  <td class="text-right font-mono">{{ summary.totals.cgstAmount | number: '1.2-2' }}</td>
-                  <td class="text-right font-mono">{{ summary.totals.sgstAmount | number: '1.2-2' }}</td>
-                  <td class="text-right font-mono">{{ summary.totals.igstAmount | number: '1.2-2' }}</td>
-                  <td class="text-right font-mono">{{ summary.totals.totalTaxAmount | number: '1.2-2' }}</td>
+                  <td class="text-right font-mono">
+                    {{ summary.totals.taxableAmount | number: '1.2-2' }}
+                  </td>
+                  <td class="text-right font-mono">
+                    {{ summary.totals.cgstAmount | number: '1.2-2' }}
+                  </td>
+                  <td class="text-right font-mono">
+                    {{ summary.totals.sgstAmount | number: '1.2-2' }}
+                  </td>
+                  <td class="text-right font-mono">
+                    {{ summary.totals.igstAmount | number: '1.2-2' }}
+                  </td>
+                  <td class="text-right font-mono">
+                    {{ summary.totals.totalTaxAmount | number: '1.2-2' }}
+                  </td>
+                  <td class="text-right font-mono">-</td>
                 </tr>
                 }
               </ng-template>
               <ng-template pTemplate="emptymessage">
                 <tr>
-                  <td colspan="7" class="py-8 text-center text-sm text-slate-500">
+                  <td
+                    colspan="8"
+                    class="py-8 text-center text-sm text-slate-500"
+                  >
                     No taxable invoice data for the selected period.
                   </td>
                 </tr>
               </ng-template>
             </p-table>
+
+            @if (gstSummary(); as summary) {
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <p
+                class="text-xs font-semibold uppercase tracking-wide text-slate-500"
+              >
+                Invoice header totals (for reconciliation)
+              </p>
+              <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                <div>
+                  <span class="text-slate-500">Invoices</span>
+                  <p class="font-mono font-semibold">
+                    {{ summary.invoiceTotals.invoiceCount }}
+                  </p>
+                </div>
+                <div>
+                  <span class="text-slate-500">Taxable</span>
+                  <p class="font-mono font-semibold">
+                    {{ summary.invoiceTotals.taxableAmount | number: '1.2-2' }}
+                  </p>
+                </div>
+                <div>
+                  <span class="text-slate-500">Tax</span>
+                  <p class="font-mono font-semibold">
+                    {{ summary.invoiceTotals.taxAmount | number: '1.2-2' }}
+                  </p>
+                </div>
+                <div>
+                  <span class="text-slate-500">Total</span>
+                  <p class="font-mono font-semibold">
+                    {{ summary.invoiceTotals.totalAmount | number: '1.2-2' }}
+                  </p>
+                </div>
+              </div>
+            </div>
+            }
           </div>
         </p-tabpanel>
         }
@@ -242,14 +421,19 @@
 >
   <div class="flex flex-col gap-4 py-4">
     @if (rateError()) {
-    <div role="alert" class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+    <div
+      role="alert"
+      class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2"
+    >
       <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ rateError() }}
     </div>
     }
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div class="flex flex-col gap-2">
-        <label for="rateCode" class="text-sm font-medium text-slate-700">Code</label>
+        <label for="rateCode" class="text-sm font-medium text-slate-700"
+          >Code</label
+        >
         <input
           id="rateCode"
           pInputText
@@ -261,7 +445,9 @@
         />
       </div>
       <div class="flex flex-col gap-2">
-        <label for="rateCategory" class="text-sm font-medium text-slate-700">Category</label>
+        <label for="rateCategory" class="text-sm font-medium text-slate-700"
+          >Category</label
+        >
         <p-select
           inputId="rateCategory"
           [options]="categoryOptions"
@@ -273,7 +459,9 @@
       </div>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="rateDescription" class="text-sm font-medium text-slate-700">Description</label>
+      <label for="rateDescription" class="text-sm font-medium text-slate-700"
+        >Description</label
+      >
       <input
         id="rateDescription"
         pInputText
@@ -283,12 +471,97 @@
         class="w-full"
       />
     </div>
+    @if (!editingRateId()) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="ratePercent" class="text-sm font-medium text-slate-700"
+          >GST Rate (%)</label
+        >
+        <p-inputNumber
+          inputId="ratePercent"
+          [ngModel]="rateForm().ratePercent"
+          (ngModelChange)="rateForm.set({ ...rateForm(), ratePercent: $event ?? 0 })"
+          [min]="0"
+          [max]="100"
+          mode="decimal"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          styleClass="w-full"
+        />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label
+          for="rateEffectiveFrom"
+          class="text-sm font-medium text-slate-700"
+          >Effective From</label
+        >
+        <input
+          id="rateEffectiveFrom"
+          pInputText
+          type="date"
+          [ngModel]="rateForm().effectiveFrom"
+          (ngModelChange)="rateForm.set({ ...rateForm(), effectiveFrom: $event })"
+          class="w-full"
+        />
+      </div>
+    </div>
+    <p class="text-xs text-slate-500">
+      A new override is effective today unless a different date is chosen. Past
+      dates are allowed only when establishing the first version; later rate
+      changes are today-or-future versions.
+    </p>
+    } @else {
+    <p class="text-xs text-slate-500">
+      Edit the code's description or category here. To change the rate, add a
+      new effective-dated version from the History dialog — past versions are
+      immutable.
+    </p>
+    }
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showRateModal.set(false)"
+      ></p-button>
+      <p-button
+        [label]="editingRateId() ? 'Save Changes' : 'Add Rate'"
+        [loading]="rateSaving()"
+        (onClick)="submitRate()"
+        [disabled]="!rateForm().description.trim() || (!editingRateId() && (!rateForm().code.trim() || !rateForm().effectiveFrom))"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Add / Edit Rate Version Dialog -->
+<p-dialog
+  [header]="(editingVersionId() ? 'Edit Rate Version — ' : 'Add Rate Version — ') + versionTargetCode()"
+  [(visible)]="showVersionModal"
+  [modal]="true"
+  [style]="{ width: '420px' }"
+  styleClass="surface-modal"
+>
+  <div class="flex flex-col gap-4 py-4">
+    @if (versionError()) {
+    <div
+      role="alert"
+      class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2"
+    >
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ versionError() }}
+    </div>
+    }
     <div class="flex flex-col gap-2">
-      <label for="ratePercent" class="text-sm font-medium text-slate-700">GST Rate (%)</label>
+      <label for="versionRatePercent" class="text-sm font-medium text-slate-700"
+        >GST Rate (%)</label
+      >
       <p-inputNumber
-        inputId="ratePercent"
-        [ngModel]="rateForm().ratePercent"
-        (ngModelChange)="rateForm.set({ ...rateForm(), ratePercent: $event ?? 0 })"
+        inputId="versionRatePercent"
+        [ngModel]="versionForm().ratePercent"
+        (ngModelChange)="versionForm.set({ ...versionForm(), ratePercent: $event ?? 0 })"
         [min]="0"
         [max]="100"
         mode="decimal"
@@ -297,15 +570,198 @@
         styleClass="w-full"
       />
     </div>
+    <div class="flex flex-col gap-2">
+      <label
+        for="versionEffectiveFrom"
+        class="text-sm font-medium text-slate-700"
+        >Effective From</label
+      >
+      <input
+        id="versionEffectiveFrom"
+        pInputText
+        type="date"
+        [ngModel]="versionForm().effectiveFrom"
+        (ngModelChange)="versionForm.set({ ...versionForm(), effectiveFrom: $event })"
+        class="w-full"
+      />
+    </div>
+    <p class="text-xs text-slate-500">
+      Versions effective today or later can be edited; a past version is
+      immutable history.
+    </p>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showRateModal.set(false)"></p-button>
       <p-button
-        [label]="editingRateId() ? 'Save Changes' : 'Add Rate'"
-        [loading]="rateSaving()"
-        (onClick)="submitRate()"
-        [disabled]="(!editingRateId() && !rateForm().code.trim()) || !rateForm().description.trim()"
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showVersionModal.set(false)"
+      ></p-button>
+      <p-button
+        [label]="editingVersionId() ? 'Save Version' : 'Add Version'"
+        [loading]="versionSaving()"
+        (onClick)="submitVersion()"
+        [disabled]="!versionForm().effectiveFrom"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Override History Dialog -->
+<p-dialog
+  header="HSN/SAC Rate History"
+  [(visible)]="showHistoryModal"
+  [modal]="true"
+  [style]="{ width: '820px' }"
+  styleClass="surface-modal"
+>
+  <div class="flex flex-col gap-5 py-4">
+    @if (historyLoading()) {
+    <div
+      class="flex justify-center items-center py-8"
+      role="status"
+      aria-label="Loading rate history"
+    >
+      <i
+        class="pi pi-spinner pi-spin text-3xl text-sky-500"
+        aria-hidden="true"
+      ></i>
+    </div>
+    } @else if (history(); as history) {
+    <div class="flex items-start justify-between gap-4 flex-wrap">
+      <div>
+        <p class="font-mono font-semibold text-slate-800">
+          {{ history.entry.code }}
+        </p>
+        <p class="text-sm text-slate-500">
+          {{ history.entry.description }} · {{ history.entry.category }} · {{
+          history.entry.isActive ? 'Active' : 'Inactive' }} · current {{
+          history.entry.ratePercent | number: '1.2-2' }}% effective {{
+          history.entry.effectiveFrom }}
+        </p>
+      </div>
+      @if (canManageOverrides) {
+      <p-button
+        label="Add Version"
+        icon="pi pi-plus"
+        size="small"
+        (onClick)="openAddVersionModal(history.entry)"
+      ></p-button>
+      }
+    </div>
+
+    <div>
+      <h3 class="text-sm font-semibold text-slate-700 mb-2">Rate versions</h3>
+      <p-table
+        [value]="history.versions"
+        [rowHover]="true"
+        styleClass="p-datatable-sm p-datatable-gridlines"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="table-header-cell">Effective From</th>
+            <th class="table-header-cell text-right">GST Rate %</th>
+            <th class="table-header-cell">Kind</th>
+            <th class="table-header-cell">Updated At</th>
+            @if (canManageOverrides) {
+            <th class="table-header-cell w-24">Actions</th>
+            }
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-version>
+          <tr>
+            <td class="font-mono text-xs">{{ version.effectiveFrom }}</td>
+            <td class="text-right font-mono">
+              {{ version.ratePercent | number: '1.2-2' }}%
+            </td>
+            <td>
+              <p-tag
+                [value]="version.editable ? 'Editable' : 'Historical'"
+                [severity]="version.editable ? 'info' : 'secondary'"
+                [rounded]="true"
+              ></p-tag>
+            </td>
+            <td class="font-mono text-xs">{{ version.updatedAt }}</td>
+            @if (canManageOverrides) {
+            <td>
+              @if (version.editable) {
+              <p-button
+                label="Edit"
+                [text]="true"
+                size="small"
+                (onClick)="openEditVersionModal(history.entry, version)"
+              ></p-button>
+              } @else {
+              <span class="text-xs text-slate-400">Immutable</span>
+              }
+            </td>
+            }
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td
+              [attr.colspan]="canManageOverrides ? 5 : 4"
+              class="text-center p-4 text-slate-500"
+            >
+              No rate versions recorded.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div>
+      <h3 class="text-sm font-semibold text-slate-700 mb-2">Audit trail</h3>
+      <p-table
+        [value]="history.auditTrail"
+        [rowHover]="true"
+        styleClass="p-datatable-sm p-datatable-gridlines"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="table-header-cell">Occurred At</th>
+            <th class="table-header-cell">Action</th>
+            <th class="table-header-cell">Table</th>
+            <th class="table-header-cell">Actor</th>
+            <th class="table-header-cell">Changes</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-record>
+          <tr>
+            <td class="font-mono text-xs">{{ record.occurredAt }}</td>
+            <td>{{ record.action }}</td>
+            <td class="font-mono text-xs">{{ record.tableName }}</td>
+            <td class="font-mono text-xs">
+              {{ record.changedByAccountId || '-' }}
+            </td>
+            <td class="max-w-xs">
+              <code
+                class="block max-h-24 overflow-auto whitespace-pre-wrap text-[11px] text-slate-600"
+                >{{ record.diff | json }}</code
+              >
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="5" class="text-center p-4 text-slate-500">
+              No audit records yet.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    }
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button
+        label="Close"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showHistoryModal.set(false)"
       ></p-button>
     </div>
   </ng-template>

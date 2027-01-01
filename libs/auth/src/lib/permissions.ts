@@ -10,6 +10,8 @@ export const Permissions = {
   // Billing
   BILLING_MANAGE: 'billing.manage' as const,
   BILLING_READ: 'billing.read' as const,
+  BILLING_GST_CATALOG_MANAGE: 'billing.gst-catalog.manage' as const,
+  BILLING_GST_OVERRIDE_MANAGE: 'billing.gst-override.manage' as const,
 
   // Master Data
   MASTER_DATA_MANAGE: 'master-data.manage' as const,
