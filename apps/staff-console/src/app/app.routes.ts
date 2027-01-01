@@ -317,6 +317,22 @@ export const appRoutes: Route[] = [
         canActivate: [permissionGuard(Permissions.AUDIT_READ)],
       },
       {
+        path: 'privacy/data-subject-requests',
+        title: 'Data Subject Requests',
+        loadComponent: () =>
+          import('./privacy/data-subject-requests-list.js').then(
+            (m) => m.DataSubjectRequestsList,
+          ),
+        canActivate: [permissionGuard(Permissions.PRIVACY_READ)],
+      },
+      {
+        path: 'privacy/grievances',
+        title: 'Grievances',
+        loadComponent: () =>
+          import('./privacy/grievances-list.js').then((m) => m.GrievancesList),
+        canActivate: [permissionGuard(Permissions.PRIVACY_READ)],
+      },
+      {
         path: 'clinical/patients',
         title: 'Patients (PMI)',
         loadComponent: () =>

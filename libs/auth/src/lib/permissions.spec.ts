@@ -19,6 +19,8 @@ describe('Permissions', () => {
     expect(Permissions.TRIAGE_READ).toBe('triage.read');
     expect(Permissions.SSU_READ).toBe('ssu.read');
     expect(Permissions.SSU_MANAGE).toBe('ssu.manage');
+    expect(Permissions.PRIVACY_READ).toBe('privacy.read');
+    expect(Permissions.PRIVACY_MANAGE).toBe('privacy.manage');
   });
 
   it('exports a type-safe Permission type', () => {
@@ -38,6 +40,8 @@ describe('isValidPermission', () => {
     expect(isValidPermission(Permissions.REPORTING_READ)).toBe(true);
     expect(isValidPermission(Permissions.PATIENTS_READ)).toBe(true);
     expect(isValidPermission(Permissions.TRIAGE_READ)).toBe(true);
+    expect(isValidPermission(Permissions.PRIVACY_READ)).toBe(true);
+    expect(isValidPermission(Permissions.PRIVACY_MANAGE)).toBe(true);
   });
 
   it('returns false for invalid permission strings', () => {

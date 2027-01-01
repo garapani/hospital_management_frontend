@@ -305,6 +305,10 @@ describe('ShellChrome user menu', () => {
       expect(resolvePageTitle('/admissions/ward-board')).toBe('Ward Board');
       expect(resolvePageTitle('/platform/tenants')).toBe('Tenants');
       expect(resolvePageTitle('/platform/gst-catalog')).toBe('HSN/SAC Catalog');
+      expect(resolvePageTitle('/privacy/data-subject-requests')).toBe(
+        'Data Subject Requests',
+      );
+      expect(resolvePageTitle('/privacy/grievances')).toBe('Grievances');
     });
 
     it('updates pageTitle from the deepest active route snapshot.title on NavigationEnd and falls back to Dashboard', async () => {

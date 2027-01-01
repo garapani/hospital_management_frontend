@@ -48,3 +48,47 @@ describe('appRoutes billing-settings guard', () => {
     expect(result).not.toBe(true);
   });
 });
+
+describe('appRoutes privacy guards', () => {
+  function evaluate(path: string, permissions: string[]): unknown {
+    const route = findRoute(appRoutes, path);
+    const auth = {
+      hasPermission: (permission: string) => permissions.includes(permission),
+    } as unknown as AuthService;
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
+    });
+    const guard = route?.canActivate?.[0] as CanActivateFn | undefined;
+    if (!guard) {
+      throw new Error(`${path} route has no canActivate guard`);
+    }
+    return TestBed.runInInjectionContext(() => guard({} as never, {} as never));
+  }
+
+  it('allows privacy.read users to open data-subject requests and grievances', () => {
+    expect(evaluate('privacy/data-subject-requests', ['privacy.read'])).toBe(
+      true,
+    );
+    expect(evaluate('privacy/grievances', ['privacy.read'])).toBe(true);
+  });
+
+  it('allows privacy.manage users who also hold privacy.read', () => {
+    expect(
+      evaluate('privacy/data-subject-requests', [
+        'privacy.read',
+        'privacy.manage',
+      ]),
+    ).toBe(true);
+    expect(
+      evaluate('privacy/grievances', ['privacy.read', 'privacy.manage']),
+    ).toBe(true);
+  });
+
+  it('rejects users without privacy.read', () => {
+    expect(
+      evaluate('privacy/data-subject-requests', ['patients.read']),
+    ).not.toBe(true);
+    expect(evaluate('privacy/grievances', ['patients.read'])).not.toBe(true);
+  });
+});

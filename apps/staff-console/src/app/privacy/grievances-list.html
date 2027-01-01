@@ -1,0 +1,518 @@
+<div class="flex flex-col gap-6">
+  <div class="surface-panel p-6 flex flex-col gap-4">
+    <div
+      class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+    >
+      <div>
+        <h1 class="page-title">Grievances</h1>
+        <p class="page-subtitle">
+          Staff-mediated DPDP grievance intake. Records are retained as
+          compliance evidence; there is no delete action.
+        </p>
+      </div>
+      @if (canManage) {
+      <p-button
+        label="New Grievance"
+        icon="pi pi-plus"
+        styleClass="accent-bg rounded-lg border-none shadow-md px-6"
+        (onClick)="openCreateModal()"
+      ></p-button>
+      }
+    </div>
+
+    <div class="flex flex-wrap items-end gap-3">
+      <label for="grievanceStatusFilter" class="flex flex-col gap-2">
+        <span class="text-sm font-medium text-slate-700">Status</span>
+        <p-select
+          inputId="grievanceStatusFilter"
+          [options]="statusFilterOptions"
+          [ngModel]="statusFilter()"
+          (ngModelChange)="statusFilter.set($event); applyFilters()"
+          styleClass="w-48"
+          [appendTo]="'body'"
+        ></p-select>
+      </label>
+      <p-button
+        label="Filter"
+        (onClick)="applyFilters()"
+        styleClass="accent-bg rounded-lg border-none shadow-md px-6"
+      ></p-button>
+      @if (statusFilter()) {
+      <p-button
+        label="Reset"
+        size="small"
+        [text]="true"
+        severity="secondary"
+        (onClick)="resetFilters()"
+      ></p-button>
+      }
+    </div>
+  </div>
+
+  <div class="surface-panel overflow-hidden">
+    <p-table
+      [value]="grievances()"
+      [lazy]="true"
+      [lazyLoadOnInit]="false"
+      (onLazyLoad)="onLazyLoad($event)"
+      [paginator]="true"
+      [rows]="pageSize()"
+      [first]="firstRecord()"
+      [totalRecords]="totalRecords()"
+      [loading]="loading()"
+      dataKey="id"
+      styleClass="p-datatable-sm p-datatable-gridlines"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="table-header-cell">Patient</th>
+          <th class="table-header-cell">Subject</th>
+          <th class="table-header-cell">Requester</th>
+          <th class="table-header-cell">Status</th>
+          <th class="table-header-cell">Resolution</th>
+          <th class="table-header-cell">Created</th>
+          <th class="table-header-cell w-24">Actions</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-row>
+        <tr
+          class="hover:bg-slate-100 transition-colors"
+          [class]="'status-rail-' + statusSeverity(row.status)"
+        >
+          <td class="border-b border-slate-200">
+            <hms-entity-name
+              type="patient"
+              [id]="row.patientId"
+            ></hms-entity-name>
+          </td>
+          <td class="border-b border-slate-200 max-w-64">
+            <span class="block text-sm font-medium text-slate-800"
+              >{{ row.subject }}</span
+            >
+            <span class="block text-xs text-slate-500 whitespace-pre-line"
+              >{{ row.description }}</span
+            >
+          </td>
+          <td class="border-b border-slate-200">
+            <span class="block text-sm text-slate-700"
+              >{{ row.requesterName }}</span
+            >
+            @if (row.requesterRelationship || row.requesterContact) {
+            <span class="block text-xs text-slate-500">
+              {{ row.requesterRelationship || '' }}{{ row.requesterRelationship
+              && row.requesterContact ? ' · ' : '' }}{{ row.requesterContact ||
+              '' }}
+            </span>
+            }
+          </td>
+          <td class="border-b border-slate-200">
+            <p-tag
+              [value]="statusLabel(row.status)"
+              [severity]="statusSeverity(row.status)"
+              styleClass="rounded-full px-3"
+            ></p-tag>
+          </td>
+          <td class="border-b border-slate-200 max-w-56">
+            @if (row.resolution) {
+            <span class="block text-sm text-slate-700 whitespace-pre-line"
+              >{{ row.resolution }}</span
+            >
+            @if (row.resolvedAt) {
+            <span class="block text-xs text-slate-400"
+              >{{ row.resolvedAt | date: 'medium' }}</span
+            >
+            } } @else {
+            <span class="text-slate-400">—</span>
+            }
+          </td>
+          <td class="border-b border-slate-200 text-xs text-slate-500">
+            {{ row.createdAt | date: 'mediumDate' }}
+          </td>
+          <td class="border-b border-slate-200">
+            <p-button
+              [label]="canManage && canAdvance(row) ? 'Update' : 'View'"
+              [text]="true"
+              size="small"
+              (onClick)="openDetail(row)"
+            ></p-button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7" class="py-8 text-center text-sm text-slate-500">
+            No grievances found.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<!-- New grievance modal -->
+<p-dialog
+  header="New Grievance"
+  [(visible)]="showCreateModal"
+  [modal]="true"
+  [style]="{ width: '620px' }"
+  styleClass="surface-modal"
+  [draggable]="false"
+>
+  <div class="flex flex-col gap-4 py-2">
+    @if (createError()) {
+    <div
+      class="flex items-center gap-2 rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-700"
+    >
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ createError() }}
+    </div>
+    }
+
+    <div class="flex flex-col gap-2">
+      <label
+        for="grievancePatientSearch"
+        class="text-sm font-medium text-slate-700"
+        >Patient *</label
+      >
+      @if (selectedPatient(); as patient) {
+      <div
+        class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
+      >
+        <span class="text-sm text-slate-700">
+          {{ patient.firstName }} {{ patient.lastName }}
+          <span class="font-mono text-xs text-slate-500"
+            >({{ patient.patientNo }})</span
+          >
+        </span>
+        <p-button
+          label="Change"
+          [text]="true"
+          size="small"
+          (onClick)="clearSelectedPatient()"
+        ></p-button>
+      </div>
+      } @else {
+      <div class="flex gap-2">
+        <input
+          id="grievancePatientSearch"
+          pInputText
+          class="w-full"
+          placeholder="Search by name, phone, or patient number"
+          [ngModel]="patientSearchQuery()"
+          (ngModelChange)="patientSearchQuery.set($event)"
+          (keyup.enter)="searchPatients()"
+          autocomplete="off"
+        />
+        <p-button
+          label="Search"
+          size="small"
+          severity="secondary"
+          [loading]="patientSearching()"
+          (onClick)="searchPatients()"
+        ></p-button>
+      </div>
+      @if (patientResults().length > 0) {
+      <p-table
+        [value]="patientResults()"
+        dataKey="id"
+        styleClass="p-datatable-sm"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="table-header-cell">Patient No</th>
+            <th class="table-header-cell">Name</th>
+            <th class="table-header-cell">Phone</th>
+            <th class="table-header-cell"></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-patient>
+          <tr>
+            <td class="font-mono text-xs text-slate-600">
+              {{ patient.patientNo }}
+            </td>
+            <td class="text-sm font-medium text-slate-700">
+              {{ patient.firstName }} {{ patient.lastName }}
+            </td>
+            <td class="text-sm text-slate-600">
+              {{ patient.phoneNumber || '—' }}
+            </td>
+            <td class="text-right">
+              <p-button
+                label="Select"
+                size="small"
+                severity="secondary"
+                (onClick)="selectPatient(patient)"
+              ></p-button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+      } @else if (patientSearchQuery().trim() && !patientSearching()) {
+      <p class="text-xs text-slate-500">
+        No patients matched "{{ patientSearchQuery() }}".
+      </p>
+      } }
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="grievanceSubject" class="text-sm font-medium text-slate-700"
+        >Subject *</label
+      >
+      <input
+        id="grievanceSubject"
+        pInputText
+        class="w-full"
+        maxlength="200"
+        placeholder="Short summary of the grievance"
+        [ngModel]="createForm().subject"
+        (ngModelChange)="createForm.set({ ...createForm(), subject: $event })"
+      />
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label
+          for="grievanceRequesterName"
+          class="text-sm font-medium text-slate-700"
+          >Requester name *</label
+        >
+        <input
+          id="grievanceRequesterName"
+          pInputText
+          class="w-full"
+          placeholder="Patient or representative"
+          [ngModel]="createForm().requesterName"
+          (ngModelChange)="createForm.set({ ...createForm(), requesterName: $event })"
+        />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label
+          for="grievanceRequesterRelationship"
+          class="text-sm font-medium text-slate-700"
+          >Relationship to patient</label
+        >
+        <input
+          id="grievanceRequesterRelationship"
+          pInputText
+          class="w-full"
+          placeholder="e.g. Self, Spouse, Guardian"
+          [ngModel]="createForm().requesterRelationship"
+          (ngModelChange)="createForm.set({ ...createForm(), requesterRelationship: $event })"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label
+        for="grievanceRequesterContact"
+        class="text-sm font-medium text-slate-700"
+        >Follow-up contact</label
+      >
+      <input
+        id="grievanceRequesterContact"
+        pInputText
+        class="w-full"
+        placeholder="Phone or email"
+        [ngModel]="createForm().requesterContact"
+        (ngModelChange)="createForm.set({ ...createForm(), requesterContact: $event })"
+      />
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label
+        for="grievanceDescription"
+        class="text-sm font-medium text-slate-700"
+        >Details *</label
+      >
+      <textarea
+        id="grievanceDescription"
+        pTextarea
+        rows="4"
+        placeholder="Full details of the grievance"
+        [ngModel]="createForm().description"
+        (ngModelChange)="createForm.set({ ...createForm(), description: $event })"
+      ></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        [disabled]="createSaving()"
+        (onClick)="showCreateModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Record Grievance"
+        icon="pi pi-check"
+        [loading]="createSaving()"
+        [disabled]="!createForm().patientId || !createForm().subject || !createForm().description || !createForm().requesterName"
+        (onClick)="submitCreate()"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Detail / lifecycle modal -->
+<p-dialog
+  header="Grievance"
+  [(visible)]="showDetailModal"
+  [modal]="true"
+  [style]="{ width: '640px' }"
+  styleClass="surface-modal"
+  [draggable]="false"
+>
+  @if (selected(); as row) {
+  <div class="flex flex-col gap-4 py-2">
+    @if (detailError()) {
+    <div
+      class="flex items-center gap-2 rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-700"
+    >
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ detailError() }}
+    </div>
+    }
+
+    <div class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+      <div>
+        <span class="block text-xs font-semibold text-slate-500">Patient</span>
+        <hms-entity-name type="patient" [id]="row.patientId"></hms-entity-name>
+      </div>
+      <div>
+        <span class="block text-xs font-semibold text-slate-500">Status</span>
+        <p-tag
+          [value]="statusLabel(row.status)"
+          [severity]="statusSeverity(row.status)"
+          styleClass="rounded-full px-3"
+        ></p-tag>
+      </div>
+      <div>
+        <span class="block text-xs font-semibold text-slate-500">Created</span>
+        <span class="text-slate-700">{{ row.createdAt | date: 'medium' }}</span>
+      </div>
+      <div>
+        <span class="block text-xs font-semibold text-slate-500"
+          >Requester</span
+        >
+        <span class="text-slate-700">{{ row.requesterName }}</span>
+        @if (row.requesterRelationship || row.requesterContact) {
+        <span class="block text-xs text-slate-500">
+          {{ row.requesterRelationship || '' }}{{ row.requesterRelationship &&
+          row.requesterContact ? ' · ' : '' }}{{ row.requesterContact || '' }}
+        </span>
+        }
+      </div>
+      <div>
+        <span class="block text-xs font-semibold text-slate-500">Resolved</span>
+        @if (row.resolvedAt) {
+        <span class="text-slate-700"
+          >{{ row.resolvedAt | date: 'medium' }}</span
+        >
+        @if (row.resolvedBy) {
+        <span class="block text-xs text-slate-500"
+          >By {{ row.resolvedBy }}</span
+        >
+        } } @else {
+        <span class="text-slate-400">Not resolved yet</span>
+        }
+      </div>
+    </div>
+
+    <div>
+      <span class="block text-xs font-semibold text-slate-500">Subject</span>
+      <p class="mt-1 text-sm font-medium text-slate-800">{{ row.subject }}</p>
+    </div>
+
+    <div>
+      <span class="block text-xs font-semibold text-slate-500">Details</span>
+      <p
+        class="mt-1 whitespace-pre-line rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"
+      >
+        {{ row.description }}
+      </p>
+    </div>
+
+    @if (row.resolution) {
+    <div>
+      <span class="block text-xs font-semibold text-slate-500">Resolution</span>
+      <p
+        class="mt-1 whitespace-pre-line rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-slate-700"
+      >
+        {{ row.resolution }}
+      </p>
+    </div>
+    } @if (detailLoading()) {
+    <div
+      class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-500"
+    >
+      Loading grievance details…
+    </div>
+    } @else if (canManage && canAdvanceStatus()) {
+    <div class="flex flex-col gap-3 border-t border-slate-200 pt-4">
+      <h3 class="text-sm font-semibold text-slate-800">Update status</h3>
+      <div class="flex flex-col gap-2">
+        <label
+          for="grievanceDetailStatus"
+          class="text-xs font-semibold text-slate-600"
+          >Next status</label
+        >
+        <p-select
+          inputId="grievanceDetailStatus"
+          [options]="detailStatusOptions()"
+          [ngModel]="detailForm().status"
+          (ngModelChange)="setDetailStatus($event)"
+          styleClass="w-full"
+          [appendTo]="'body'"
+        ></p-select>
+      </div>
+      @if (requiresResolution()) {
+      <div class="flex flex-col gap-2">
+        <label
+          for="grievanceResolution"
+          class="text-xs font-semibold text-slate-600"
+          >Resolution *</label
+        >
+        <textarea
+          id="grievanceResolution"
+          pTextarea
+          rows="3"
+          placeholder="Outcome recorded when resolving or rejecting the grievance"
+          [ngModel]="detailForm().resolution"
+          (ngModelChange)="setDetailResolution($event)"
+        ></textarea>
+      </div>
+      }
+    </div>
+    } @else if (canManage) {
+    <p
+      class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500"
+    >
+      This grievance is in a terminal state and cannot be changed.
+    </p>
+    }
+  </div>
+  }
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button
+        label="Close"
+        severity="secondary"
+        [text]="true"
+        [disabled]="detailSaving()"
+        (onClick)="closeDetail()"
+      ></p-button>
+      @if (canManage && selected() && canAdvanceStatus()) {
+      <p-button
+        label="Save Update"
+        icon="pi pi-check"
+        [loading]="detailSaving()"
+        [disabled]="detailLoading() || !detailForm().status"
+        (onClick)="submitUpdate()"
+      ></p-button>
+      }
+    </div>
+  </ng-template>
+</p-dialog>

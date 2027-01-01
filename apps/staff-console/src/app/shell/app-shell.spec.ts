@@ -88,4 +88,23 @@ describe('AppShell', () => {
     const navText = compiled.querySelector('aside')?.textContent ?? '';
     expect(navText).not.toContain('Billing Settings');
   });
+
+  it('shows Data Subject Requests and Grievances for privacy.read users', async () => {
+    const { compiled } = await createShell(
+      ['Auditor/Compliance'],
+      ['privacy.read'],
+    );
+    const navText = compiled.querySelector('aside')?.textContent ?? '';
+    expect(navText).toContain('Administration');
+    expect(navText).toContain('Data Subject Requests');
+    expect(navText).toContain('Grievances');
+    expect(navText).not.toContain('Master Data');
+  });
+
+  it('hides privacy links when the user lacks privacy.read', async () => {
+    const { compiled } = await createShell([], ['patients.read']);
+    const navText = compiled.querySelector('aside')?.textContent ?? '';
+    expect(navText).not.toContain('Data Subject Requests');
+    expect(navText).not.toContain('Grievances');
+  });
 });

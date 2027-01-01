@@ -327,7 +327,7 @@
     } } @if (auth.hasPermission('identity.accounts.manage') ||
     auth.hasPermission('master-data.manage') ||
     auth.hasPermission('billing.read') || auth.hasPermission('reporting.read')
-    || auth.hasPermission('audit.read')) {
+    || auth.hasPermission('audit.read') || auth.hasPermission('privacy.read')) {
     <div class="nav-section-label">Administration</div>
     @if (auth.hasPermission('reporting.read')) {
     <a
@@ -379,6 +379,25 @@
     >
       <i class="pi pi-history text-base" aria-hidden="true"></i>
       Audit Trail
+    </a>
+    } @if (auth.hasPermission('privacy.read')) {
+    <a
+      routerLink="/privacy/data-subject-requests"
+      routerLinkActive="nav-item-active"
+      [routerLinkActiveOptions]="{ exact: false }"
+      class="nav-item"
+    >
+      <i class="pi pi-file-edit text-base" aria-hidden="true"></i>
+      Data Subject Requests
+    </a>
+    <a
+      routerLink="/privacy/grievances"
+      routerLinkActive="nav-item-active"
+      [routerLinkActiveOptions]="{ exact: false }"
+      class="nav-item"
+    >
+      <i class="pi pi-exclamation-circle text-base" aria-hidden="true"></i>
+      Grievances
     </a>
     } }
   </ng-container>

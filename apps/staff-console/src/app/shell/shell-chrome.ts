@@ -135,6 +135,9 @@ export function resolvePageTitle(url: string): string {
   if (cleanUrl === '/admin/users') return 'Staff Accounts';
   if (cleanUrl === '/admin/master-data') return 'Master Data';
   if (cleanUrl === '/admin/audit') return 'Audit Trail';
+  if (cleanUrl === '/privacy/data-subject-requests')
+    return 'Data Subject Requests';
+  if (cleanUrl === '/privacy/grievances') return 'Grievances';
   if (cleanUrl === '/clinical/patients') return 'Patients (PMI)';
   if (cleanUrl === '/clinical/triage') return 'Triage / ER';
   if (cleanUrl === '/clinical/vitals') return 'Vitals';

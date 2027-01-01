@@ -131,6 +131,10 @@ export const Permissions = {
   MARKETING_READ: 'marketing.read' as const,
   MARKETING_MANAGE: 'marketing.manage' as const,
   MARKETING_CREATE: 'marketing.create' as const,
+
+  // Privacy / DPDP
+  PRIVACY_READ: 'privacy.read' as const,
+  PRIVACY_MANAGE: 'privacy.manage' as const,
 } as const;
 
 export type Permission = (typeof Permissions)[keyof typeof Permissions];
