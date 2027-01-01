@@ -16,6 +16,8 @@ export interface PatientConsent {
   granted: boolean;
   grantedAt: string | null;
   withdrawnAt: string | null;
+  noticeVersion?: string | null;
+  noticeContentHash?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
