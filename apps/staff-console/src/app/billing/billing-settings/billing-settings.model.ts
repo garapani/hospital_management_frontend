@@ -1,8 +1,22 @@
 export interface BillingSettings {
+  id: string;
   gstin: string;
   stateCode: string;
   hospitalLegalName: string;
   defaultTaxPercent: number;
+  createdAt: string;
+  createdBy: string | null;
+  updatedAt: string;
+  updatedBy: string | null;
+  deletedAt: string | null;
+}
+
+/** Write payload for `PATCH /billing/settings` — mirrors backend UpdateBillingSettingsDto. */
+export interface UpdateBillingSettingsDto {
+  gstin: string;
+  stateCode: string;
+  hospitalLegalName: string;
+  defaultTaxPercent?: number;
 }
 
 export type HsnSacCategory = 'HSN' | 'SAC';

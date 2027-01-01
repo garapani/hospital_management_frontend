@@ -9,6 +9,7 @@ import {
   HsnSacOverrideHistory,
   HsnSacOverrideVersion,
   HsnSacTaxRate,
+  UpdateBillingSettingsDto,
   UpdateHsnSacRateOverrideVersionDto,
   UpdateHsnSacTaxRateDto,
 } from './billing-settings.model.js';
@@ -21,7 +22,7 @@ export class BillingSettingsApiService {
     return this.api.get<BillingSettings | null>('/billing/settings');
   }
 
-  updateSettings(dto: Partial<BillingSettings>): Observable<BillingSettings> {
+  updateSettings(dto: UpdateBillingSettingsDto): Observable<BillingSettings> {
     return this.api.patch<BillingSettings>('/billing/settings', dto);
   }
 

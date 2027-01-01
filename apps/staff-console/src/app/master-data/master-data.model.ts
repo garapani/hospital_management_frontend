@@ -12,6 +12,18 @@ export interface Department {
   updatedAt: string;
 }
 
+/** Write payload for `POST /departments` — mirrors backend CreateDepartmentDto. Server-managed
+ *  fields (`id`, `isActive`, audit columns) are intentionally not part of it. */
+export interface CreateDepartmentDto {
+  departmentCode: string;
+  departmentName: string;
+  description?: string;
+  isAppointmentApplicable?: boolean;
+  parentDepartmentId?: string;
+  roomNumber?: string;
+  noticeText?: string;
+}
+
 export interface Ward {
   id: string;
   wardCode: string;
@@ -21,6 +33,14 @@ export interface Ward {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Write payload for `POST /wards` — mirrors backend CreateWardDto. */
+export interface CreateWardDto {
+  wardCode: string;
+  wardName: string;
+  wardType?: string;
+  bedCapacity?: number;
 }
 
 export interface DepartmentCatalog {
@@ -55,6 +75,12 @@ export interface Bed {
   createdAt: string;
 }
 
+/** Write payload for `POST /wards/:wardId/beds` — mirrors backend CreateBedDto. */
+export interface CreateBedDto {
+  bedNumber: string;
+  bedType?: string;
+}
+
 export interface Role {
   id: string;
   name: string;
@@ -63,6 +89,20 @@ export interface Role {
   isCrossTenant: boolean;
   bypassesPermissionChecks: boolean;
   isActive: boolean;
+}
+
+/** Write payload for `PATCH /roles/:id` — mirrors backend UpdateRoleDto. */
+export interface UpdateRoleDto {
+  description?: string;
+  priority?: number;
+}
+
+/** Write payload for `PATCH /catalogs/departments/:id` — mirrors backend
+ *  UpdatePlatformDepartmentDto. */
+export interface UpdateDepartmentCatalogDto {
+  departmentName?: string;
+  description?: string | null;
+  isAppointmentApplicable?: boolean;
 }
 
 export interface CreateRoleDto {

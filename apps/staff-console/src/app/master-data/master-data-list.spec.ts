@@ -22,7 +22,10 @@ describe('MasterDataList', () => {
     updatedAt: '',
   };
 
-  function setup(overrides: { deactivateDept?: unknown; createWard?: unknown } = {}, canManage = true) {
+  function setup(
+    overrides: { deactivateDept?: unknown; createWard?: unknown } = {},
+    canManage = true,
+  ) {
     const mdApi = {
       listDepartments: jest.fn().mockReturnValue(of([department])),
       listWards: jest.fn().mockReturnValue(of([])),
@@ -66,17 +69,25 @@ describe('MasterDataList', () => {
 
   it('toasts ward-create failure instead of alert()', async () => {
     const { fixture, messageService } = setup({
-      createWard: throwError(() => ({ status: 500, message: 'boom' } as ApiError)),
+      createWard: throwError(
+        () => ({ status: 500, message: 'boom' }) as ApiError,
+      ),
     });
     await fixture.whenStable();
 
     fixture.componentInstance.openWardModal();
-    fixture.componentInstance.wardForm.set({ wardName: 'Ward A' });
+    fixture.componentInstance.wardForm.set({
+      wardCode: 'W',
+      wardName: 'Ward A',
+    });
     fixture.componentInstance.submitWard();
     await fixture.whenStable();
 
     expect(messageService.add).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'error', summary: 'Ward create failed' }),
+      expect.objectContaining({
+        severity: 'error',
+        summary: 'Ward create failed',
+      }),
     );
     expect(fixture.componentInstance.wardSaving()).toBe(false);
   });
@@ -101,16 +112,22 @@ describe('MasterDataList', () => {
 
     expect(mdApi.deactivateDepartment).toHaveBeenCalledWith('dept-1');
     expect(messageService.add).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'success', summary: 'Department deactivated' }),
+      expect.objectContaining({
+        severity: 'success',
+        summary: 'Department deactivated',
+      }),
     );
   });
 
   it('surfaces the backend rejection when a department has active children', async () => {
     const { fixture, messageService } = setup({
-      deactivateDept: throwError(() => ({
-        status: 400,
-        message: 'Cannot deactivate: department has active children',
-      } as ApiError)),
+      deactivateDept: throwError(
+        () =>
+          ({
+            status: 400,
+            message: 'Cannot deactivate: department has active children',
+          }) as ApiError,
+      ),
     });
     await fixture.whenStable();
 
@@ -128,9 +145,13 @@ describe('MasterDataList', () => {
     const { fixture } = setup();
     await fixture.whenStable();
 
-    expect(fixture.componentInstance.parentDepartmentName('dept-1')).toBe('General Medicine');
+    expect(fixture.componentInstance.parentDepartmentName('dept-1')).toBe(
+      'General Medicine',
+    );
     expect(fixture.componentInstance.parentDepartmentName(null)).toBe('-');
-    expect(fixture.componentInstance.parentDepartmentName('missing')).toBe('missing');
+    expect(fixture.componentInstance.parentDepartmentName('missing')).toBe(
+      'missing',
+    );
   });
 
   it('hides mutating actions for a read-only user', async () => {

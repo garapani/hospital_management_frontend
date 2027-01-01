@@ -7,9 +7,14 @@ import {
   Ward,
   Bed,
   Role,
+  CreateBedDto,
+  CreateDepartmentDto,
   CreateRoleDto,
+  CreateWardDto,
   DepartmentCatalog,
   CreateDepartmentCatalogDto,
+  UpdateDepartmentCatalogDto,
+  UpdateRoleDto,
 } from './master-data.model.js';
 
 @Injectable({ providedIn: 'root' })
@@ -18,7 +23,9 @@ export class MasterDataApiService {
 
   listDepartments(): Observable<Department[]> {
     return this.api
-      .get<PaginatedResponse<Department>>('/departments', { params: { limit: 100 } })
+      .get<PaginatedResponse<Department>>('/departments', {
+        params: { limit: 100 },
+      })
       .pipe(map((res) => res.data));
   }
 
@@ -26,7 +33,7 @@ export class MasterDataApiService {
     return this.api.get<Department>(`/departments/${id}`);
   }
 
-  createDepartment(dto: Partial<Department>): Observable<Department> {
+  createDepartment(dto: CreateDepartmentDto): Observable<Department> {
     return this.api.post<Department>('/departments', dto);
   }
 
@@ -48,7 +55,7 @@ export class MasterDataApiService {
     return this.api.get<Ward>(`/wards/${id}`);
   }
 
-  createWard(dto: Partial<Ward>): Observable<Ward> {
+  createWard(dto: CreateWardDto): Observable<Ward> {
     return this.api.post<Ward>('/wards', dto);
   }
 
@@ -62,7 +69,9 @@ export class MasterDataApiService {
 
   listBedsByWard(wardId: string): Observable<Bed[]> {
     return this.api
-      .get<PaginatedResponse<Bed>>(`/wards/${wardId}/beds`, { params: { limit: 100 } })
+      .get<PaginatedResponse<Bed>>(`/wards/${wardId}/beds`, {
+        params: { limit: 100 },
+      })
       .pipe(map((res) => res.data));
   }
 
@@ -70,7 +79,7 @@ export class MasterDataApiService {
     return this.api.get<Bed>(`/beds/${id}`);
   }
 
-  createBed(wardId: string, dto: Partial<Bed>): Observable<Bed> {
+  createBed(wardId: string, dto: CreateBedDto): Observable<Bed> {
     return this.api.post<Bed>(`/wards/${wardId}/beds`, dto);
   }
 
@@ -90,7 +99,7 @@ export class MasterDataApiService {
     return this.api.post<Role>('/roles', dto);
   }
 
-  updateRole(id: string, dto: Partial<Role>): Observable<Role> {
+  updateRole(id: string, dto: UpdateRoleDto): Observable<Role> {
     return this.api.patch<Role>(`/roles/${id}`, dto);
   }
 
@@ -114,16 +123,25 @@ export class MasterDataApiService {
 
   updateDepartmentCatalog(
     id: string,
-    dto: Partial<DepartmentCatalog>,
+    dto: UpdateDepartmentCatalogDto,
   ): Observable<DepartmentCatalog> {
-    return this.api.patch<DepartmentCatalog>(`/catalogs/departments/${id}`, dto);
+    return this.api.patch<DepartmentCatalog>(
+      `/catalogs/departments/${id}`,
+      dto,
+    );
   }
 
   deactivateDepartmentCatalog(id: string): Observable<DepartmentCatalog> {
-    return this.api.patch<DepartmentCatalog>(`/catalogs/departments/${id}/deactivate`, {});
+    return this.api.patch<DepartmentCatalog>(
+      `/catalogs/departments/${id}/deactivate`,
+      {},
+    );
   }
 
   reactivateDepartmentCatalog(id: string): Observable<DepartmentCatalog> {
-    return this.api.patch<DepartmentCatalog>(`/catalogs/departments/${id}/reactivate`, {});
+    return this.api.patch<DepartmentCatalog>(
+      `/catalogs/departments/${id}/reactivate`,
+      {},
+    );
   }
 }

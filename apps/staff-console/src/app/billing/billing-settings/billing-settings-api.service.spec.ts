@@ -48,6 +48,8 @@ describe('BillingSettingsApiService', () => {
 
   it('updates billing settings via PATCH /billing/settings', () => {
     const dto = {
+      gstin: '29ABCDE1234F1Z5',
+      stateCode: '29',
       hospitalLegalName: 'City Hospital Pvt Ltd',
       defaultTaxPercent: 18,
     };

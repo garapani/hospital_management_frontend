@@ -15,12 +15,12 @@ import { ApiError } from '@org/api-client';
 import { AuthService, Permissions } from '@org/auth';
 import { BillingSettingsApiService } from './billing-settings-api.service.js';
 import {
-  BillingSettings,
   GstSummaryReport,
   HsnSacCategory,
   HsnSacOverrideHistory,
   HsnSacOverrideVersion,
   HsnSacTaxRate,
+  UpdateBillingSettingsDto,
 } from './billing-settings.model.js';
 import { downloadBlob } from '../../shared/download-blob.util.js';
 import { todayInIndia } from '../../shared/india-date.util.js';
@@ -91,7 +91,7 @@ export class BillingSettingsComponent {
 
   readonly loading = signal(false);
   readonly saving = signal(false);
-  readonly settingsForm = signal<BillingSettings>({
+  readonly settingsForm = signal<UpdateBillingSettingsDto>({
     gstin: '',
     stateCode: '',
     hospitalLegalName: '',

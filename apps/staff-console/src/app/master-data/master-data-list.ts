@@ -13,7 +13,14 @@ import { MessageService, ConfirmationService } from 'primeng/api';
 import { ApiError } from '@org/api-client';
 import { AuthService } from '@org/auth';
 import { MasterDataApiService } from './master-data-api.service.js';
-import { Department, Ward, Bed } from './master-data.model.js';
+import {
+  Department,
+  Ward,
+  Bed,
+  CreateBedDto,
+  CreateDepartmentDto,
+  CreateWardDto,
+} from './master-data.model.js';
 
 @Component({
   imports: [
@@ -49,13 +56,19 @@ export class MasterDataList {
 
   // Department Modal
   readonly showDeptModal = signal(false);
-  readonly deptForm = signal<Partial<Department>>({});
+  readonly deptForm = signal<CreateDepartmentDto>({
+    departmentCode: '',
+    departmentName: '',
+  });
   readonly deptSaving = signal(false);
   readonly deptError = signal<string | null>(null);
 
   // Ward Modal
   readonly showWardModal = signal(false);
-  readonly wardForm = signal<Partial<Ward>>({});
+  readonly wardForm = signal<CreateWardDto>({
+    wardCode: '',
+    wardName: '',
+  });
   readonly wardSaving = signal(false);
 
   // Beds Modal
@@ -64,7 +77,7 @@ export class MasterDataList {
   readonly beds = signal<Bed[]>([]);
   readonly bedsLoading = signal(false);
 
-  readonly bedForm = signal<Partial<Bed>>({});
+  readonly bedForm = signal<CreateBedDto>({ bedNumber: '' });
   readonly bedSaving = signal(false);
 
   constructor() {
@@ -109,7 +122,11 @@ export class MasterDataList {
   }
 
   openDeptModal(): void {
-    this.deptForm.set({ isAppointmentApplicable: true });
+    this.deptForm.set({
+      departmentCode: '',
+      departmentName: '',
+      isAppointmentApplicable: true,
+    });
     this.deptError.set(null);
     this.showDeptModal.set(true);
   }
@@ -140,7 +157,7 @@ export class MasterDataList {
   }
 
   openWardModal(): void {
-    this.wardForm.set({});
+    this.wardForm.set({ wardCode: '', wardName: '' });
     this.showWardModal.set(true);
   }
 
@@ -181,7 +198,9 @@ export class MasterDataList {
           this.loadDepartments();
           this.messageService.add({
             severity: 'success',
-            summary: dept.isActive ? 'Department deactivated' : 'Department reactivated',
+            summary: dept.isActive
+              ? 'Department deactivated'
+              : 'Department reactivated',
             detail: `${dept.departmentName} is ${dept.isActive ? 'no longer active' : 'active again'}.`,
           });
         },
@@ -205,7 +224,11 @@ export class MasterDataList {
       message: `Deactivate "${dept.departmentName}"? It will no longer be selectable for new records.`,
       icon: 'pi pi-exclamation-triangle',
       acceptButtonProps: { label: 'Deactivate', severity: 'danger' },
-      rejectButtonProps: { label: 'Cancel', severity: 'secondary', outlined: true },
+      rejectButtonProps: {
+        label: 'Cancel',
+        severity: 'secondary',
+        outlined: true,
+      },
       accept: doToggle,
     });
   }
@@ -214,7 +237,9 @@ export class MasterDataList {
     if (this.togglingWardId() !== null) return;
     const doToggle = () => {
       this.togglingWardId.set(ward.id);
-      const action = ward.isActive ? this.mdApi.deactivateWard(ward.id) : this.mdApi.reactivateWard(ward.id);
+      const action = ward.isActive
+        ? this.mdApi.deactivateWard(ward.id)
+        : this.mdApi.reactivateWard(ward.id);
       action.subscribe({
         next: () => {
           this.togglingWardId.set(null);
@@ -245,7 +270,11 @@ export class MasterDataList {
       message: `Deactivate "${ward.wardName}"? It will no longer be selectable for new admissions.`,
       icon: 'pi pi-exclamation-triangle',
       acceptButtonProps: { label: 'Deactivate', severity: 'danger' },
-      rejectButtonProps: { label: 'Cancel', severity: 'secondary', outlined: true },
+      rejectButtonProps: {
+        label: 'Cancel',
+        severity: 'secondary',
+        outlined: true,
+      },
       accept: doToggle,
     });
   }
@@ -261,12 +290,15 @@ export class MasterDataList {
 
   parentDepartmentName(parentDepartmentId: string | null | undefined): string {
     if (!parentDepartmentId) return '-';
-    return this.departments().find((d) => d.id === parentDepartmentId)?.departmentName ?? parentDepartmentId;
+    return (
+      this.departments().find((d) => d.id === parentDepartmentId)
+        ?.departmentName ?? parentDepartmentId
+    );
   }
 
   openBedsModal(ward: Ward): void {
     this.selectedWard.set(ward);
-    this.bedForm.set({});
+    this.bedForm.set({ bedNumber: '' });
     this.showBedsModal.set(true);
     this.loadBeds(ward.id);
   }
@@ -293,7 +325,7 @@ export class MasterDataList {
     this.mdApi.createBed(ward.id, this.bedForm()).subscribe({
       next: () => {
         this.bedSaving.set(false);
-        this.bedForm.set({});
+        this.bedForm.set({ bedNumber: '' });
         this.loadBeds(ward.id);
         this.messageService.add({
           severity: 'success',
@@ -316,7 +348,9 @@ export class MasterDataList {
     if (this.togglingBedId() !== null) return;
     const doToggle = () => {
       this.togglingBedId.set(bed.id);
-      const action = bed.isActive ? this.mdApi.deactivateBed(bed.id) : this.mdApi.reactivateBed(bed.id);
+      const action = bed.isActive
+        ? this.mdApi.deactivateBed(bed.id)
+        : this.mdApi.reactivateBed(bed.id);
       action.subscribe({
         next: () => {
           this.togglingBedId.set(null);
@@ -324,7 +358,11 @@ export class MasterDataList {
         },
         error: () => {
           this.togglingBedId.set(null);
-          this.loadError(bed.isActive ? 'Could not deactivate bed' : 'Could not reactivate bed');
+          this.loadError(
+            bed.isActive
+              ? 'Could not deactivate bed'
+              : 'Could not reactivate bed',
+          );
         },
       });
     };
@@ -338,7 +376,11 @@ export class MasterDataList {
       message: `Deactivate bed "${bed.bedNumber}"?`,
       icon: 'pi pi-exclamation-triangle',
       acceptButtonProps: { label: 'Deactivate', severity: 'danger' },
-      rejectButtonProps: { label: 'Cancel', severity: 'secondary', outlined: true },
+      rejectButtonProps: {
+        label: 'Cancel',
+        severity: 'secondary',
+        outlined: true,
+      },
       accept: doToggle,
     });
   }

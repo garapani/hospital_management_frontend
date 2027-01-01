@@ -38,7 +38,12 @@ export interface CreateVitalDto {
   recordedAt?: string;
 }
 
-export type UpdateVitalDto = Omit<CreateVitalDto, 'patientId'>;
+/** PATCH `/vitals/:id` accepts measurement/note/recordedAt updates only — the patient and
+ *  appointment links are fixed at create time (mirrors backend UpdateVitalDto). */
+export type UpdateVitalDto = Omit<
+  CreateVitalDto,
+  'patientId' | 'appointmentId'
+>;
 
 @Injectable({ providedIn: 'root' })
 export class VitalsApiService {
@@ -49,7 +54,9 @@ export class VitalsApiService {
   // default order), matching every other catalog-style list in this app.
   listByPatient(patientId: string): Observable<Vital[]> {
     return this.api
-      .get<PaginatedResponse<Vital>>(`/vitals/patient/${patientId}`, { params: { limit: 100 } })
+      .get<PaginatedResponse<Vital>>(`/vitals/patient/${patientId}`, {
+        params: { limit: 100 },
+      })
       .pipe(map((res) => res.data));
   }
 
