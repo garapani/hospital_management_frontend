@@ -67,17 +67,17 @@ describe('PlatformShell', () => {
     return { fixture, compiled: fixture.nativeElement as HTMLElement };
   }
 
-  it('shows the HSN/SAC Catalog menu entry for a user holding billing.gst-catalog.manage', async () => {
+  it('shows the HSN/SAC Template Library menu entry for a user holding billing.gst-catalog.manage', async () => {
     const { compiled } = await createShell(['billing.gst-catalog.manage']);
 
     const navText = compiled.querySelector('aside')?.textContent ?? '';
-    expect(navText).toContain('HSN/SAC Catalog');
+    expect(navText).toContain('HSN/SAC Template Library');
   });
 
-  it('hides the HSN/SAC Catalog menu entry without billing.gst-catalog.manage', async () => {
+  it('hides the HSN/SAC Template Library menu entry without billing.gst-catalog.manage', async () => {
     const { compiled } = await createShell(['billing.read']);
 
     const navText = compiled.querySelector('aside')?.textContent ?? '';
-    expect(navText).not.toContain('HSN/SAC Catalog');
+    expect(navText).not.toContain('HSN/SAC Template Library');
   });
 });

@@ -113,7 +113,7 @@ export function resolvePageTitle(url: string): string {
   if (cleanUrl === '/platform/dashboard') return 'Platform Dashboard';
   if (cleanUrl === '/platform/tenants') return 'Tenants';
   if (cleanUrl === '/platform/catalog') return 'Global Catalog';
-  if (cleanUrl === '/platform/gst-catalog') return 'HSN/SAC Catalog';
+  if (cleanUrl === '/platform/gst-catalog') return 'HSN/SAC Template Library';
   if (cleanUrl === '/platform/admins') return 'Platform Admins';
   if (cleanUrl === '/platform/audit') return 'Platform Audit';
 

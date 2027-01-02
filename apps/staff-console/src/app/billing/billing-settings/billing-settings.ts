@@ -1,5 +1,11 @@
 import { DecimalPipe, JsonPipe } from '@angular/common';
-import { Component, WritableSignal, inject, signal } from '@angular/core';
+import {
+  Component,
+  WritableSignal,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
@@ -19,6 +25,7 @@ import {
   HsnSacCategory,
   HsnSacOverrideHistory,
   HsnSacOverrideVersion,
+  HsnSacTemplateEntry,
   HsnSacTaxRate,
   UpdateBillingSettingsDto,
 } from './billing-settings.model.js';
@@ -83,8 +90,8 @@ export class BillingSettingsComponent {
   readonly canManageSettings = this.auth.hasPermission(
     Permissions.MASTER_DATA_MANAGE,
   );
-  // Tenant rate overrides are admin configuration: counter staff with billing.manage are
-  // read-only and never see Add/Edit/deactivate controls (Phase 8.7 Tech Lead decision).
+  // The tenant HSN/SAC catalog and template imports are admin configuration: counter staff with
+  // billing.manage are read-only and never see Add/Edit/deactivate/import controls.
   readonly canManageOverrides = this.auth.hasPermission(
     Permissions.BILLING_GST_OVERRIDE_MANAGE,
   );
@@ -98,7 +105,7 @@ export class BillingSettingsComponent {
     defaultTaxPercent: 0,
   });
 
-  // HSN/SAC GST Rates (tenant overrides)
+  // HSN/SAC catalog (tenant-owned; the only source used when invoicing)
   readonly categoryOptions: { label: string; value: HsnSacCategory }[] = [
     { label: 'SAC (Services)', value: 'SAC' },
     { label: 'HSN (Goods)', value: 'HSN' },
@@ -110,6 +117,17 @@ export class BillingSettingsComponent {
   readonly rateForm = signal<RateFormState>(emptyRateForm());
   readonly rateSaving = signal(false);
   readonly rateError = signal<string | null>(null);
+  readonly catalogCodes = computed(
+    () => new Set(this.rates().map((rate) => rate.code)),
+  );
+
+  // Platform template library import (explicit copy into the tenant catalog)
+  readonly showImportModal = signal(false);
+  readonly templates = signal<HsnSacTemplateEntry[]>([]);
+  readonly templatesLoading = signal(false);
+  readonly selectedTemplateCodes = signal<string[]>([]);
+  readonly importingTemplates = signal(false);
+  readonly importError = signal<string | null>(null);
 
   // Effective-dated override versions
   readonly showVersionModal = signal(false);
@@ -192,7 +210,7 @@ export class BillingSettingsComponent {
     });
   }
 
-  // --- HSN/SAC GST Rates (tenant overrides) ---
+  // --- HSN/SAC catalog (tenant-owned) ---
 
   loadRates(): void {
     this.ratesLoading.set(true);
@@ -206,8 +224,97 @@ export class BillingSettingsComponent {
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Could not load HSN/SAC GST rates.',
+          detail: 'Could not load the HSN/SAC catalog.',
         });
+      },
+    });
+  }
+
+  openImportModal(): void {
+    if (!this.canManageOverrides) {
+      return;
+    }
+    this.selectedTemplateCodes.set([]);
+    this.importError.set(null);
+    this.templates.set([]);
+    this.showImportModal.set(true);
+    this.loadTemplates();
+  }
+
+  closeImportModal(): void {
+    this.showImportModal.set(false);
+    this.selectedTemplateCodes.set([]);
+    this.importError.set(null);
+  }
+
+  loadTemplates(): void {
+    this.templatesLoading.set(true);
+    this.api.listHsnSacTemplates().subscribe({
+      next: (templates) => {
+        this.templates.set(templates);
+        this.templatesLoading.set(false);
+      },
+      error: () => {
+        this.templatesLoading.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Could not load the HSN/SAC template library.',
+        });
+      },
+    });
+  }
+
+  isTemplateSelected(code: string): boolean {
+    return this.selectedTemplateCodes().includes(code);
+  }
+
+  toggleTemplate(code: string, checked: boolean): void {
+    this.selectedTemplateCodes.update((codes) =>
+      checked
+        ? Array.from(new Set([...codes, code]))
+        : codes.filter((selected) => selected !== code),
+    );
+  }
+
+  submitTemplateImport(): void {
+    if (!this.canManageOverrides) {
+      return;
+    }
+    const codes = this.selectedTemplateCodes();
+    if (codes.length === 0 || this.importingTemplates()) {
+      return;
+    }
+    this.importingTemplates.set(true);
+    this.importError.set(null);
+    this.api.importHsnSacTemplates(codes).subscribe({
+      next: (result) => {
+        this.importingTemplates.set(false);
+        this.showImportModal.set(false);
+        this.selectedTemplateCodes.set([]);
+        this.loadRates();
+        if (result.imported.length > 0) {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Templates imported',
+            detail: `${result.imported.length} code(s) added to your HSN/SAC catalog.`,
+          });
+        }
+        if (result.skipped.length > 0) {
+          this.messageService.add({
+            severity: 'info',
+            summary: 'Some codes were skipped',
+            detail: result.skipped
+              .map((skip) => `${skip.code} (${skip.reason})`)
+              .join(', '),
+          });
+        }
+      },
+      error: (err: ApiError) => {
+        this.importingTemplates.set(false);
+        this.importError.set(
+          err.message || 'Failed to import the selected templates.',
+        );
       },
     });
   }

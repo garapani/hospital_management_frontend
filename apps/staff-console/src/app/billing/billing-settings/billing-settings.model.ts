@@ -22,8 +22,9 @@ export interface UpdateBillingSettingsDto {
 export type HsnSacCategory = 'HSN' | 'SAC';
 
 /**
- * Tenant-scoped HSN/SAC rate override (flat view). `ratePercent`/`effectiveFrom` represent the
- * version currently effective today, or the latest scheduled version when none is effective yet.
+ * Tenant HSN/SAC catalog entry (flat view). This catalog is the only source used when invoicing.
+ * `ratePercent`/`effectiveFrom` represent the version currently effective today, or the latest
+ * scheduled version when none is effective yet.
  */
 export interface HsnSacTaxRate {
   id: string;
@@ -83,6 +84,36 @@ export interface HsnSacOverrideHistory {
   entry: HsnSacTaxRate;
   versions: HsnSacOverrideVersion[];
   auditTrail: HsnSacOverrideAuditRecord[];
+}
+
+/**
+ * One active entry in the platform-global HSN/SAC template library. Reference data only: a code
+ * applies to this tenant's invoices only after it is imported into the tenant catalog.
+ */
+export interface HsnSacTemplateEntry {
+  id: string;
+  code: string;
+  description: string;
+  category: HsnSacCategory;
+  isActive: boolean;
+  /** Rate effective today; null when the template has no version effective yet. */
+  effectiveRatePercent: number | null;
+  effectiveFrom: string | null;
+}
+
+export type HsnSacTemplateImportSkipReason =
+  'already-exists' | 'not-found' | 'inactive' | 'no-rate';
+
+export interface HsnSacTemplateImportSkipped {
+  code: string;
+  reason: HsnSacTemplateImportSkipReason;
+}
+
+export interface HsnSacTemplateImportResult {
+  /** Tenant catalog entries created by this import. */
+  imported: HsnSacTaxRate[];
+  /** Requested codes not imported, each with its reason. */
+  skipped: HsnSacTemplateImportSkipped[];
 }
 
 export interface CreateHsnSacRateOverrideVersionDto {

@@ -1,10 +1,11 @@
 <div class="h-full flex flex-col gap-6">
   <div>
-    <h1 class="page-title">HSN/SAC Catalog</h1>
+    <h1 class="page-title">HSN/SAC Template Library</h1>
     <p class="text-sm text-slate-500 mt-1">
-      Manage the platform-global HSN/SAC catalog and its effective-dated GST
-      rates. Tenants use this catalog unless they configure their own override;
-      past rate versions are kept as immutable history.
+      Curate platform-global HSN/SAC templates and their effective-dated GST
+      rates. Templates are reference data only: each hospital's own catalog is
+      used for invoicing, and a template applies only after that hospital
+      explicitly imports it. Past rate versions are kept as immutable history.
     </p>
   </div>
 
@@ -141,9 +142,9 @@
             [attr.colspan]="canManage ? 7 : 6"
             class="text-center p-8 text-slate-500"
           >
-            @if (canManage) { No HSN/SAC codes in the global catalog yet. Add
+            @if (canManage) { No HSN/SAC codes in the template library yet. Add
             the first code to populate it. } @else { No HSN/SAC codes in the
-            global catalog yet. }
+            template library yet. }
           </td>
         </tr>
       </ng-template>
@@ -153,7 +154,7 @@
 
 <!-- Add / Edit Catalog Entry Dialog -->
 <p-dialog
-  [header]="editingEntryId() ? 'Edit HSN/SAC Catalog Entry' : 'Add HSN/SAC Catalog Entry'"
+  [header]="editingEntryId() ? 'Edit HSN/SAC Template Entry' : 'Add HSN/SAC Template Entry'"
   [(visible)]="showEntryModal"
   [modal]="true"
   [closable]="!entrySaving()"
@@ -252,8 +253,8 @@
     </div>
     <p class="text-xs text-slate-500">
       The first version may start on any date to establish a baseline; later
-      rate changes are today-or-future versions. Existing tenants' overrides are
-      unaffected.
+      rate changes are today-or-future versions. Hospitals' own catalogs are
+      unaffected until they explicitly import the code.
     </p>
     } @else {
     <p class="text-xs text-slate-500">
@@ -357,7 +358,7 @@
 
 <!-- Catalog History Dialog -->
 <p-dialog
-  header="HSN/SAC Catalog History"
+  header="HSN/SAC Template Library History"
   [(visible)]="showHistoryModal"
   [modal]="true"
   [style]="{ width: '860px' }"

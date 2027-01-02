@@ -8,6 +8,7 @@ import { BillingSettingsApiService } from './billing-settings-api.service.js';
 import {
   GstSummaryReport,
   HsnSacOverrideHistory,
+  HsnSacTemplateEntry,
   HsnSacTaxRate,
 } from './billing-settings.model.js';
 
@@ -47,6 +48,26 @@ const RATE: HsnSacTaxRate = {
   effectiveFrom: '2026-04-01',
   createdAt: '',
   updatedAt: '',
+};
+
+const TEMPLATE: HsnSacTemplateEntry = {
+  id: 't1',
+  code: '3004',
+  description: 'Template drugs',
+  category: 'HSN',
+  isActive: true,
+  effectiveRatePercent: 12,
+  effectiveFrom: '2026-04-01',
+};
+
+const TEMPLATE_ALREADY_IN_CATALOG: HsnSacTemplateEntry = {
+  id: 't2',
+  code: RATE.code,
+  description: 'Already imported',
+  category: 'SAC',
+  isActive: true,
+  effectiveRatePercent: 5,
+  effectiveFrom: '2026-04-01',
 };
 
 const HISTORY: HsnSacOverrideHistory = {
@@ -119,6 +140,12 @@ describe('BillingSettingsComponent', () => {
       updateHsnSacRateVersion: jest
         .fn()
         .mockReturnValue(of(HISTORY.versions[1])),
+      listHsnSacTemplates: jest
+        .fn()
+        .mockReturnValue(of([TEMPLATE, TEMPLATE_ALREADY_IN_CATALOG])),
+      importHsnSacTemplates: jest
+        .fn()
+        .mockReturnValue(of({ imported: [RATE], skipped: [] })),
       getGstSummary: jest.fn().mockReturnValue(of(GST_SUMMARY)),
       exportGstSummaryCsv: jest
         .fn()
@@ -268,15 +295,21 @@ describe('BillingSettingsComponent', () => {
     fixture.componentInstance.openAddVersionModal(RATE);
     fixture.componentInstance.submitVersion();
     fixture.componentInstance.openHistoryModal(RATE);
+    fixture.componentInstance.openImportModal();
+    fixture.componentInstance.toggleTemplate('3004', true);
+    fixture.componentInstance.submitTemplateImport();
     fixture.componentInstance.toggleRateActive(RATE);
     expect(api.updateSettings).not.toHaveBeenCalled();
     expect(api.createHsnSacRate).not.toHaveBeenCalled();
     expect(api.updateHsnSacRate).not.toHaveBeenCalled();
     expect(api.addHsnSacRateVersion).not.toHaveBeenCalled();
     expect(api.getHsnSacRateHistory).not.toHaveBeenCalled();
+    expect(api.listHsnSacTemplates).not.toHaveBeenCalled();
+    expect(api.importHsnSacTemplates).not.toHaveBeenCalled();
     expect(fixture.componentInstance.showRateModal()).toBe(false);
     expect(fixture.componentInstance.showVersionModal()).toBe(false);
     expect(fixture.componentInstance.showHistoryModal()).toBe(false);
+    expect(fixture.componentInstance.showImportModal()).toBe(false);
   });
 
   it('creates a rate with an effective date and edits metadata without changing the rate', async () => {
@@ -363,6 +396,94 @@ describe('BillingSettingsComponent', () => {
     expect(fixture.componentInstance.showHistoryModal()).toBe(true);
     expect(fixture.componentInstance.history()).toEqual(HISTORY);
     expect(fixture.componentInstance.historyLoading()).toBe(false);
+  });
+
+  it('opens the template import dialog and loads the template library for catalog managers', async () => {
+    const { fixture, api } = setup('ok', [
+      'billing.read',
+      'billing.gst-override.manage',
+    ]);
+    await fixture.whenStable();
+
+    fixture.componentInstance.openImportModal();
+
+    expect(api.listHsnSacTemplates).toHaveBeenCalledTimes(1);
+    expect(fixture.componentInstance.showImportModal()).toBe(true);
+    expect(fixture.componentInstance.templates()).toEqual([
+      TEMPLATE,
+      TEMPLATE_ALREADY_IN_CATALOG,
+    ]);
+    expect(fixture.componentInstance.templatesLoading()).toBe(false);
+    // A code already in the tenant catalog is surfaced as already-present (UI disables selection).
+    expect(
+      fixture.componentInstance
+        .catalogCodes()
+        .has(TEMPLATE_ALREADY_IN_CATALOG.code),
+    ).toBe(true);
+
+    fixture.componentInstance.toggleTemplate('3004', true);
+    fixture.componentInstance.toggleTemplate('3004', true);
+    expect(fixture.componentInstance.selectedTemplateCodes()).toEqual(['3004']);
+    expect(fixture.componentInstance.isTemplateSelected('3004')).toBe(true);
+    fixture.componentInstance.toggleTemplate('3004', false);
+    expect(fixture.componentInstance.selectedTemplateCodes()).toEqual([]);
+  });
+
+  it('imports selected template codes, reloads the catalog, and reports skipped codes', async () => {
+    const { fixture, api, messageService } = setup('ok');
+    (api.importHsnSacTemplates as jest.Mock).mockReturnValue(
+      of({
+        imported: [RATE],
+        skipped: [{ code: '3005', reason: 'already-exists' }],
+      }),
+    );
+    await fixture.whenStable();
+    expect(api.listHsnSacRates).toHaveBeenCalledTimes(1);
+
+    fixture.componentInstance.openImportModal();
+    fixture.componentInstance.toggleTemplate('3004', true);
+    fixture.componentInstance.submitTemplateImport();
+
+    expect(api.importHsnSacTemplates).toHaveBeenCalledWith(['3004']);
+    expect(fixture.componentInstance.showImportModal()).toBe(false);
+    expect(fixture.componentInstance.selectedTemplateCodes()).toEqual([]);
+    expect(fixture.componentInstance.importingTemplates()).toBe(false);
+    expect(api.listHsnSacRates).toHaveBeenCalledTimes(2);
+    expect(messageService.add).toHaveBeenCalledWith(
+      expect.objectContaining({
+        severity: 'success',
+        summary: 'Templates imported',
+      }),
+    );
+    expect(messageService.add).toHaveBeenCalledWith(
+      expect.objectContaining({
+        severity: 'info',
+        summary: 'Some codes were skipped',
+      }),
+    );
+  });
+
+  it('shows the import error, keeps the dialog open, and clears the saving flag when import fails', async () => {
+    const { fixture, api, messageService } = setup('ok');
+    (api.importHsnSacTemplates as jest.Mock).mockReturnValue(
+      throwError(
+        () => ({ status: 400, message: 'Template import failed' }) as ApiError,
+      ),
+    );
+    await fixture.whenStable();
+
+    fixture.componentInstance.openImportModal();
+    fixture.componentInstance.toggleTemplate('3004', true);
+    fixture.componentInstance.submitTemplateImport();
+
+    expect(fixture.componentInstance.importingTemplates()).toBe(false);
+    expect(fixture.componentInstance.importError()).toBe(
+      'Template import failed',
+    );
+    expect(fixture.componentInstance.showImportModal()).toBe(true);
+    expect(messageService.add).not.toHaveBeenCalledWith(
+      expect.objectContaining({ summary: 'Templates imported' }),
+    );
   });
 
   it('filters and resets the GST summary date range', async () => {

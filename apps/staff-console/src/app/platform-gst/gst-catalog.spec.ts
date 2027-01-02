@@ -84,7 +84,7 @@ describe('PlatformGstCatalog', () => {
     return { fixture, api, messageService, confirmationService };
   }
 
-  it('loads the global catalog on construction and re-queries for an effective date', async () => {
+  it('loads the template library on construction and re-queries for an effective date', async () => {
     const { fixture, api } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -110,7 +110,7 @@ describe('PlatformGstCatalog', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Add HSN/SAC');
-    expect(text).toContain('No HSN/SAC codes in the global catalog yet');
+    expect(text).toContain('No HSN/SAC codes in the template library yet');
 
     fixture.componentInstance.openCreateEntryModal();
     fixture.componentInstance.entryForm.set({

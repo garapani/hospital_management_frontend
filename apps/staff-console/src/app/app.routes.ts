@@ -63,10 +63,11 @@ export const appRoutes: Route[] = [
           ),
       },
       {
-        // Platform-global GST catalog: Super Admin only (billing.gst-catalog.manage). Hospital
-        // admins edit tenant overrides on /admin/billing-settings instead — never global rates.
+        // Platform-global HSN/SAC template library: Super Admin only
+        // (billing.gst-catalog.manage). Templates are advisory reference data; hospital admins
+        // maintain their own catalog on /admin/billing-settings and import templates there.
         path: 'platform/gst-catalog',
-        title: 'HSN/SAC Catalog',
+        title: 'HSN/SAC Template Library',
         loadComponent: () =>
           import('./platform-gst/gst-catalog.js').then(
             (m) => m.PlatformGstCatalog,

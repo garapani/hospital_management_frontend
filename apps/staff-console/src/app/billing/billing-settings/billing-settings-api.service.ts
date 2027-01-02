@@ -8,6 +8,8 @@ import {
   GstSummaryReport,
   HsnSacOverrideHistory,
   HsnSacOverrideVersion,
+  HsnSacTemplateEntry,
+  HsnSacTemplateImportResult,
   HsnSacTaxRate,
   UpdateBillingSettingsDto,
   UpdateHsnSacRateOverrideVersionDto,
@@ -16,33 +18,36 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class BillingSettingsApiService {
-  private readonly api = inject(ApiClientService);
+  private readonly apiClient = inject(ApiClientService);
 
   getSettings(): Observable<BillingSettings | null> {
-    return this.api.get<BillingSettings | null>('/billing/settings');
+    return this.apiClient.get<BillingSettings | null>('/billing/settings');
   }
 
   updateSettings(dto: UpdateBillingSettingsDto): Observable<BillingSettings> {
-    return this.api.patch<BillingSettings>('/billing/settings', dto);
+    return this.apiClient.patch<BillingSettings>('/billing/settings', dto);
   }
 
   listHsnSacRates(): Observable<HsnSacTaxRate[]> {
-    return this.api.get<HsnSacTaxRate[]>('/billing/hsn-sac-rates');
+    return this.apiClient.get<HsnSacTaxRate[]>('/billing/hsn-sac-rates');
   }
 
   createHsnSacRate(dto: CreateHsnSacTaxRateDto): Observable<HsnSacTaxRate> {
-    return this.api.post<HsnSacTaxRate>('/billing/hsn-sac-rates', dto);
+    return this.apiClient.post<HsnSacTaxRate>('/billing/hsn-sac-rates', dto);
   }
 
   updateHsnSacRate(
     id: string,
     dto: UpdateHsnSacTaxRateDto,
   ): Observable<HsnSacTaxRate> {
-    return this.api.patch<HsnSacTaxRate>(`/billing/hsn-sac-rates/${id}`, dto);
+    return this.apiClient.patch<HsnSacTaxRate>(
+      `/billing/hsn-sac-rates/${id}`,
+      dto,
+    );
   }
 
   getHsnSacRateHistory(id: string): Observable<HsnSacOverrideHistory> {
-    return this.api.get<HsnSacOverrideHistory>(
+    return this.apiClient.get<HsnSacOverrideHistory>(
       `/billing/hsn-sac-rates/${id}/history`,
     );
   }
@@ -51,7 +56,7 @@ export class BillingSettingsApiService {
     id: string,
     dto: CreateHsnSacRateOverrideVersionDto,
   ): Observable<HsnSacOverrideVersion> {
-    return this.api.post<HsnSacOverrideVersion>(
+    return this.apiClient.post<HsnSacOverrideVersion>(
       `/billing/hsn-sac-rates/${id}/versions`,
       dto,
     );
@@ -62,24 +67,52 @@ export class BillingSettingsApiService {
     versionId: string,
     dto: UpdateHsnSacRateOverrideVersionDto,
   ): Observable<HsnSacOverrideVersion> {
-    return this.api.patch<HsnSacOverrideVersion>(
+    return this.apiClient.patch<HsnSacOverrideVersion>(
       `/billing/hsn-sac-rates/${id}/versions/${versionId}`,
       dto,
+    );
+  }
+
+  /**
+   * Browse the platform-global HSN/SAC template library (reference data only — nothing applies
+   * to this tenant's invoices until imported).
+   */
+  listHsnSacTemplates(effectiveOn?: string): Observable<HsnSacTemplateEntry[]> {
+    const query: Record<string, string> = {};
+    if (effectiveOn) {
+      query['effectiveOn'] = effectiveOn;
+    }
+    return this.apiClient.get<HsnSacTemplateEntry[]>(
+      '/billing/hsn-sac-rates/templates',
+      Object.keys(query).length > 0 ? { params: query } : undefined,
+    );
+  }
+
+  /** Copy the selected template codes (with every rate version) into this tenant's catalog. */
+  importHsnSacTemplates(
+    codes: string[],
+  ): Observable<HsnSacTemplateImportResult> {
+    return this.apiClient.post<HsnSacTemplateImportResult>(
+      '/billing/hsn-sac-rates/templates/import',
+      { codes },
     );
   }
 
   getGstSummary(
     params: { from?: string; to?: string } = {},
   ): Observable<GstSummaryReport> {
-    return this.api.get<GstSummaryReport>('/billing/reports/gst-summary', {
-      params: this.gstSummaryQuery(params),
-    });
+    return this.apiClient.get<GstSummaryReport>(
+      '/billing/reports/gst-summary',
+      {
+        params: this.gstSummaryQuery(params),
+      },
+    );
   }
 
   exportGstSummaryCsv(
     params: { from?: string; to?: string } = {},
   ): Observable<Blob> {
-    return this.api.getBlob('/billing/reports/gst-summary/export.csv', {
+    return this.apiClient.getBlob('/billing/reports/gst-summary/export.csv', {
       params: this.gstSummaryQuery(params),
     });
   }
@@ -87,7 +120,7 @@ export class BillingSettingsApiService {
   exportGstSummaryExcel(
     params: { from?: string; to?: string } = {},
   ): Observable<Blob> {
-    return this.api.getBlob('/billing/reports/gst-summary/export.xlsx', {
+    return this.apiClient.getBlob('/billing/reports/gst-summary/export.xlsx', {
       params: this.gstSummaryQuery(params),
     });
   }

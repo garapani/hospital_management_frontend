@@ -70,7 +70,7 @@ export class PlatformShell {
 
     if (this.auth.hasPermission('billing.gst-catalog.manage')) {
       sections[1].items.push({
-        label: 'HSN/SAC Catalog',
+        label: 'HSN/SAC Template Library',
         icon: 'pi-percent',
         route: '/platform/gst-catalog',
         keywords: ['gst', 'tax', 'hsn', 'sac'],

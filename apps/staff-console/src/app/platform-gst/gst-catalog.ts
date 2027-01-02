@@ -51,9 +51,10 @@ function emptyVersionForm(ratePercent = 0): VersionFormState {
 }
 
 /**
- * Super Admin UI for the platform-global HSN/SAC catalog. The catalog starts empty and is
- * populated here; tenant-level overrides stay with Hospital Admin on the tenant Billing Settings
- * screen (there is deliberately no cross-tenant override UI).
+ * Super Admin UI for the platform-global HSN/SAC template library. Templates are reference data
+ * only: nothing here applies to a hospital's invoices until that hospital imports the code. Each
+ * tenant's own catalog stays with Hospital Admin on the tenant Billing Settings screen (there is
+ * deliberately no cross-tenant catalog UI).
  */
 @Component({
   imports: [
@@ -245,7 +246,7 @@ export class PlatformGstCatalog {
     }
     this.confirmationService.confirm({
       header: 'Deactivate HSN/SAC Code',
-      message: `Deactivate "${entry.code}"? Tenants without an override will no longer resolve a global rate for it.`,
+      message: `Deactivate "${entry.code}"? It will no longer be offered for import into tenant catalogs; hospitals that already imported it keep their own copy.`,
       icon: 'pi pi-exclamation-triangle',
       acceptButtonProps: { label: 'Deactivate', severity: 'danger' },
       rejectButtonProps: {

@@ -304,7 +304,9 @@ describe('ShellChrome user menu', () => {
       expect(resolvePageTitle('/accounting')).toBe('Accounting');
       expect(resolvePageTitle('/admissions/ward-board')).toBe('Ward Board');
       expect(resolvePageTitle('/platform/tenants')).toBe('Tenants');
-      expect(resolvePageTitle('/platform/gst-catalog')).toBe('HSN/SAC Catalog');
+      expect(resolvePageTitle('/platform/gst-catalog')).toBe(
+        'HSN/SAC Template Library',
+      );
       expect(resolvePageTitle('/privacy/data-subject-requests')).toBe(
         'Data Subject Requests',
       );

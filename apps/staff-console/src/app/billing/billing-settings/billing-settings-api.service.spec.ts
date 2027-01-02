@@ -199,6 +199,41 @@ describe('BillingSettingsApiService', () => {
     });
   });
 
+  it('lists HSN/SAC templates with an optional effectiveOn date and imports selected codes', () => {
+    service.listHsnSacTemplates('2027-04-01').subscribe();
+    const listReq = httpMock.expectOne(
+      (r: HttpRequest<unknown>) =>
+        r.url === 'https://gateway.example/api/billing/hsn-sac-rates/templates',
+    );
+    expect(listReq.request.method).toBe('GET');
+    expect(listReq.request.params.get('effectiveOn')).toBe('2027-04-01');
+    listReq.flush([]);
+
+    service.listHsnSacTemplates().subscribe();
+    const plainReq = httpMock.expectOne(
+      (r: HttpRequest<unknown>) =>
+        r.url === 'https://gateway.example/api/billing/hsn-sac-rates/templates',
+    );
+    expect(plainReq.request.params.keys()).toEqual([]);
+    plainReq.flush([]);
+
+    const result = {
+      imported: [],
+      skipped: [{ code: '9993', reason: 'already-exists' as const }],
+    };
+    let imported: unknown;
+    service
+      .importHsnSacTemplates(['9993'])
+      .subscribe((res) => (imported = res));
+    const importReq = httpMock.expectOne(
+      'https://gateway.example/api/billing/hsn-sac-rates/templates/import',
+    );
+    expect(importReq.request.method).toBe('POST');
+    expect(importReq.request.body).toEqual({ codes: ['9993'] });
+    importReq.flush(result);
+    expect(imported).toEqual(result);
+  });
+
   it('downloads CSV and XLSX GST summary exports as blobs with the date filters', () => {
     service
       .exportGstSummaryCsv({ from: '2026-08-01', to: '2026-08-31' })
