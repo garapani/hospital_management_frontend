@@ -1,18 +1,30 @@
 <div class="h-full flex flex-col gap-6">
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div
+    class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+  >
     <div>
       <h1 class="page-title">Orders</h1>
-      <p class="text-sm text-slate-500 mt-1">Order history for a patient — Lab, Radiology, Pharmacy, Other.</p>
+      <p class="text-sm text-slate-500 mt-1">
+        Order history for a patient — Lab, Radiology, Pharmacy, Other.
+      </p>
     </div>
     @if (auth.hasPermission('order.manage')) {
-    <p-button label="New Order" icon="pi pi-plus" (onClick)="openCreateModal()"></p-button>
+    <p-button
+      label="New Order"
+      icon="pi pi-plus"
+      (onClick)="openCreateModal()"
+    ></p-button>
     }
   </div>
 
   @if (canSearchPatients) {
-  <div class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3">
+  <div
+    class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3"
+  >
     <div class="flex flex-col gap-2">
-      <label for="filterPatientId" class="text-xs font-semibold text-slate-600">Patient</label>
+      <label for="filterPatientId" class="text-xs font-semibold text-slate-600"
+        >Patient</label
+      >
       <p-select
         inputId="filterPatientId"
         [options]="patientOptions()"
@@ -29,18 +41,27 @@
       ></p-select>
     </div>
     @if (patientIdFilter()) {
-    <p-button label="Reset" size="small" [text]="true" severity="secondary" (onClick)="resetFilter()"></p-button>
+    <p-button
+      label="Reset"
+      size="small"
+      [text]="true"
+      severity="secondary"
+      (onClick)="resetFilter()"
+    ></p-button>
     }
   </div>
   } @else {
-  <div class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 text-sm text-slate-600">
-    Browsing orders here requires patient search access, which your role doesn't have. Open an
-    order from wherever you were sent here — e.g. its own worklist screen — to view it directly.
+  <div
+    class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 text-sm text-slate-600"
+  >
+    Browsing orders here requires patient search access, which your role doesn't
+    have. Open an order from wherever you were sent here — e.g. its own worklist
+    screen — to view it directly.
   </div>
-  }
-
-  @if (canSearchPatients) {
-  <div class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4">
+  } @if (canSearchPatients) {
+  <div
+    class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4"
+  >
     <p-table
       [value]="orders()"
       [lazy]="true"
@@ -66,26 +87,38 @@
       <ng-template pTemplate="body" let-order>
         <tr>
           <td class="font-medium">
-            <a [routerLink]="['/clinical/patients', order.patientId]" class="text-sky-600 hover:text-sky-800 text-sm font-medium">
-              <hms-entity-name type="patient" [id]="order.patientId"></hms-entity-name>
+            <a
+              [routerLink]="['/clinical/patients', order.patientId]"
+              class="accent-link text-sm font-medium"
+            >
+              <hms-entity-name
+                type="patient"
+                [id]="order.patientId"
+              ></hms-entity-name>
             </a>
           </td>
           <td>{{ order.orderedAt | date: 'medium' }}</td>
-          <td><hms-entity-name type="doctor" [id]="order.orderedBy"></hms-entity-name></td>
+          <td>
+            <hms-entity-name
+              type="doctor"
+              [id]="order.orderedBy"
+            ></hms-entity-name>
+          </td>
           <td class="text-slate-500">{{ order.notes || '—' }}</td>
           <td>
-            <a [routerLink]="['/clinical/orders', order.id]" class="text-sky-600 hover:text-sky-800 text-sm font-medium">View</a>
+            <a
+              [routerLink]="['/clinical/orders', order.id]"
+              class="accent-link text-sm font-medium"
+              >View</a
+            >
           </td>
         </tr>
       </ng-template>
       <ng-template pTemplate="emptymessage">
         <tr>
           <td colspan="5" class="text-center p-6 text-slate-500">
-            @if (!patientIdFilter().trim()) {
-            Search for a patient above to load their orders.
-            } @else {
-            No orders found for this patient.
-            }
+            @if (!patientIdFilter().trim()) { Search for a patient above to load
+            their orders. } @else { No orders found for this patient. }
           </td>
         </tr>
       </ng-template>
@@ -95,10 +128,18 @@
 </div>
 
 <!-- New Order Modal -->
-<p-dialog header="New Order" [(visible)]="showCreateModal" [modal]="true" [style]="{ width: '650px' }" styleClass="surface-modal">
+<p-dialog
+  header="New Order"
+  [(visible)]="showCreateModal"
+  [modal]="true"
+  [style]="{ width: '650px' }"
+  styleClass="surface-modal"
+>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
     <div class="flex flex-col gap-2">
-      <label for="orderPatientId" class="text-sm font-medium text-slate-700">Patient</label>
+      <label for="orderPatientId" class="text-sm font-medium text-slate-700"
+        >Patient</label
+      >
       <p-select
         inputId="orderPatientId"
         [options]="createPatientOptions()"
@@ -115,30 +156,70 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="orderOrderedBy" class="text-sm font-medium text-slate-700">Ordered By</label>
-      <input id="orderOrderedBy" pInputText [ngModel]="createForm().orderedBy" (ngModelChange)="createForm.set({ ...createForm(), orderedBy: $event })" placeholder="Optional — defaults to current user" class="w-full" />
+      <label for="orderOrderedBy" class="text-sm font-medium text-slate-700"
+        >Ordered By</label
+      >
+      <input
+        id="orderOrderedBy"
+        pInputText
+        [ngModel]="createForm().orderedBy"
+        (ngModelChange)="createForm.set({ ...createForm(), orderedBy: $event })"
+        placeholder="Optional — defaults to current user"
+        class="w-full"
+      />
     </div>
     <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-      <label for="orderNotes" class="text-sm font-medium text-slate-700">Notes</label>
-      <textarea pTextarea id="orderNotes" [ngModel]="createForm().notes" (ngModelChange)="createForm.set({ ...createForm(), notes: $event })" rows="2" class="w-full"></textarea>
+      <label for="orderNotes" class="text-sm font-medium text-slate-700"
+        >Notes</label
+      >
+      <textarea
+        pTextarea
+        id="orderNotes"
+        [ngModel]="createForm().notes"
+        (ngModelChange)="createForm.set({ ...createForm(), notes: $event })"
+        rows="2"
+        class="w-full"
+      ></textarea>
     </div>
 
     <div class="col-span-1 sm:col-span-2 flex items-center justify-between">
       <span class="text-sm font-semibold text-slate-700">Items</span>
-      <p-button label="Add Item" icon="pi pi-plus" size="small" severity="secondary" [text]="true" (onClick)="addItemRow()"></p-button>
+      <p-button
+        label="Add Item"
+        icon="pi pi-plus"
+        size="small"
+        severity="secondary"
+        [text]="true"
+        (onClick)="addItemRow()"
+      ></p-button>
     </div>
 
     @for (item of createForm().items; track $index; let i = $index) {
-    <div class="col-span-1 sm:col-span-2 border border-slate-200 rounded-lg p-3 flex flex-col gap-3">
+    <div
+      class="col-span-1 sm:col-span-2 border border-slate-200 rounded-lg p-3 flex flex-col gap-3"
+    >
       <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold text-slate-500">Item {{ i + 1 }}</span>
+        <span class="text-xs font-semibold text-slate-500"
+          >Item {{ i + 1 }}</span
+        >
         @if (createForm().items.length > 1) {
-        <p-button icon="pi pi-trash" size="small" severity="danger" [text]="true" ariaLabel="Remove item" (onClick)="removeItemRow(i)"></p-button>
+        <p-button
+          icon="pi pi-trash"
+          size="small"
+          severity="danger"
+          [text]="true"
+          ariaLabel="Remove item"
+          (onClick)="removeItemRow(i)"
+        ></p-button>
         }
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="flex flex-col gap-2">
-          <label [for]="'itemType' + i" class="text-xs font-medium text-slate-600">Item Type</label>
+          <label
+            [for]="'itemType' + i"
+            class="text-xs font-medium text-slate-600"
+            >Item Type</label
+          >
           <p-select
             [inputId]="'itemType' + i"
             [options]="itemTypes"
@@ -150,7 +231,11 @@
           ></p-select>
         </div>
         <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-          <label [for]="'itemDescription' + i" class="text-xs font-medium text-slate-600">Description</label>
+          <label
+            [for]="'itemDescription' + i"
+            class="text-xs font-medium text-slate-600"
+            >Description</label
+          >
           <input
             pInputText
             [id]="'itemDescription' + i"
@@ -161,7 +246,11 @@
           />
         </div>
         <div class="flex flex-col gap-2">
-          <label [for]="'itemPriority' + i" class="text-xs font-medium text-slate-600">Priority</label>
+          <label
+            [for]="'itemPriority' + i"
+            class="text-xs font-medium text-slate-600"
+            >Priority</label
+          >
           <p-select
             [inputId]="'itemPriority' + i"
             [options]="priorities"
@@ -177,8 +266,18 @@
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showCreateModal.set(false)"></p-button>
-      <p-button label="Save" [loading]="saving()" (onClick)="submitCreate()" [disabled]="!canSave()"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showCreateModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Save"
+        [loading]="saving()"
+        (onClick)="submitCreate()"
+        [disabled]="!canSave()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>

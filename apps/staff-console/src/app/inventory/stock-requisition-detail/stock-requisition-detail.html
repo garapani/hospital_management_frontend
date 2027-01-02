@@ -1,71 +1,119 @@
 <div class="h-full flex flex-col gap-6">
   <div class="flex items-center gap-4">
-    <p-button icon="pi pi-arrow-left" [text]="true" severity="secondary" ariaLabel="Back to stock requisitions" (onClick)="goBack()"></p-button>
+    <p-button
+      icon="pi pi-arrow-left"
+      [text]="true"
+      severity="secondary"
+      ariaLabel="Back to stock requisitions"
+      (onClick)="goBack()"
+    ></p-button>
     <div>
       <h1 class="page-title flex items-center gap-3">
-        @if (requisition(); as r) {
-        {{ r.requisitionNumber }}
-        <p-tag [value]="r.status" [severity]="statusSeverity(r.status)" [rounded]="true"></p-tag>
-        } @else {
-        Loading Requisition...
-        }
+        @if (requisition(); as r) { {{ r.requisitionNumber }}
+        <p-tag
+          [value]="r.status"
+          [severity]="statusSeverity(r.status)"
+          [rounded]="true"
+        ></p-tag>
+        } @else { Loading Requisition... }
       </h1>
       @if (requisition(); as r) {
-      <p class="text-sm text-slate-500 mt-1">Created {{ r.createdAt | date }}</p>
+      <p class="text-sm text-slate-500 mt-1">
+        Created {{ r.createdAt | date }}
+      </p>
       }
     </div>
   </div>
 
   @if (loading()) {
   <div class="flex-1 flex items-center justify-center">
-    <i class="pi pi-spin pi-spinner text-4xl text-sky-600"></i>
+    <i class="pi pi-spin pi-spinner text-4xl text-primary-600"></i>
   </div>
   } @else if (notFound()) {
-  <div class="flex-1 flex flex-col items-center justify-center gap-3 text-slate-500">
+  <div
+    class="flex-1 flex flex-col items-center justify-center gap-3 text-slate-500"
+  >
     <i class="pi pi-exclamation-circle text-4xl"></i>
-    <p>Could not load this requisition. It may not exist, or you may not have access.</p>
-    <p-button label="Back to Requisitions" severity="secondary" (onClick)="goBack()"></p-button>
+    <p>
+      Could not load this requisition. It may not exist, or you may not have
+      access.
+    </p>
+    <p-button
+      label="Back to Requisitions"
+      severity="secondary"
+      (onClick)="goBack()"
+    ></p-button>
   </div>
   } @else if (requisition(); as r) {
   <div class="flex flex-col gap-6">
-    <div class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4">
-      <h3 class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2">Requisition Details</h3>
+    <div
+      class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4"
+    >
+      <h3
+        class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2"
+      >
+        Requisition Details
+      </h3>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Department</div>
-          <div class="font-medium text-slate-900">{{ departmentName(r.departmentId) }}</div>
+          <div class="font-medium text-slate-900">
+            {{ departmentName(r.departmentId) }}
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Requested By</div>
-          <div class="font-medium text-slate-900 font-mono text-xs">{{ r.requestedBy }}</div>
+          <div class="font-medium text-slate-900 font-mono text-xs">
+            {{ r.requestedBy }}
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Status</div>
-          <p-tag [value]="r.status" [severity]="statusSeverity(r.status)" [rounded]="true"></p-tag>
+          <p-tag
+            [value]="r.status"
+            [severity]="statusSeverity(r.status)"
+            [rounded]="true"
+          ></p-tag>
         </div>
         @if (r.notes) {
         <div class="surface-card p-3 sm:col-span-3">
           <div class="text-xs text-slate-500 mb-1">Notes</div>
           <div class="font-medium text-slate-900">{{ r.notes }}</div>
         </div>
-        }
-        @if (r.cancelReason) {
+        } @if (r.cancelReason) {
         <div class="surface-card p-3 sm:col-span-3">
           <div class="text-xs text-slate-500 mb-1">Cancellation Reason</div>
           <div class="font-medium text-slate-900">{{ r.cancelReason }}</div>
         </div>
         }
       </div>
-      @if (auth.hasPermission('inventory.requisition.create') && isFulfillable(r.status)) {
+      @if (auth.hasPermission('inventory.requisition.create') &&
+      isFulfillable(r.status)) {
       <div class="border-t border-slate-200 pt-4">
-        <p-button label="Cancel Requisition" severity="danger" [text]="true" size="small" (onClick)="openCancelModal()"></p-button>
+        <p-button
+          label="Cancel Requisition"
+          severity="danger"
+          [text]="true"
+          size="small"
+          (onClick)="openCancelModal()"
+        ></p-button>
       </div>
       }
     </div>
 
-    <div class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4">
-      <h3 class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2">Line Items</h3>
-      <p-table [value]="r.items" [rowHover]="true" styleClass="p-datatable-sm p-datatable-gridlines">
+    <div
+      class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4"
+    >
+      <h3
+        class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2"
+      >
+        Line Items
+      </h3>
+      <p-table
+        [value]="r.items"
+        [rowHover]="true"
+        styleClass="p-datatable-sm p-datatable-gridlines"
+      >
         <ng-template pTemplate="header">
           <tr>
             <th class="table-header-cell">Item</th>
@@ -76,28 +124,44 @@
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-line>
-          <tr [class]="remaining(line) === 0 ? 'status-rail-success' : 'status-rail-warn'">
-            <td><hms-entity-name type="item" [id]="line.itemId"></hms-entity-name></td>
+          <tr
+            [class]="remaining(line) === 0 ? 'status-rail-success' : 'status-rail-warn'"
+          >
+            <td>
+              <hms-entity-name type="item" [id]="line.itemId"></hms-entity-name>
+            </td>
             <td>{{ line.requestedQuantity }}</td>
             <td>{{ line.fulfilledQuantity }}</td>
             <td>{{ remaining(line) }}</td>
             <td>
-              @if (auth.hasPermission('inventory.dispatch.fulfill') && isFulfillable(r.status) && remaining(line) > 0) {
-              <p-button label="Fulfill" size="small" icon="pi pi-box" (onClick)="openFulfillDialog(line)"></p-button>
+              @if (auth.hasPermission('inventory.dispatch.fulfill') &&
+              isFulfillable(r.status) && remaining(line) > 0) {
+              <p-button
+                label="Fulfill"
+                size="small"
+                icon="pi pi-box"
+                (onClick)="openFulfillDialog(line)"
+              ></p-button>
               }
             </td>
           </tr>
         </ng-template>
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="5" class="text-center p-6 text-slate-500">No line items on this requisition.</td>
+            <td colspan="5" class="text-center p-6 text-slate-500">
+              No line items on this requisition.
+            </td>
           </tr>
         </ng-template>
       </p-table>
       @if (r.status === 'Pending') {
-      <p class="text-sm text-slate-500">Dispatch stock to fulfill the pending lines.</p>
+      <p class="text-sm text-slate-500">
+        Dispatch stock to fulfill the pending lines.
+      </p>
       } @else if (r.status === 'PartiallyFulfilled') {
-      <p class="text-sm text-slate-500">Some lines are fully fulfilled; dispatch the remainder.</p>
+      <p class="text-sm text-slate-500">
+        Some lines are fully fulfilled; dispatch the remainder.
+      </p>
       } @else if (r.status === 'Fulfilled') {
       <p class="text-sm text-slate-500">All lines fulfilled.</p>
       } @else if (r.status === 'Cancelled') {
@@ -120,12 +184,16 @@
   <div class="flex flex-col gap-4 py-4">
     <div class="flex flex-col gap-2">
       <span class="text-sm font-medium text-slate-700">Item</span>
-      <div class="font-medium text-slate-900"><hms-entity-name type="item" [id]="line.itemId"></hms-entity-name></div>
+      <div class="font-medium text-slate-900">
+        <hms-entity-name type="item" [id]="line.itemId"></hms-entity-name>
+      </div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div class="flex flex-col gap-2">
         <span class="text-sm font-medium text-slate-700">Requested</span>
-        <div class="font-medium text-slate-900">{{ line.requestedQuantity }}</div>
+        <div class="font-medium text-slate-900">
+          {{ line.requestedQuantity }}
+        </div>
       </div>
       <div class="flex flex-col gap-2">
         <span class="text-sm font-medium text-slate-700">Remaining</span>
@@ -133,8 +201,18 @@
       </div>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="fulfillQuantity" class="text-sm font-medium text-slate-700">Quantity to Fulfill</label>
-      <input id="fulfillQuantity" pInputText type="number" min="1" [ngModel]="fulfillQuantity()" (ngModelChange)="setFulfillQuantity($event)" class="w-full" />
+      <label for="fulfillQuantity" class="text-sm font-medium text-slate-700"
+        >Quantity to Fulfill</label
+      >
+      <input
+        id="fulfillQuantity"
+        pInputText
+        type="number"
+        min="1"
+        [ngModel]="fulfillQuantity()"
+        (ngModelChange)="setFulfillQuantity($event)"
+        class="w-full"
+      />
     </div>
     @if (fulfillError()) {
     <p class="text-sm text-red-600">{{ fulfillError() }}</p>
@@ -143,20 +221,58 @@
   }
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showFulfillDialog.set(false)"></p-button>
-      <p-button label="Confirm Fulfill" icon="pi pi-check" [loading]="fulfilling()" [disabled]="!canFulfill()" (onClick)="confirmFulfill()"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showFulfillDialog.set(false)"
+      ></p-button>
+      <p-button
+        label="Confirm Fulfill"
+        icon="pi pi-check"
+        [loading]="fulfilling()"
+        [disabled]="!canFulfill()"
+        (onClick)="confirmFulfill()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- Cancel Requisition Modal -->
-<p-dialog header="Cancel Requisition" [(visible)]="showCancelModal" [modal]="true" [style]="{ width: '420px' }" styleClass="surface-modal">
+<p-dialog
+  header="Cancel Requisition"
+  [(visible)]="showCancelModal"
+  [modal]="true"
+  [style]="{ width: '420px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-2 py-2">
-    <label for="requisitionCancelReason" class="text-sm font-medium text-slate-700">Cancellation Reason</label>
-    <textarea pTextarea id="requisitionCancelReason" rows="3" [ngModel]="cancelReason()" (ngModelChange)="cancelReason.set($event)" class="w-full"></textarea>
+    <label
+      for="requisitionCancelReason"
+      class="text-sm font-medium text-slate-700"
+      >Cancellation Reason</label
+    >
+    <textarea
+      pTextarea
+      id="requisitionCancelReason"
+      rows="3"
+      [ngModel]="cancelReason()"
+      (ngModelChange)="cancelReason.set($event)"
+      class="w-full"
+    ></textarea>
   </div>
   <ng-template pTemplate="footer">
-    <p-button label="Back" severity="secondary" [text]="true" (onClick)="showCancelModal.set(false)"></p-button>
-    <p-button label="Confirm Cancel" severity="danger" [loading]="cancelSaving()" (onClick)="confirmCancel()"></p-button>
+    <p-button
+      label="Back"
+      severity="secondary"
+      [text]="true"
+      (onClick)="showCancelModal.set(false)"
+    ></p-button>
+    <p-button
+      label="Confirm Cancel"
+      severity="danger"
+      [loading]="cancelSaving()"
+      (onClick)="confirmCancel()"
+    ></p-button>
   </ng-template>
 </p-dialog>

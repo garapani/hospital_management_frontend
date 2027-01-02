@@ -7,23 +7,42 @@ import { TagModule } from 'primeng/tag';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { DialogModule } from 'primeng/dialog';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { ApiError } from '@org/api-client';
 
-import { AppointmentsApiService, Appointment } from './appointments-api.service.js';
-import { appointmentDisplayName, appointmentStatusSeverity } from './appointment.model.js';
+import {
+  AppointmentsApiService,
+  Appointment,
+} from './appointments-api.service.js';
+import {
+  appointmentDisplayName,
+  appointmentStatusSeverity,
+} from './appointment.model.js';
 import { EntityName } from '../directory/entity-name.js';
 
 @Component({
   selector: 'hms-appointment-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ButtonModule, TagModule, InputTextModule, TextareaModule, DialogModule, EntityName],
+  imports: [
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    ButtonModule,
+    TagModule,
+    InputTextModule,
+    TextareaModule,
+    DialogModule,
+    EntityName,
+  ],
   templateUrl: './appointment-detail.html',
 })
 export class AppointmentDetail implements OnInit {
   private readonly appointmentsApi = inject(AppointmentsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly messageService = inject(MessageService);
+  private readonly confirmationService = inject(ConfirmationService);
   readonly auth = inject(AuthService);
 
   readonly appointment = signal<Appointment | null>(null);
@@ -125,8 +144,20 @@ export class AppointmentDetail implements OnInit {
       next: (updated) => {
         this.appointment.set(updated);
         this.checkingIn.set(false);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Checked in',
+          detail: 'The patient is ready to be seen.',
+        });
       },
-      error: () => this.checkingIn.set(false),
+      error: (error: ApiError) => {
+        this.checkingIn.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Could not check in patient',
+          detail: error.message || 'Please try again.',
+        });
+      },
     });
   }
 
@@ -139,8 +170,20 @@ export class AppointmentDetail implements OnInit {
       next: (updated) => {
         this.appointment.set(updated);
         this.completing.set(false);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Appointment completed',
+          detail: 'The visit has been marked complete.',
+        });
       },
-      error: () => this.completing.set(false),
+      error: (error: ApiError) => {
+        this.completing.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Could not complete appointment',
+          detail: error.message || 'Please try again.',
+        });
+      },
     });
   }
 
@@ -148,13 +191,36 @@ export class AppointmentDetail implements OnInit {
     const id = this.appointment()?.id;
     if (!id) return;
 
-    this.markingNoShow.set(true);
-    this.appointmentsApi.markNoShow(id).subscribe({
-      next: (updated) => {
-        this.appointment.set(updated);
-        this.markingNoShow.set(false);
+    const patient = this.appointment();
+    const name = patient ? this.displayName(patient) : 'this patient';
+    this.confirmationService.confirm({
+      header: 'Mark as no-show',
+      message: `Mark ${name} as a no-show? The appointment status will be updated.`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Mark no-show',
+      rejectLabel: 'Keep appointment',
+      accept: () => {
+        this.markingNoShow.set(true);
+        this.appointmentsApi.markNoShow(id).subscribe({
+          next: (updated) => {
+            this.appointment.set(updated);
+            this.markingNoShow.set(false);
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Marked as no-show',
+              detail: 'The appointment status was updated.',
+            });
+          },
+          error: (error: ApiError) => {
+            this.markingNoShow.set(false);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Could not update appointment',
+              detail: error.message || 'Please try again.',
+            });
+          },
+        });
       },
-      error: () => this.markingNoShow.set(false),
     });
   }
 }

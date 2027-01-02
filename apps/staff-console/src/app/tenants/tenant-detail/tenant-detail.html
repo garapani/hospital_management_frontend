@@ -8,25 +8,23 @@
       <i class="pi pi-arrow-left text-xl"></i>
     </a>
     <div>
-      <h1 class="page-title">
-        Tenant Details
-      </h1>
-      <p class="page-subtitle">
-        View and manage hospital settings
-      </p>
+      <h1 class="page-title">Tenant Details</h1>
+      <p class="page-subtitle">View and manage hospital settings</p>
     </div>
   </div>
 
   @if (loading()) {
   <div class="flex justify-center p-8">
-    <i class="pi pi-spin pi-spinner text-4xl text-sky-500"></i>
+    <i class="pi pi-spin pi-spinner text-4xl text-primary-500"></i>
   </div>
   } @else if (tenant()) {
   <div class="flex flex-col gap-6 lg:flex-row">
     <!-- Main Details -->
     <div class="flex-1 surface-panel p-8">
       <div class="mb-6 flex items-center justify-between">
-        <h2 class="text-2xl font-bold text-slate-800">{{ tenant()?.hospitalName }}</h2>
+        <h2 class="text-2xl font-bold text-slate-800">
+          {{ tenant()?.hospitalName }}
+        </h2>
         <p-tag
           [value]="tenantStatusLabel(tenant()!.status)"
           [severity]="tenantStatusSeverity(tenant()!.status)"
@@ -88,9 +86,8 @@
           [loading]="actionLoading()"
           (onClick)="reactivate()"
         />
-        }
-
-        @if (tenant()?.status === 'active' || tenant()?.status === 'suspended') {
+        } @if (tenant()?.status === 'active' || tenant()?.status ===
+        'suspended') {
         <p-button
           label="Archive Tenant"
           icon="pi pi-archive"
@@ -125,8 +122,9 @@
     <div>
       <h3 class="font-bold text-lg text-slate-800">Package</h3>
       <p class="text-sm text-slate-500 mt-1">
-        Which edition this hospital is on. Changing the package takes effect at the next
-        login/refresh of its users — the hospital's data is never touched.
+        Which edition this hospital is on. Changing the package takes effect at
+        the next login/refresh of its users — the hospital's data is never
+        touched.
       </p>
     </div>
 
@@ -164,7 +162,9 @@
     [style]="{ width: '440px' }"
   >
     <div class="flex flex-col gap-4 py-2">
-      <div class="flex items-center justify-between rounded-lg border border-slate-200 p-4">
+      <div
+        class="flex items-center justify-between rounded-lg border border-slate-200 p-4"
+      >
         <div>
           <p class="text-xs font-medium text-slate-500">Current</p>
           <p-tag
@@ -185,14 +185,12 @@
       </div>
 
       <p class="text-sm text-slate-600">
-        @if (packageDirection() === 'downgrade') {
-        Downgrading <strong>{{ tenant()?.hospitalName }}</strong> hides the features of
-        {{ packageDisplayName(tenant()!.packageCode) }} at each user's next login. The hospital's
-        data is never touched.
-        } @else {
-        Upgrading <strong>{{ tenant()?.hospitalName }}</strong> unlocks the features of
-        {{ packageDisplayName(packageDraft()) }} at each user's next login.
-        }
+        @if (packageDirection() === 'downgrade') { Downgrading
+        <strong>{{ tenant()?.hospitalName }}</strong> hides the features of {{
+        packageDisplayName(tenant()!.packageCode) }} at each user's next login.
+        The hospital's data is never touched. } @else { Upgrading
+        <strong>{{ tenant()?.hospitalName }}</strong> unlocks the features of {{
+        packageDisplayName(packageDraft()) }} at each user's next login. }
       </p>
       <p class="text-xs text-slate-400">
         Existing sessions keep their current access until they log in again.
@@ -219,17 +217,19 @@
     <div>
       <h3 class="font-bold text-lg text-slate-800">Billing</h3>
       <p class="text-sm text-slate-500 mt-1">
-        The platform's own SaaS subscription for this hospital — price, billing cycle, and
-        issued invoices. Not visible to the hospital itself.
+        The platform's own SaaS subscription for this hospital — price, billing
+        cycle, and issued invoices. Not visible to the hospital itself.
       </p>
     </div>
 
     @if (subscriptionLoading()) {
     <div class="flex justify-center p-6">
-      <i class="pi pi-spin pi-spinner text-2xl text-sky-500"></i>
+      <i class="pi pi-spin pi-spinner text-2xl text-primary-500"></i>
     </div>
     } @else {
-    <div class="bg-white border border-slate-200 p-4 rounded-xl flex flex-col gap-3">
+    <div
+      class="bg-white border border-slate-200 p-4 rounded-xl flex flex-col gap-3"
+    >
       @if (subscription(); as sub) {
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
@@ -245,20 +245,25 @@
           />
         </div>
         <span class="text-sm font-semibold text-slate-800">
-          ₹{{ sub.pricePerCycle | number }} / {{ sub.billingCycle === 'annual' ? 'yr' : 'mo' }}
+          ₹{{ sub.pricePerCycle | number }} / {{ sub.billingCycle === 'annual' ?
+          'yr' : 'mo' }}
         </span>
       </div>
       <div class="text-xs text-slate-500">
-        Current period: {{ sub.currentPeriodStart | date: 'mediumDate' }} –
-        {{ sub.currentPeriodEnd | date: 'mediumDate' }}
+        Current period: {{ sub.currentPeriodStart | date: 'mediumDate' }} – {{
+        sub.currentPeriodEnd | date: 'mediumDate' }}
       </div>
       } @else {
       <p class="text-sm text-slate-500">This tenant has no subscription yet.</p>
       }
 
-      <div class="flex flex-wrap items-end gap-3 pt-3 border-t border-slate-100">
+      <div
+        class="flex flex-wrap items-end gap-3 pt-3 border-t border-slate-100"
+      >
         <div class="flex flex-col gap-2 min-w-40">
-          <label for="billingCycle" class="text-sm font-medium">Billing cycle</label>
+          <label for="billingCycle" class="text-sm font-medium"
+            >Billing cycle</label
+          >
           <p-select
             inputId="billingCycle"
             [options]="billingCycleOptions"
@@ -307,7 +312,9 @@
     @if (invoicesLoading()) {
     <p class="text-sm text-slate-500 py-4">Loading invoices…</p>
     } @else if (invoices().length === 0) {
-    <p class="text-sm text-slate-500 text-center py-4">No invoices issued yet.</p>
+    <p class="text-sm text-slate-500 text-center py-4">
+      No invoices issued yet.
+    </p>
     } @else {
     <div class="flex flex-col gap-2">
       @for (invoice of invoices(); track invoice.id) {
@@ -316,18 +323,18 @@
       >
         <div class="min-w-0">
           <p class="text-sm text-slate-700">
-            {{ invoice.periodStart | date: 'mediumDate' }} –
-            {{ invoice.periodEnd | date: 'mediumDate' }}
+            {{ invoice.periodStart | date: 'mediumDate' }} – {{
+            invoice.periodEnd | date: 'mediumDate' }}
           </p>
           <p class="text-xs text-slate-500">
-            Issued {{ invoice.issuedAt | date: 'medium' }}
-            @if (invoice.paidAt) {
-            • Paid {{ invoice.paidAt | date: 'medium' }}
-            }
+            Issued {{ invoice.issuedAt | date: 'medium' }} @if (invoice.paidAt)
+            { • Paid {{ invoice.paidAt | date: 'medium' }} }
           </p>
         </div>
         <div class="flex items-center gap-3 shrink-0">
-          <span class="text-sm font-semibold text-slate-800">₹{{ invoice.amount | number }}</span>
+          <span class="text-sm font-semibold text-slate-800"
+            >₹{{ invoice.amount | number }}</span
+          >
           <p-tag
             [value]="invoice.status === 'paid' ? 'Paid' : 'Open'"
             [severity]="invoice.status === 'paid' ? 'success' : 'warn'"
@@ -355,23 +362,25 @@
     <div>
       <h3 class="font-bold text-lg text-slate-800">Branding</h3>
       <p class="text-sm text-slate-500 mt-1">
-        White-label look for this hospital's console and login page — display name, logo, primary
-        color, and login-page copy. Unconfigured fields fall back to the default Vaidya brand.
+        White-label look for this hospital's console and login page — display
+        name, logo, primary color, and login-page copy. Unconfigured fields fall
+        back to the default Vaidya brand.
       </p>
     </div>
 
     @if (brandingLoading()) {
     <div class="flex justify-center p-6">
-      <i class="pi pi-spin pi-spinner text-2xl text-sky-500"></i>
+      <i class="pi pi-spin pi-spinner text-2xl text-primary-500"></i>
     </div>
-    } @else {
-    @if (brandingError(); as message) {
+    } @else { @if (brandingError(); as message) {
     <p-message severity="error" styleClass="w-full">{{ message }}</p-message>
     }
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="flex flex-col gap-2">
-        <label for="brandingDisplayName" class="text-sm font-medium">Display name</label>
+        <label for="brandingDisplayName" class="text-sm font-medium"
+          >Display name</label
+        >
         <input
           pInputText
           id="brandingDisplayName"
@@ -381,7 +390,9 @@
         />
       </div>
       <div class="flex flex-col gap-2">
-        <label for="brandingColor" class="text-sm font-medium">Primary color</label>
+        <label for="brandingColor" class="text-sm font-medium"
+          >Primary color</label
+        >
         <div class="flex items-center gap-2">
           <input
             type="color"
@@ -401,9 +412,13 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-100 pt-4">
+    <div
+      class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-100 pt-4"
+    >
       <div class="flex flex-col gap-2">
-        <label for="brandingTagline" class="text-sm font-medium">Login page tagline</label>
+        <label for="brandingTagline" class="text-sm font-medium"
+          >Login page tagline</label
+        >
         <input
           pInputText
           id="brandingTagline"
@@ -413,7 +428,9 @@
         />
       </div>
       <div class="flex flex-col gap-2">
-        <label for="brandingSupportText" class="text-sm font-medium">Login page support text</label>
+        <label for="brandingSupportText" class="text-sm font-medium"
+          >Login page support text</label
+        >
         <input
           pInputText
           id="brandingSupportText"
@@ -423,7 +440,9 @@
         />
       </div>
       <div class="flex flex-col gap-2 md:col-span-2">
-        <label for="brandingDescription" class="text-sm font-medium">Login page description</label>
+        <label for="brandingDescription" class="text-sm font-medium"
+          >Login page description</label
+        >
         <textarea
           pTextarea
           id="brandingDescription"
@@ -434,7 +453,9 @@
         ></textarea>
       </div>
       <div class="flex flex-col gap-2">
-        <label for="brandingFooterText" class="text-sm font-medium">Footer / copyright text</label>
+        <label for="brandingFooterText" class="text-sm font-medium"
+          >Footer / copyright text</label
+        >
         <input
           pInputText
           id="brandingFooterText"
@@ -445,10 +466,16 @@
       </div>
     </div>
 
-    <div class="flex items-center justify-between border-t border-slate-100 pt-4">
+    <div
+      class="flex items-center justify-between border-t border-slate-100 pt-4"
+    >
       <div class="flex items-center gap-3">
         @if (branding()?.logoUrl; as logo) {
-        <img [src]="logo" alt="Current logo" class="h-10 w-10 rounded-lg object-contain border border-slate-200" />
+        <img
+          [src]="logo"
+          alt="Current logo"
+          class="h-10 w-10 rounded-lg object-contain border border-slate-200"
+        />
         }
         <div class="flex flex-col gap-1">
           <label
@@ -463,7 +490,9 @@
               (change)="onLogoFileSelected($event)"
             />
           </label>
-          <span class="text-xs text-slate-400">PNG, JPEG, WebP, or SVG — up to 2MB</span>
+          <span class="text-xs text-slate-400"
+            >PNG, JPEG, WebP, or SVG — up to 2MB</span
+          >
         </div>
         @if (logoUploading()) {
         <i class="pi pi-spin pi-spinner text-slate-500"></i>
@@ -481,7 +510,9 @@
       }
     </div>
 
-    <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
+    <div
+      class="flex items-center justify-end gap-2 border-t border-slate-100 pt-4"
+    >
       <p-button
         label="Reset to default"
         severity="secondary"
@@ -506,9 +537,14 @@
       <div>
         <h3 class="font-bold text-lg text-slate-800">Available roles</h3>
         <p class="text-sm text-slate-500 mt-1">
-          Controls which roles this hospital can assign to its staff. Disabled roles disappear
-          from its account screens. Roles marked <strong>Included in {{ packageDisplayName(tenant()?.packageCode ?? 'basic') }}</strong>
-          come with the package; <strong>Manual</strong> ones were switched on by hand.
+          Controls which roles this hospital can assign to its staff. Disabled
+          roles disappear from its account screens. Roles marked
+          <strong
+            >Included in {{ packageDisplayName(tenant()?.packageCode ?? 'basic')
+            }}</strong
+          >
+          come with the package; <strong>Manual</strong> ones were switched on
+          by hand.
         </p>
       </div>
       @if (!rolesLoading()) {
@@ -519,14 +555,13 @@
     </div>
 
     <p class="text-xs text-slate-400 -mt-2">
-      Super Admin is a platform-only role and is not available to hospital tenants.
+      Super Admin is a platform-only role and is not available to hospital
+      tenants.
     </p>
 
     @if (rolesError(); as message) {
     <p-message severity="error" styleClass="w-full">{{ message }}</p-message>
-    }
-
-    @if (blocked().length) {
+    } @if (blocked().length) {
     <p-message severity="warn" styleClass="w-full">
       <div class="flex flex-col gap-1">
         <span class="font-semibold">
@@ -534,20 +569,21 @@
         </span>
         @for (item of blocked(); track item.roleId) {
         <span class="text-sm">
-          <strong>{{ item.roleName }}</strong> — held by {{ item.accounts.join(', ') }}
+          <strong>{{ item.roleName }}</strong> — held by {{
+          item.accounts.join(', ') }}
         </span>
         }
-        <span class="text-sm">Reassign those accounts first, then try again.</span>
+        <span class="text-sm"
+          >Reassign those accounts first, then try again.</span
+        >
       </div>
     </p-message>
-    }
-
-    @if (rolesLoading()) {
+    } @if (rolesLoading()) {
     <p class="text-sm text-slate-500 py-4">Loading roles…</p>
     } @else {
     <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-      @for (role of assignableRoles(); track role.id) {
-      @let annotation = roleAnnotation(role.name);
+      @for (role of assignableRoles(); track role.id) { @let annotation =
+      roleAnnotation(role.name);
       <label
         [attr.for]="'role-toggle-' + role.id"
         class="flex items-start gap-3 rounded-lg border border-slate-200 p-3 hover:bg-slate-50 transition-colors cursor-pointer"
@@ -560,7 +596,9 @@
         />
         <span class="flex flex-col gap-0.5 min-w-0">
           <span class="flex items-center gap-2">
-            <span class="text-sm font-medium text-slate-800">{{ role.name }}</span>
+            <span class="text-sm font-medium text-slate-800"
+              >{{ role.name }}</span
+            >
             <p-tag
               [value]="annotation.label"
               [severity]="annotation.severity"
@@ -574,7 +612,9 @@
       }
     </div>
 
-    <div class="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
+    <div
+      class="flex items-center justify-end gap-2 border-t border-slate-200 pt-4"
+    >
       <p-button
         label="Revert"
         severity="secondary"
@@ -599,14 +639,14 @@
     <div>
       <h3 class="font-bold text-lg text-slate-800">Platform history</h3>
       <p class="text-sm text-slate-500 mt-1">
-        Platform-side events for this hospital: provisioning, package changes, and
-        suspension/reactivation — from the platform audit trail.
+        Platform-side events for this hospital: provisioning, package changes,
+        and suspension/reactivation — from the platform audit trail.
       </p>
     </div>
 
     @if (historyLoading()) {
     <div class="flex justify-center p-6">
-      <i class="pi pi-spin pi-spinner text-2xl text-sky-500"></i>
+      <i class="pi pi-spin pi-spinner text-2xl text-primary-500"></i>
     </div>
     } @else if (history().length === 0) {
     <p class="text-sm text-slate-500 text-center py-4">
@@ -626,13 +666,14 @@
         <p-tag value="Deleted" severity="danger" [rounded]="true"></p-tag>
         }
         <div class="flex-1 min-w-0">
-          <p class="text-sm text-slate-700">
-            {{ historyEventLabel(event) }}
-          </p>
+          <p class="text-sm text-slate-700">{{ historyEventLabel(event) }}</p>
           <p class="text-xs text-slate-500">
-            {{ event.occurredAt | date: 'medium' }}
-            @if (event.changedByAccountId) {
-            • by <hms-entity-name type="doctor" [id]="event.changedByAccountId"></hms-entity-name>
+            {{ event.occurredAt | date: 'medium' }} @if
+            (event.changedByAccountId) { • by
+            <hms-entity-name
+              type="doctor"
+              [id]="event.changedByAccountId"
+            ></hms-entity-name>
             }
           </p>
         </div>
@@ -658,15 +699,25 @@
 >
   <div class="flex flex-col gap-3 py-2">
     <p class="text-sm text-slate-600">
-      <strong>{{ tenant()?.hospitalName }}</strong>'s subscription will be canceled.
-      Already-issued invoices are unaffected; no new invoices can be issued until it subscribes
-      again.
+      <strong>{{ tenant()?.hospitalName }}</strong>'s subscription will be
+      canceled. Already-issued invoices are unaffected; no new invoices can be
+      issued until it subscribes again.
     </p>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Keep subscription" severity="secondary" [text]="true" (onClick)="showCancelConfirm.set(false)"></p-button>
-      <p-button label="Cancel subscription" severity="danger" [loading]="subscriptionActionLoading()" (onClick)="cancelSubscription()"></p-button>
+      <p-button
+        label="Keep subscription"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showCancelConfirm.set(false)"
+      ></p-button>
+      <p-button
+        label="Cancel subscription"
+        severity="danger"
+        [loading]="subscriptionActionLoading()"
+        (onClick)="cancelSubscription()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
@@ -683,15 +734,26 @@
 >
   <div class="flex flex-col gap-3 py-2">
     <p class="text-sm text-slate-600">
-      <strong>{{ tenant()?.hospitalName }}</strong> will be unable to log in immediately. This
-      does not touch its schema or data, and can be undone anytime via Reactivate — but every
-      user of this hospital is locked out the moment you confirm.
+      <strong>{{ tenant()?.hospitalName }}</strong> will be unable to log in
+      immediately. This does not touch its schema or data, and can be undone
+      anytime via Reactivate — but every user of this hospital is locked out the
+      moment you confirm.
     </p>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showSuspendConfirm.set(false)"></p-button>
-      <p-button label="Suspend tenant" severity="danger" [loading]="actionLoading()" (onClick)="suspend()"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showSuspendConfirm.set(false)"
+      ></p-button>
+      <p-button
+        label="Suspend tenant"
+        severity="danger"
+        [loading]="actionLoading()"
+        (onClick)="suspend()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
@@ -706,15 +768,25 @@
 >
   <div class="flex flex-col gap-3 py-2">
     <p class="text-sm text-slate-600">
-      <strong>{{ tenant()?.hospitalName }}</strong> will be unable to log in. Its schema and all
-      data are kept, and the tenant can be restored anytime — this is the soft-delete path for a
-      hospital that has left the platform.
+      <strong>{{ tenant()?.hospitalName }}</strong> will be unable to log in.
+      Its schema and all data are kept, and the tenant can be restored anytime —
+      this is the soft-delete path for a hospital that has left the platform.
     </p>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showArchiveConfirm.set(false)"></p-button>
-      <p-button label="Archive tenant" severity="warn" [loading]="archiveLoading()" (onClick)="archive()"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showArchiveConfirm.set(false)"
+      ></p-button>
+      <p-button
+        label="Archive tenant"
+        severity="warn"
+        [loading]="archiveLoading()"
+        (onClick)="archive()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
@@ -729,16 +801,20 @@
   [closable]="false"
 >
   <div class="flex flex-col gap-4 py-2">
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-start gap-2">
+    <div
+      class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-start gap-2"
+    >
       <i class="pi pi-exclamation-triangle mt-0.5"></i>
       <span>
-        This permanently deletes <strong>{{ tenant()?.hospitalName }}</strong> — the database
-        schema, its login role, and all patient/billing/clinical data. <strong>This cannot be
-        undone.</strong>
+        This permanently deletes <strong>{{ tenant()?.hospitalName }}</strong> —
+        the database schema, its login role, and all patient/billing/clinical
+        data. <strong>This cannot be undone.</strong>
       </span>
     </div>
     <p class="text-sm text-slate-600">
-      Type <code class="font-mono font-semibold">{{ tenant()?.hospitalId }}</code> to confirm.
+      Type
+      <code class="font-mono font-semibold">{{ tenant()?.hospitalId }}</code> to
+      confirm.
     </p>
     <input
       pInputText
@@ -750,7 +826,12 @@
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showPurgeConfirm.set(false)"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showPurgeConfirm.set(false)"
+      ></p-button>
       <p-button
         label="Purge permanently"
         severity="danger"

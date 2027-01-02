@@ -1,17 +1,29 @@
 <div class="h-full flex flex-col gap-6">
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div
+    class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+  >
     <div>
       <h1 class="page-title">Admissions</h1>
-      <p class="text-sm text-slate-500 mt-1">Admit, transfer and discharge inpatients.</p>
+      <p class="text-sm text-slate-500 mt-1">
+        Admit, transfer and discharge inpatients.
+      </p>
     </div>
     @if (auth.hasPermission('admission.manage')) {
-    <p-button label="New Admission" icon="pi pi-plus" (onClick)="openCreateModal()"></p-button>
+    <p-button
+      label="New Admission"
+      icon="pi pi-plus"
+      (onClick)="openCreateModal()"
+    ></p-button>
     }
   </div>
 
-  <div class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3">
+  <div
+    class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3"
+  >
     <div class="flex flex-col gap-2">
-      <label for="viewToggle" class="text-xs font-semibold text-slate-600">View</label>
+      <label for="viewToggle" class="text-xs font-semibold text-slate-600"
+        >View</label
+      >
       <p-selectbutton
         inputId="viewToggle"
         [options]="viewOptions"
@@ -20,7 +32,9 @@
       ></p-selectbutton>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="filterWard" class="text-xs font-semibold text-slate-600">Ward</label>
+      <label for="filterWard" class="text-xs font-semibold text-slate-600"
+        >Ward</label
+      >
       <p-select
         inputId="filterWard"
         [options]="wardOptions()"
@@ -35,7 +49,9 @@
     </div>
     @if (view() === 'All') {
     <div class="flex flex-col gap-2">
-      <label for="filterStatus" class="text-xs font-semibold text-slate-600">Status</label>
+      <label for="filterStatus" class="text-xs font-semibold text-slate-600"
+        >Status</label
+      >
       <p-select
         inputId="filterStatus"
         [options]="statuses"
@@ -47,7 +63,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="filterPatient" class="text-xs font-semibold text-slate-600">Patient</label>
+      <label for="filterPatient" class="text-xs font-semibold text-slate-600"
+        >Patient</label
+      >
       <p-select
         inputId="filterPatient"
         [options]="patientOptions()"
@@ -64,13 +82,26 @@
       ></p-select>
     </div>
     }
-    <p-button label="Search" size="small" severity="secondary" (onClick)="applyFilters()"></p-button>
+    <p-button
+      label="Search"
+      size="small"
+      severity="secondary"
+      (onClick)="applyFilters()"
+    ></p-button>
     @if (hasActiveFilters()) {
-    <p-button label="Reset" size="small" [text]="true" severity="secondary" (onClick)="resetFilters()"></p-button>
+    <p-button
+      label="Reset"
+      size="small"
+      [text]="true"
+      severity="secondary"
+      (onClick)="resetFilters()"
+    ></p-button>
     }
   </div>
 
-  <div class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4">
+  <div
+    class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4"
+  >
     <p-table
       [value]="admissions()"
       [lazy]="true"
@@ -98,21 +129,59 @@
       </ng-template>
       <ng-template pTemplate="body" let-admission>
         <tr [class]="'status-rail-' + statusSeverity(admission.status)">
-          <td><hms-entity-name type="patient" [id]="admission.patientId"></hms-entity-name></td>
-          <td><p-tag [value]="admission.admissionSource" [severity]="sourceSeverity(admission.admissionSource)" [rounded]="true"></p-tag></td>
-          <td><hms-entity-name type="doctor" [id]="admission.admittingDoctorId"></hms-entity-name></td>
-          <td><hms-entity-name type="ward" [id]="admission.wardId"></hms-entity-name></td>
-          <td><hms-entity-name type="bed" [id]="admission.bedId"></hms-entity-name></td>
-          <td>{{ admission.admissionDate | date: 'short' }}</td>
-          <td><p-tag [value]="admission.status" [severity]="statusSeverity(admission.status)" [rounded]="true"></p-tag></td>
           <td>
-            <a [routerLink]="['/admissions', admission.id]" class="text-sky-600 hover:text-sky-800 text-sm font-medium">View</a>
+            <hms-entity-name
+              type="patient"
+              [id]="admission.patientId"
+            ></hms-entity-name>
+          </td>
+          <td>
+            <p-tag
+              [value]="admission.admissionSource"
+              [severity]="sourceSeverity(admission.admissionSource)"
+              [rounded]="true"
+            ></p-tag>
+          </td>
+          <td>
+            <hms-entity-name
+              type="doctor"
+              [id]="admission.admittingDoctorId"
+            ></hms-entity-name>
+          </td>
+          <td>
+            <hms-entity-name
+              type="ward"
+              [id]="admission.wardId"
+            ></hms-entity-name>
+          </td>
+          <td>
+            <hms-entity-name
+              type="bed"
+              [id]="admission.bedId"
+            ></hms-entity-name>
+          </td>
+          <td>{{ admission.admissionDate | date: 'short' }}</td>
+          <td>
+            <p-tag
+              [value]="admission.status"
+              [severity]="statusSeverity(admission.status)"
+              [rounded]="true"
+            ></p-tag>
+          </td>
+          <td>
+            <a
+              [routerLink]="['/admissions', admission.id]"
+              class="accent-link text-sm font-medium"
+              >View</a
+            >
           </td>
         </tr>
       </ng-template>
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="8" class="text-center p-6 text-slate-500">No admissions found for the selected filters.</td>
+          <td colspan="8" class="text-center p-6 text-slate-500">
+            No admissions found for the selected filters.
+          </td>
         </tr>
       </ng-template>
     </p-table>
@@ -120,10 +189,18 @@
 </div>
 
 <!-- New Admission Modal -->
-<p-dialog header="New Admission" [(visible)]="showCreateModal" [modal]="true" [style]="{ width: '550px' }" styleClass="surface-modal">
+<p-dialog
+  header="New Admission"
+  [(visible)]="showCreateModal"
+  [modal]="true"
+  [style]="{ width: '550px' }"
+  styleClass="surface-modal"
+>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
     <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-      <label for="admPatientId" class="text-sm font-medium text-slate-700">Patient</label>
+      <label for="admPatientId" class="text-sm font-medium text-slate-700"
+        >Patient</label
+      >
       <p-select
         inputId="admPatientId"
         [options]="createPatientOptions()"
@@ -140,7 +217,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-      <label for="admSource" class="text-sm font-medium text-slate-700">Admission Source</label>
+      <label for="admSource" class="text-sm font-medium text-slate-700"
+        >Admission Source</label
+      >
       <p-select
         inputId="admSource"
         [options]="sources"
@@ -152,7 +231,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-      <label for="admDoctor" class="text-sm font-medium text-slate-700">Admitting Doctor</label>
+      <label for="admDoctor" class="text-sm font-medium text-slate-700"
+        >Admitting Doctor</label
+      >
       <p-select
         inputId="admDoctor"
         [options]="doctorOptions()"
@@ -165,7 +246,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="admWard" class="text-sm font-medium text-slate-700">Ward</label>
+      <label for="admWard" class="text-sm font-medium text-slate-700"
+        >Ward</label
+      >
       <p-select
         inputId="admWard"
         [options]="wardOptions()"
@@ -198,7 +281,12 @@
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showCreateModal.set(false)"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showCreateModal.set(false)"
+      ></p-button>
       <p-button
         label="Admit Patient"
         [loading]="saving()"

@@ -663,6 +663,12 @@ describe('AppointmentList', () => {
     const { fixture, appointmentsApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
+    const confirmService =
+      fixture.debugElement.injector.get(ConfirmationService);
+    jest.spyOn(confirmService, 'confirm').mockImplementation((c) => {
+      c.accept?.();
+      return confirmService;
+    });
 
     fixture.componentInstance.markNoShow({ id: 'appt-1' } as Appointment);
 
@@ -674,6 +680,12 @@ describe('AppointmentList', () => {
     const { fixture, appointmentsApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
+    const confirmService =
+      fixture.debugElement.injector.get(ConfirmationService);
+    jest.spyOn(confirmService, 'confirm').mockImplementation((c) => {
+      c.accept?.();
+      return confirmService;
+    });
     (appointmentsApi.markNoShow as jest.Mock).mockReturnValue(
       throwError(() => new Error('boom')),
     );

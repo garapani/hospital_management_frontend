@@ -1,22 +1,38 @@
 <div class="h-full flex flex-col gap-6">
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div
+    class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+  >
     <div>
       <h1 class="page-title">Pharmacy Dispensings</h1>
-      <p class="text-sm text-slate-500 mt-1">Create and track pharmacy dispensing records.</p>
+      <p class="text-sm text-slate-500 mt-1">
+        Create and track pharmacy dispensing records.
+      </p>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
       @if (auth.hasPermission('pharmacy.dispensing.dispense')) {
-      <p-button label="Walk-in / OTC Sale" icon="pi pi-shopping-bag" severity="secondary" (onClick)="openWalkInModal()"></p-button>
-      }
-      @if (auth.hasPermission('pharmacy.dispensing.create')) {
-      <p-button label="New Dispensing" icon="pi pi-plus" (onClick)="openCreateModal()"></p-button>
+      <p-button
+        label="Walk-in / OTC Sale"
+        icon="pi pi-shopping-bag"
+        severity="secondary"
+        (onClick)="openWalkInModal()"
+      ></p-button>
+      } @if (auth.hasPermission('pharmacy.dispensing.create')) {
+      <p-button
+        label="New Dispensing"
+        icon="pi pi-plus"
+        (onClick)="openCreateModal()"
+      ></p-button>
       }
     </div>
   </div>
 
-  <div class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3">
+  <div
+    class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3"
+  >
     <div class="flex flex-col gap-2">
-      <label for="filterOrderItem" class="text-xs font-semibold text-slate-600">Order Item ID (Optional)</label>
+      <label for="filterOrderItem" class="text-xs font-semibold text-slate-600"
+        >Order Item ID (Optional)</label
+      >
       <input
         id="filterOrderItem"
         pInputText
@@ -28,7 +44,9 @@
       />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="filterStatus" class="text-xs font-semibold text-slate-600">Status</label>
+      <label for="filterStatus" class="text-xs font-semibold text-slate-600"
+        >Status</label
+      >
       <p-select
         inputId="filterStatus"
         [options]="statuses"
@@ -39,13 +57,26 @@
         styleClass="w-40"
       ></p-select>
     </div>
-    <p-button label="Search" size="small" severity="secondary" (onClick)="applyFilters()"></p-button>
+    <p-button
+      label="Search"
+      size="small"
+      severity="secondary"
+      (onClick)="applyFilters()"
+    ></p-button>
     @if (orderItemIdFilter() || statusFilter()) {
-    <p-button label="Reset" size="small" [text]="true" severity="secondary" (onClick)="resetFilters()"></p-button>
+    <p-button
+      label="Reset"
+      size="small"
+      [text]="true"
+      severity="secondary"
+      (onClick)="resetFilters()"
+    ></p-button>
     }
   </div>
 
-  <div class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4">
+  <div
+    class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4"
+  >
     <p-table
       [value]="dispensings()"
       [lazy]="true"
@@ -71,19 +102,36 @@
       </ng-template>
       <ng-template pTemplate="body" let-d>
         <tr [class]="'status-rail-' + statusSeverity(d.status)">
-          <td class="font-medium font-mono text-xs">{{ d.dispensingNumber }}</td>
-          <td>{{ d.orderItem?.itemDescription ?? d.orderItemId ?? 'Walk-in Sale' }}</td>
+          <td class="font-medium font-mono text-xs">
+            {{ d.dispensingNumber }}
+          </td>
+          <td>
+            {{ d.orderItem?.itemDescription ?? d.orderItemId ?? 'Walk-in Sale'
+            }}
+          </td>
           <td>{{ d.quantity }}</td>
-          <td><p-tag [value]="d.status" [severity]="statusSeverity(d.status)" [rounded]="true"></p-tag></td>
+          <td>
+            <p-tag
+              [value]="d.status"
+              [severity]="statusSeverity(d.status)"
+              [rounded]="true"
+            ></p-tag>
+          </td>
           <td>{{ d.createdAt | date }}</td>
           <td>
-            <a [routerLink]="['/clinical/pharmacy', d.id]" class="text-sky-600 hover:text-sky-800 text-sm font-medium">View</a>
+            <a
+              [routerLink]="['/clinical/pharmacy', d.id]"
+              class="accent-link text-sm font-medium"
+              >View</a
+            >
           </td>
         </tr>
       </ng-template>
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="6" class="text-center p-6 text-slate-500">No dispensing records found for the selected filters.</td>
+          <td colspan="6" class="text-center p-6 text-slate-500">
+            No dispensing records found for the selected filters.
+          </td>
         </tr>
       </ng-template>
     </p-table>
@@ -91,10 +139,18 @@
 </div>
 
 <!-- New Dispensing Modal -->
-<p-dialog header="New Dispensing" [(visible)]="showCreateModal" [modal]="true" [style]="{ width: '520px' }" styleClass="surface-modal">
+<p-dialog
+  header="New Dispensing"
+  [(visible)]="showCreateModal"
+  [modal]="true"
+  [style]="{ width: '520px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     <div class="flex flex-col gap-2">
-      <label for="dispOrderItem" class="text-sm font-medium text-slate-700">Order Item</label>
+      <label for="dispOrderItem" class="text-sm font-medium text-slate-700"
+        >Order Item</label
+      >
       <p-select
         inputId="dispOrderItem"
         [options]="orderItemOptions()"
@@ -110,7 +166,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="dispCategory" class="text-sm font-medium text-slate-700">Category</label>
+      <label for="dispCategory" class="text-sm font-medium text-slate-700"
+        >Category</label
+      >
       <p-select
         inputId="dispCategory"
         [options]="dialogCategories()"
@@ -124,7 +182,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="dispSubCategory" class="text-sm font-medium text-slate-700">Sub-category</label>
+      <label for="dispSubCategory" class="text-sm font-medium text-slate-700"
+        >Sub-category</label
+      >
       <p-select
         inputId="dispSubCategory"
         [options]="dialogSubCategories()"
@@ -139,7 +199,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="dispInventoryItem" class="text-sm font-medium text-slate-700">Inventory Item</label>
+      <label for="dispInventoryItem" class="text-sm font-medium text-slate-700"
+        >Inventory Item</label
+      >
       <p-select
         inputId="dispInventoryItem"
         [options]="dialogInventoryItems()"
@@ -155,13 +217,28 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="dispQuantity" class="text-sm font-medium text-slate-700">Quantity</label>
-      <input id="dispQuantity" pInputText type="number" min="1" [ngModel]="createForm().quantity" (ngModelChange)="setQuantity($event)" class="w-full" />
+      <label for="dispQuantity" class="text-sm font-medium text-slate-700"
+        >Quantity</label
+      >
+      <input
+        id="dispQuantity"
+        pInputText
+        type="number"
+        min="1"
+        [ngModel]="createForm().quantity"
+        (ngModelChange)="setQuantity($event)"
+        class="w-full"
+      />
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showCreateModal.set(false)"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showCreateModal.set(false)"
+      ></p-button>
       <p-button
         label="Save"
         [loading]="saving()"
@@ -173,11 +250,19 @@
 </p-dialog>
 
 <!-- Walk-in / OTC Sale Modal -->
-<p-dialog header="Walk-in / OTC Sale" [(visible)]="showWalkInModal" [modal]="true" [style]="{ width: '520px' }" styleClass="surface-modal">
+<p-dialog
+  header="Walk-in / OTC Sale"
+  [(visible)]="showWalkInModal"
+  [modal]="true"
+  [style]="{ width: '520px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     <div class="flex flex-col gap-2">
       @if (auth.hasPermission('patients.read')) {
-      <label for="walkInPatient" class="text-sm font-medium text-slate-700">Patient</label>
+      <label for="walkInPatient" class="text-sm font-medium text-slate-700"
+        >Patient</label
+      >
       <p-select
         inputId="walkInPatient"
         [options]="patientOptions()"
@@ -191,7 +276,9 @@
         [appendTo]="'body'"
       ></p-select>
       } @else {
-      <label for="walkInPatientId" class="text-sm font-medium text-slate-700">Patient ID</label>
+      <label for="walkInPatientId" class="text-sm font-medium text-slate-700"
+        >Patient ID</label
+      >
       <input
         id="walkInPatientId"
         pInputText
@@ -203,7 +290,9 @@
       }
     </div>
     <div class="flex flex-col gap-2">
-      <label for="walkInCategory" class="text-sm font-medium text-slate-700">Category</label>
+      <label for="walkInCategory" class="text-sm font-medium text-slate-700"
+        >Category</label
+      >
       <p-select
         inputId="walkInCategory"
         [options]="dialogCategories()"
@@ -217,7 +306,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="walkInSubCategory" class="text-sm font-medium text-slate-700">Sub-category</label>
+      <label for="walkInSubCategory" class="text-sm font-medium text-slate-700"
+        >Sub-category</label
+      >
       <p-select
         inputId="walkInSubCategory"
         [options]="dialogSubCategories()"
@@ -232,7 +323,11 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="walkInInventoryItem" class="text-sm font-medium text-slate-700">Inventory Item</label>
+      <label
+        for="walkInInventoryItem"
+        class="text-sm font-medium text-slate-700"
+        >Inventory Item</label
+      >
       <p-select
         inputId="walkInInventoryItem"
         [options]="dialogInventoryItems()"
@@ -248,13 +343,28 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="walkInQuantity" class="text-sm font-medium text-slate-700">Quantity</label>
-      <input id="walkInQuantity" pInputText type="number" min="1" [ngModel]="walkInForm().quantity" (ngModelChange)="setWalkInQuantity($event)" class="w-full" />
+      <label for="walkInQuantity" class="text-sm font-medium text-slate-700"
+        >Quantity</label
+      >
+      <input
+        id="walkInQuantity"
+        pInputText
+        type="number"
+        min="1"
+        [ngModel]="walkInForm().quantity"
+        (ngModelChange)="setWalkInQuantity($event)"
+        class="w-full"
+      />
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showWalkInModal.set(false)"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showWalkInModal.set(false)"
+      ></p-button>
       <p-button
         label="Complete Sale"
         [loading]="walkInSaving()"

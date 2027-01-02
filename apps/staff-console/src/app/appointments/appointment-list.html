@@ -1,21 +1,43 @@
 <div class="h-full flex flex-col gap-6">
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div
+    class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+  >
     <div>
       <h1 class="page-title">Appointments</h1>
-      <p class="text-sm text-slate-500 mt-1">Schedule and manage patient appointments.</p>
+      <p class="text-sm text-slate-500 mt-1">
+        Schedule and manage patient appointments.
+      </p>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
-      <p-button label="Schedule" icon="pi pi-calendar" severity="secondary" (onClick)="openScheduleModal()"></p-button>
+      <p-button
+        label="Schedule"
+        icon="pi pi-calendar"
+        severity="secondary"
+        (onClick)="openScheduleModal()"
+      ></p-button>
       @if (auth.hasPermission('appointment.manage')) {
-      <p-button label="Shifts & Leaves" icon="pi pi-clock" severity="secondary" (onClick)="openAvailabilityModal()"></p-button>
-      <p-button label="New Appointment" icon="pi pi-plus" (onClick)="openCreateModal()"></p-button>
+      <p-button
+        label="Shifts & Leaves"
+        icon="pi pi-clock"
+        severity="secondary"
+        (onClick)="openAvailabilityModal()"
+      ></p-button>
+      <p-button
+        label="New Appointment"
+        icon="pi pi-plus"
+        (onClick)="openCreateModal()"
+      ></p-button>
       }
     </div>
   </div>
 
-  <div class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3">
+  <div
+    class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3"
+  >
     <div class="flex flex-col gap-2">
-      <label for="filterDate" class="text-xs font-semibold text-slate-600">Date</label>
+      <label for="filterDate" class="text-xs font-semibold text-slate-600"
+        >Date</label
+      >
       <input
         id="filterDate"
         pInputText
@@ -26,7 +48,9 @@
       />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="filterStatus" class="text-xs font-semibold text-slate-600">Status</label>
+      <label for="filterStatus" class="text-xs font-semibold text-slate-600"
+        >Status</label
+      >
       <p-select
         inputId="filterStatus"
         [options]="statuses"
@@ -38,7 +62,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="filterDoctor" class="text-xs font-semibold text-slate-600">Doctor</label>
+      <label for="filterDoctor" class="text-xs font-semibold text-slate-600"
+        >Doctor</label
+      >
       <p-select
         inputId="filterDoctor"
         [options]="doctorOptions()"
@@ -52,7 +78,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="filterDept" class="text-xs font-semibold text-slate-600">Department</label>
+      <label for="filterDept" class="text-xs font-semibold text-slate-600"
+        >Department</label
+      >
       <p-select
         inputId="filterDept"
         [options]="departmentOptions()"
@@ -65,13 +93,26 @@
         styleClass="w-56"
       ></p-select>
     </div>
-    <p-button label="Search" size="small" severity="secondary" (onClick)="applyFilters()"></p-button>
+    <p-button
+      label="Search"
+      size="small"
+      severity="secondary"
+      (onClick)="applyFilters()"
+    ></p-button>
     @if (hasActiveFilters()) {
-    <p-button label="Reset" size="small" [text]="true" severity="secondary" (onClick)="resetFilters()"></p-button>
+    <p-button
+      label="Reset"
+      size="small"
+      [text]="true"
+      severity="secondary"
+      (onClick)="resetFilters()"
+    ></p-button>
     }
   </div>
 
-  <div class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4">
+  <div
+    class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4"
+  >
     <p-table
       [value]="appointments()"
       [lazy]="true"
@@ -101,42 +142,76 @@
           <td>{{ appt.appointmentDate | date }}</td>
           <td>{{ appt.appointmentTime }}</td>
           <td>{{ appt.appointmentType }}</td>
-          <td><p-tag [value]="appt.status" [severity]="statusSeverity(appt.status)" [rounded]="true"></p-tag></td>
-          <td class="flex items-center gap-3">
-            @if (appt.status === 'Scheduled' && auth.hasPermission('appointment.manage')) {
-            <p-button
-              label="Check In"
-              [text]="true"
-              size="small"
-              [loading]="checkInActionId() === appt.id"
-              (onClick)="checkIn(appt)"
-            ></p-button>
-            }
-            @if ((appt.status === 'Scheduled' || appt.status === 'CheckedIn') && auth.hasPermission('appointment.manage')) {
-            <p-button
-              label="Complete"
-              [text]="true"
-              size="small"
-              severity="success"
-              [loading]="completeActionId() === appt.id"
-              (onClick)="complete(appt)"
-            ></p-button>
-            <p-button
-              label="No-Show"
-              [text]="true"
-              size="small"
-              severity="warn"
-              [loading]="noShowActionId() === appt.id"
-              (onClick)="markNoShow(appt)"
-            ></p-button>
-            }
-            <a [routerLink]="['/clinical/appointments', appt.id]" class="text-sky-600 hover:text-sky-800 text-sm font-medium">View</a>
+          <td>
+            <p-tag
+              [value]="appt.status"
+              [severity]="statusSeverity(appt.status)"
+              [rounded]="true"
+            ></p-tag>
+          </td>
+          <td>
+            <div class="flex items-center gap-3 whitespace-nowrap">
+              @if (appt.status === 'Scheduled' &&
+              auth.hasPermission('appointment.manage')) {
+              <p-button
+                label="Check In"
+                [text]="true"
+                size="small"
+                [loading]="checkInActionId() === appt.id"
+                (onClick)="checkIn(appt)"
+              ></p-button>
+              } @if ((appt.status === 'Scheduled' || appt.status ===
+              'CheckedIn') && auth.hasPermission('appointment.manage')) {
+              <p-button
+                label="Complete"
+                [text]="true"
+                size="small"
+                severity="success"
+                [loading]="completeActionId() === appt.id"
+                (onClick)="complete(appt)"
+              ></p-button>
+              <p-button
+                label="No-Show"
+                [text]="true"
+                size="small"
+                severity="warn"
+                [loading]="noShowActionId() === appt.id"
+                (onClick)="markNoShow(appt)"
+              ></p-button>
+              }
+              <a
+                [routerLink]="['/clinical/appointments', appt.id]"
+                class="accent-link text-sm font-medium"
+                >View</a
+              >
+            </div>
           </td>
         </tr>
       </ng-template>
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="6" class="text-center p-6 text-slate-500">No appointments found for the selected filters.</td>
+          <td colspan="6" class="p-8 text-center">
+            <p class="text-sm text-slate-500">
+              @if (hasActiveFilters()) { No appointments match the selected
+              filters. } @else { No appointments scheduled yet. }
+            </p>
+            @if (hasActiveFilters()) {
+            <p-button
+              label="Reset filters"
+              size="small"
+              [text]="true"
+              (onClick)="resetFilters()"
+            ></p-button>
+            } @else if (auth.hasPermission('appointment.manage')) {
+            <p-button
+              label="New appointment"
+              icon="pi pi-plus"
+              size="small"
+              [text]="true"
+              (onClick)="openCreateModal()"
+            ></p-button>
+            }
+          </td>
         </tr>
       </ng-template>
     </p-table>
@@ -144,26 +219,54 @@
 </div>
 
 <!-- New Appointment Modal -->
-<p-dialog header="New Appointment" [(visible)]="showCreateModal" [modal]="true" [style]="{ width: '550px' }" styleClass="surface-modal">
+<p-dialog
+  header="New Appointment"
+  [(visible)]="showCreateModal"
+  [modal]="true"
+  [style]="{ width: '550px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-2">
-    <p-selectButton [options]="patientModeOptions" [ngModel]="patientMode()" (ngModelChange)="setPatientMode($event)" optionLabel="label" optionValue="value"></p-selectButton>
+    <p-selectButton
+      [options]="patientModeOptions"
+      [ngModel]="patientMode()"
+      (ngModelChange)="setPatientMode($event)"
+      optionLabel="label"
+      optionValue="value"
+    ></p-selectButton>
 
     @if (showDuplicateWarning()) {
     <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
       <div class="flex items-start gap-3">
-        <i class="pi pi-exclamation-triangle text-amber-500 text-xl mt-1" aria-hidden="true"></i>
+        <i
+          class="pi pi-exclamation-triangle text-amber-500 text-xl mt-1"
+          aria-hidden="true"
+        ></i>
         <div class="flex-1">
           <h4 class="font-semibold text-amber-900">Possible Duplicate Found</h4>
-          <p class="text-sm text-amber-700 mt-1">One or more patients in the system have very similar details.</p>
+          <p class="text-sm text-amber-700 mt-1">
+            One or more patients in the system have very similar details.
+          </p>
           <div class="mt-3 flex flex-col gap-2">
             @for (match of duplicateMatches(); track match.id) {
-            <div class="bg-white p-2 rounded flex justify-between items-center text-sm gap-2">
+            <div
+              class="bg-white p-2 rounded flex justify-between items-center text-sm gap-2"
+            >
               <div>
-                <span class="font-medium text-slate-800">{{ match.firstName }} {{ match.lastName }}</span>
+                <span class="font-medium text-slate-800"
+                  >{{ match.firstName }} {{ match.lastName }}</span
+                >
                 <span class="text-slate-500 ml-2">({{ match.patientNo }})</span>
-                <div class="text-slate-500 text-xs">{{ match.phoneNumber || 'No phone' }}</div>
+                <div class="text-slate-500 text-xs">
+                  {{ match.phoneNumber || 'No phone' }}
+                </div>
               </div>
-              <p-button label="Use This Patient" size="small" [text]="true" (onClick)="useExistingMatch(match)"></p-button>
+              <p-button
+                label="Use This Patient"
+                size="small"
+                [text]="true"
+                (onClick)="useExistingMatch(match)"
+              ></p-button>
             </div>
             }
           </div>
@@ -184,7 +287,9 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       @if (patientMode() === 'existing') {
       <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-        <label for="apptPatient" class="text-sm font-medium text-slate-700">Patient</label>
+        <label for="apptPatient" class="text-sm font-medium text-slate-700"
+          >Patient</label
+        >
         <p-select
           inputId="apptPatient"
           [options]="patientOptions()"
@@ -201,36 +306,83 @@
       </div>
       @if (createForm().patientId) {
       <div class="col-span-1 sm:col-span-2 text-sm text-slate-600">
-        {{ createForm().firstName }} {{ createForm().lastName }} &middot; {{ createForm().contactNumber }}
+        {{ createForm().firstName }} {{ createForm().lastName }} &middot; {{
+        createForm().contactNumber }}
       </div>
-      }
-      } @else {
+      } } @else {
       <div class="flex flex-col gap-2">
-        <label for="apptFirstName" class="text-sm font-medium text-slate-700">First Name</label>
-        <input id="apptFirstName" pInputText [ngModel]="createForm().firstName" (ngModelChange)="createForm.set({ ...createForm(), firstName: $event })" class="w-full" />
+        <label for="apptFirstName" class="text-sm font-medium text-slate-700"
+          >First Name</label
+        >
+        <input
+          id="apptFirstName"
+          pInputText
+          [ngModel]="createForm().firstName"
+          (ngModelChange)="createForm.set({ ...createForm(), firstName: $event })"
+          class="w-full"
+        />
       </div>
       <div class="flex flex-col gap-2">
-        <label for="apptLastName" class="text-sm font-medium text-slate-700">Last Name</label>
-        <input id="apptLastName" pInputText [ngModel]="createForm().lastName" (ngModelChange)="createForm.set({ ...createForm(), lastName: $event })" class="w-full" />
+        <label for="apptLastName" class="text-sm font-medium text-slate-700"
+          >Last Name</label
+        >
+        <input
+          id="apptLastName"
+          pInputText
+          [ngModel]="createForm().lastName"
+          (ngModelChange)="createForm.set({ ...createForm(), lastName: $event })"
+          class="w-full"
+        />
       </div>
       <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-        <label for="apptContact" class="text-sm font-medium text-slate-700">Contact Number</label>
-        <input id="apptContact" pInputText [ngModel]="createForm().contactNumber" (ngModelChange)="createForm.set({ ...createForm(), contactNumber: $event })" class="w-full" />
+        <label for="apptContact" class="text-sm font-medium text-slate-700"
+          >Contact Number</label
+        >
+        <input
+          id="apptContact"
+          pInputText
+          [ngModel]="createForm().contactNumber"
+          (ngModelChange)="createForm.set({ ...createForm(), contactNumber: $event })"
+          class="w-full"
+        />
       </div>
-      <div class="flex flex-col gap-2 col-span-1 sm:col-span-2 text-xs text-slate-500">
-        A new patient record will be created for this person before the appointment is booked.
+      <div
+        class="flex flex-col gap-2 col-span-1 sm:col-span-2 text-xs text-slate-500"
+      >
+        A new patient record will be created for this person before the
+        appointment is booked.
       </div>
       }
       <div class="flex flex-col gap-2">
-        <label for="apptDate" class="text-sm font-medium text-slate-700">Date</label>
-        <input id="apptDate" pInputText type="date" [ngModel]="createForm().appointmentDate" (ngModelChange)="createForm.set({ ...createForm(), appointmentDate: $event })" class="w-full" />
+        <label for="apptDate" class="text-sm font-medium text-slate-700"
+          >Date</label
+        >
+        <input
+          id="apptDate"
+          pInputText
+          type="date"
+          [ngModel]="createForm().appointmentDate"
+          (ngModelChange)="createForm.set({ ...createForm(), appointmentDate: $event })"
+          class="w-full"
+        />
       </div>
       <div class="flex flex-col gap-2">
-        <label for="apptTime" class="text-sm font-medium text-slate-700">Time</label>
-        <input id="apptTime" pInputText type="time" [ngModel]="createForm().appointmentTime" (ngModelChange)="createForm.set({ ...createForm(), appointmentTime: $event })" class="w-full" />
+        <label for="apptTime" class="text-sm font-medium text-slate-700"
+          >Time</label
+        >
+        <input
+          id="apptTime"
+          pInputText
+          type="time"
+          [ngModel]="createForm().appointmentTime"
+          (ngModelChange)="createForm.set({ ...createForm(), appointmentTime: $event })"
+          class="w-full"
+        />
       </div>
       <div class="flex flex-col gap-2">
-        <label for="apptDoctor" class="text-sm font-medium text-slate-700">Doctor</label>
+        <label for="apptDoctor" class="text-sm font-medium text-slate-700"
+          >Doctor</label
+        >
         <p-select
           inputId="apptDoctor"
           [options]="doctorOptions()"
@@ -245,7 +397,9 @@
         ></p-select>
       </div>
       <div class="flex flex-col gap-2">
-        <label for="apptDept" class="text-sm font-medium text-slate-700">Department</label>
+        <label for="apptDept" class="text-sm font-medium text-slate-700"
+          >Department</label
+        >
         <p-select
           inputId="apptDept"
           [options]="departmentOptions()"
@@ -260,7 +414,9 @@
         ></p-select>
       </div>
       <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-        <label for="apptType" class="text-sm font-medium text-slate-700">Appointment Type</label>
+        <label for="apptType" class="text-sm font-medium text-slate-700"
+          >Appointment Type</label
+        >
         <p-select
           inputId="apptType"
           [options]="appointmentTypes"
@@ -272,15 +428,28 @@
         ></p-select>
       </div>
       <div class="flex flex-col gap-2 col-span-1 sm:col-span-2">
-        <label for="apptReason" class="text-sm font-medium text-slate-700">Reason</label>
-        <input id="apptReason" pInputText [ngModel]="createForm().reason" (ngModelChange)="createForm.set({ ...createForm(), reason: $event })" class="w-full" />
+        <label for="apptReason" class="text-sm font-medium text-slate-700"
+          >Reason</label
+        >
+        <input
+          id="apptReason"
+          pInputText
+          [ngModel]="createForm().reason"
+          (ngModelChange)="createForm.set({ ...createForm(), reason: $event })"
+          class="w-full"
+        />
       </div>
     </div>
     }
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showCreateModal.set(false)"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showCreateModal.set(false)"
+      ></p-button>
       @if (!showDuplicateWarning()) {
       <p-button
         label="Save"
@@ -300,7 +469,13 @@
 </p-dialog>
 
 <!-- Schedule Availability Modal -->
-<p-dialog header="Schedule Availability" [(visible)]="showScheduleModal" [modal]="true" [style]="{ width: '500px' }" styleClass="surface-modal">
+<p-dialog
+  header="Schedule Availability"
+  [(visible)]="showScheduleModal"
+  [modal]="true"
+  [style]="{ width: '500px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-2">
     <p-selectButton
       [options]="scheduleModeOptions"
@@ -312,7 +487,9 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div class="flex flex-col gap-2">
-        <label for="schedDate" class="text-sm font-medium text-slate-700">Date</label>
+        <label for="schedDate" class="text-sm font-medium text-slate-700"
+          >Date</label
+        >
         <input
           id="schedDate"
           pInputText
@@ -325,7 +502,9 @@
 
       @if (scheduleMode() === 'doctor') {
       <div class="flex flex-col gap-2">
-        <label for="schedDoctor" class="text-sm font-medium text-slate-700">Doctor</label>
+        <label for="schedDoctor" class="text-sm font-medium text-slate-700"
+          >Doctor</label
+        >
         <p-select
           inputId="schedDoctor"
           [options]="doctorOptions()"
@@ -341,7 +520,9 @@
       </div>
       } @else {
       <div class="flex flex-col gap-2">
-        <label for="schedDept" class="text-sm font-medium text-slate-700">Department</label>
+        <label for="schedDept" class="text-sm font-medium text-slate-700"
+          >Department</label
+        >
         <p-select
           inputId="schedDept"
           [options]="departmentOptions()"
@@ -359,11 +540,17 @@
     </div>
 
     @if (scheduleLoading()) {
-    <div class="text-center py-6 text-slate-500" role="status" aria-label="Loading schedule">
+    <div
+      class="text-center py-6 text-slate-500"
+      role="status"
+      aria-label="Loading schedule"
+    >
       <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
     </div>
     } @else if (scheduleMode() === 'doctor' && doctorSchedule(); as ds) {
-    <div class="surface-card rounded-lg border border-slate-200 p-4 flex flex-col gap-3">
+    <div
+      class="surface-card rounded-lg border border-slate-200 p-4 flex flex-col gap-3"
+    >
       <div class="flex items-center justify-between">
         <span class="text-sm font-semibold text-slate-800">
           {{ ds.bookedSlots.length }} / {{ ds.totalSlots }} slots booked
@@ -375,41 +562,52 @@
         ></p-tag>
       </div>
       <div class="text-xs text-slate-500">
-        {{ ds.totalSlots - ds.bookedSlots.length > 0 ? (ds.totalSlots - ds.bookedSlots.length) + ' slots remaining' : 'No slots remaining' }}
+        {{ ds.totalSlots - ds.bookedSlots.length > 0 ? (ds.totalSlots -
+        ds.bookedSlots.length) + ' slots remaining' : 'No slots remaining' }}
       </div>
       @if (ds.availableSlots && ds.availableSlots.length > 0) {
       <div>
-        <div class="text-xs font-medium text-slate-600 mb-1.5">Available Slots</div>
+        <div class="text-xs font-medium text-slate-600 mb-1.5">
+          Available Slots
+        </div>
         <div class="flex flex-wrap gap-1.5">
           @for (slot of ds.availableSlots; track slot) {
-          <span class="font-mono text-xs px-2 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-700">{{ slot }}</span>
+          <span
+            class="font-mono text-xs px-2 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-700"
+            >{{ slot }}</span
+          >
           }
         </div>
       </div>
-      }
-      @if (ds.bookedSlots.length > 0) {
+      } @if (ds.bookedSlots.length > 0) {
       <div>
-        <div class="text-xs font-medium text-slate-600 mb-1.5">Booked Slots</div>
+        <div class="text-xs font-medium text-slate-600 mb-1.5">
+          Booked Slots
+        </div>
         <div class="flex flex-wrap gap-1.5">
           @for (slot of ds.bookedSlots; track slot) {
-          <span class="font-mono text-xs px-2 py-1 rounded bg-slate-100 border border-slate-200 text-slate-700">{{ slot }}</span>
+          <span
+            class="font-mono text-xs px-2 py-1 rounded bg-slate-100 border border-slate-200 text-slate-700"
+            >{{ slot }}</span
+          >
           }
         </div>
       </div>
       } @else {
-      <div class="text-xs text-slate-500">No appointments booked for this date.</div>
+      <div class="text-xs text-slate-500">
+        No appointments booked for this date.
+      </div>
       }
     </div>
-    } @else if (scheduleMode() === 'department' && departmentSchedule(); as deptS) {
-    <div class="surface-card rounded-lg border border-slate-200 p-4 flex flex-col gap-2">
+    } @else if (scheduleMode() === 'department' && departmentSchedule(); as
+    deptS) {
+    <div
+      class="surface-card rounded-lg border border-slate-200 p-4 flex flex-col gap-2"
+    >
       <div class="flex items-center justify-between">
         <span class="text-sm font-semibold text-slate-800">
-          {{ deptS.currentBookings }} booked
-          @if (deptS.maxCapacity !== null) {
-          / {{ deptS.maxCapacity }} capacity
-          } @else {
-          (Unlimited capacity)
-          }
+          {{ deptS.currentBookings }} booked @if (deptS.maxCapacity !== null) {
+          / {{ deptS.maxCapacity }} capacity } @else { (Unlimited capacity) }
         </span>
         <p-tag
           [value]="deptS.available ? 'Available' : 'Full'"
@@ -426,7 +624,12 @@
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Close" severity="secondary" [text]="true" (onClick)="showScheduleModal.set(false)"></p-button>
+      <p-button
+        label="Close"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showScheduleModal.set(false)"
+      ></p-button>
       <p-button
         label="Refresh"
         icon="pi pi-refresh"
@@ -439,10 +642,18 @@
 </p-dialog>
 
 <!-- Doctor Working Hours & Leaves Modal -->
-<p-dialog header="Doctor Working Hours & Leaves" [(visible)]="showAvailabilityModal" [modal]="true" [style]="{ width: '640px', maxWidth: '95vw' }" styleClass="surface-modal">
+<p-dialog
+  header="Doctor Working Hours & Leaves"
+  [(visible)]="showAvailabilityModal"
+  [modal]="true"
+  [style]="{ width: '640px', maxWidth: '95vw' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-2">
     <div class="flex flex-col gap-2">
-      <label for="availDoctor" class="text-sm font-medium text-slate-700">Doctor</label>
+      <label for="availDoctor" class="text-sm font-medium text-slate-700"
+        >Doctor</label
+      >
       <p-select
         inputId="availDoctor"
         [options]="doctorOptions()"
@@ -468,7 +679,9 @@
           <div class="flex flex-col gap-4 pt-3">
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
               <div class="flex flex-col gap-1">
-                <label for="shiftDay" class="text-xs font-medium text-slate-700">Day</label>
+                <label for="shiftDay" class="text-xs font-medium text-slate-700"
+                  >Day</label
+                >
                 <p-select
                   inputId="shiftDay"
                   [options]="dayOfWeekOptions"
@@ -479,23 +692,65 @@
                 ></p-select>
               </div>
               <div class="flex flex-col gap-1">
-                <label for="shiftStart" class="text-xs font-medium text-slate-700">Start</label>
-                <input id="shiftStart" pInputText type="time" [ngModel]="workingHoursForm().startTime" (ngModelChange)="workingHoursForm.set({ ...workingHoursForm(), startTime: $event })" class="w-full" />
+                <label
+                  for="shiftStart"
+                  class="text-xs font-medium text-slate-700"
+                  >Start</label
+                >
+                <input
+                  id="shiftStart"
+                  pInputText
+                  type="time"
+                  [ngModel]="workingHoursForm().startTime"
+                  (ngModelChange)="workingHoursForm.set({ ...workingHoursForm(), startTime: $event })"
+                  class="w-full"
+                />
               </div>
               <div class="flex flex-col gap-1">
-                <label for="shiftEnd" class="text-xs font-medium text-slate-700">End</label>
-                <input id="shiftEnd" pInputText type="time" [ngModel]="workingHoursForm().endTime" (ngModelChange)="workingHoursForm.set({ ...workingHoursForm(), endTime: $event })" class="w-full" />
+                <label for="shiftEnd" class="text-xs font-medium text-slate-700"
+                  >End</label
+                >
+                <input
+                  id="shiftEnd"
+                  pInputText
+                  type="time"
+                  [ngModel]="workingHoursForm().endTime"
+                  (ngModelChange)="workingHoursForm.set({ ...workingHoursForm(), endTime: $event })"
+                  class="w-full"
+                />
               </div>
               <div class="flex flex-col gap-1">
-                <label for="shiftDuration" class="text-xs font-medium text-slate-700">Slot (min)</label>
-                <p-inputNumber inputId="shiftDuration" [ngModel]="workingHoursForm().slotDurationMinutes" (ngModelChange)="workingHoursForm.set({ ...workingHoursForm(), slotDurationMinutes: $event ?? 30 })" [min]="5" [max]="240" styleClass="w-full"></p-inputNumber>
+                <label
+                  for="shiftDuration"
+                  class="text-xs font-medium text-slate-700"
+                  >Slot (min)</label
+                >
+                <p-inputNumber
+                  inputId="shiftDuration"
+                  [ngModel]="workingHoursForm().slotDurationMinutes"
+                  (ngModelChange)="workingHoursForm.set({ ...workingHoursForm(), slotDurationMinutes: $event ?? 30 })"
+                  [min]="5"
+                  [max]="240"
+                  styleClass="w-full"
+                ></p-inputNumber>
               </div>
             </div>
             <div class="flex justify-end">
-              <p-button label="Add / Update Shift" icon="pi pi-plus" size="small" [loading]="workingHoursSaving()" [disabled]="!workingHoursForm().startTime || !workingHoursForm().endTime" (onClick)="submitWorkingHours()"></p-button>
+              <p-button
+                label="Add / Update Shift"
+                icon="pi pi-plus"
+                size="small"
+                [loading]="workingHoursSaving()"
+                [disabled]="!workingHoursForm().startTime || !workingHoursForm().endTime"
+                (onClick)="submitWorkingHours()"
+              ></p-button>
             </div>
 
-            <p-table [value]="workingHours()" [loading]="availabilityLoading()" styleClass="p-datatable-sm p-datatable-gridlines">
+            <p-table
+              [value]="workingHours()"
+              [loading]="availabilityLoading()"
+              styleClass="p-datatable-sm p-datatable-gridlines"
+            >
               <ng-template pTemplate="header">
                 <tr>
                   <th class="table-header-cell">Day</th>
@@ -507,16 +762,31 @@
               <ng-template pTemplate="body" let-shift>
                 <tr>
                   <td>{{ dayLabel(shift.dayOfWeek) }}</td>
-                  <td class="font-mono text-xs">{{ shift.startTime }} – {{ shift.endTime }}</td>
+                  <td class="font-mono text-xs">
+                    {{ shift.startTime }} – {{ shift.endTime }}
+                  </td>
                   <td>{{ shift.slotDurationMinutes }} min</td>
                   <td>
-                    <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small" ariaLabel="Remove shift" (onClick)="removeWorkingHours(shift)"></p-button>
+                    <p-button
+                      icon="pi pi-trash"
+                      severity="danger"
+                      [text]="true"
+                      size="small"
+                      ariaLabel="Remove shift"
+                      (onClick)="removeWorkingHours(shift)"
+                    ></p-button>
                   </td>
                 </tr>
               </ng-template>
               <ng-template pTemplate="emptymessage">
                 <tr>
-                  <td colspan="4" class="text-center p-4 text-xs text-slate-500">No custom shifts configured (uses default 8h / 30m schedule).</td>
+                  <td
+                    colspan="4"
+                    class="text-center p-4 text-xs text-slate-500"
+                  >
+                    No custom shifts configured (uses default 8h / 30m
+                    schedule).
+                  </td>
                 </tr>
               </ng-template>
             </p-table>
@@ -527,27 +797,80 @@
           <div class="flex flex-col gap-4 pt-3">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div class="flex flex-col gap-1">
-                <label for="leaveDate" class="text-xs font-medium text-slate-700">Date</label>
-                <input id="leaveDate" pInputText type="date" [ngModel]="leaveForm().leaveDate" (ngModelChange)="leaveForm.set({ ...leaveForm(), leaveDate: $event })" class="w-full" />
+                <label
+                  for="leaveDate"
+                  class="text-xs font-medium text-slate-700"
+                  >Date</label
+                >
+                <input
+                  id="leaveDate"
+                  pInputText
+                  type="date"
+                  [ngModel]="leaveForm().leaveDate"
+                  (ngModelChange)="leaveForm.set({ ...leaveForm(), leaveDate: $event })"
+                  class="w-full"
+                />
               </div>
               <div class="flex flex-col gap-1">
-                <label for="leaveStart" class="text-xs font-medium text-slate-700">Start (Optional)</label>
-                <input id="leaveStart" pInputText type="time" [ngModel]="leaveForm().startTime" (ngModelChange)="leaveForm.set({ ...leaveForm(), startTime: $event })" class="w-full" />
+                <label
+                  for="leaveStart"
+                  class="text-xs font-medium text-slate-700"
+                  >Start (Optional)</label
+                >
+                <input
+                  id="leaveStart"
+                  pInputText
+                  type="time"
+                  [ngModel]="leaveForm().startTime"
+                  (ngModelChange)="leaveForm.set({ ...leaveForm(), startTime: $event })"
+                  class="w-full"
+                />
               </div>
               <div class="flex flex-col gap-1">
-                <label for="leaveEnd" class="text-xs font-medium text-slate-700">End (Optional)</label>
-                <input id="leaveEnd" pInputText type="time" [ngModel]="leaveForm().endTime" (ngModelChange)="leaveForm.set({ ...leaveForm(), endTime: $event })" class="w-full" />
+                <label for="leaveEnd" class="text-xs font-medium text-slate-700"
+                  >End (Optional)</label
+                >
+                <input
+                  id="leaveEnd"
+                  pInputText
+                  type="time"
+                  [ngModel]="leaveForm().endTime"
+                  (ngModelChange)="leaveForm.set({ ...leaveForm(), endTime: $event })"
+                  class="w-full"
+                />
               </div>
             </div>
             <div class="flex gap-2 items-end">
               <div class="flex flex-col gap-1 flex-1">
-                <label for="leaveReason" class="text-xs font-medium text-slate-700">Reason (Optional)</label>
-                <input id="leaveReason" pInputText [ngModel]="leaveForm().reason" (ngModelChange)="leaveForm.set({ ...leaveForm(), reason: $event })" placeholder="e.g. Conference, personal leave" class="w-full" />
+                <label
+                  for="leaveReason"
+                  class="text-xs font-medium text-slate-700"
+                  >Reason (Optional)</label
+                >
+                <input
+                  id="leaveReason"
+                  pInputText
+                  [ngModel]="leaveForm().reason"
+                  (ngModelChange)="leaveForm.set({ ...leaveForm(), reason: $event })"
+                  placeholder="e.g. Conference, personal leave"
+                  class="w-full"
+                />
               </div>
-              <p-button label="Add Leave" icon="pi pi-plus" size="small" [loading]="leaveSaving()" [disabled]="!leaveForm().leaveDate" (onClick)="submitLeave()"></p-button>
+              <p-button
+                label="Add Leave"
+                icon="pi pi-plus"
+                size="small"
+                [loading]="leaveSaving()"
+                [disabled]="!leaveForm().leaveDate"
+                (onClick)="submitLeave()"
+              ></p-button>
             </div>
 
-            <p-table [value]="doctorLeaves()" [loading]="availabilityLoading()" styleClass="p-datatable-sm p-datatable-gridlines">
+            <p-table
+              [value]="doctorLeaves()"
+              [loading]="availabilityLoading()"
+              styleClass="p-datatable-sm p-datatable-gridlines"
+            >
               <ng-template pTemplate="header">
                 <tr>
                   <th class="table-header-cell">Date</th>
@@ -559,16 +882,31 @@
               <ng-template pTemplate="body" let-leave>
                 <tr>
                   <td class="font-mono text-xs">{{ leave.leaveDate }}</td>
-                  <td class="font-mono text-xs">{{ leave.startTime && leave.endTime ? leave.startTime + ' – ' + leave.endTime : 'Full day' }}</td>
+                  <td class="font-mono text-xs">
+                    {{ leave.startTime && leave.endTime ? leave.startTime + ' –
+                    ' + leave.endTime : 'Full day' }}
+                  </td>
                   <td>{{ leave.reason || '—' }}</td>
                   <td>
-                    <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small" ariaLabel="Remove leave" (onClick)="removeLeave(leave)"></p-button>
+                    <p-button
+                      icon="pi pi-trash"
+                      severity="danger"
+                      [text]="true"
+                      size="small"
+                      ariaLabel="Remove leave"
+                      (onClick)="removeLeave(leave)"
+                    ></p-button>
                   </td>
                 </tr>
               </ng-template>
               <ng-template pTemplate="emptymessage">
                 <tr>
-                  <td colspan="4" class="text-center p-4 text-xs text-slate-500">No leaves recorded for this doctor.</td>
+                  <td
+                    colspan="4"
+                    class="text-center p-4 text-xs text-slate-500"
+                  >
+                    No leaves recorded for this doctor.
+                  </td>
                 </tr>
               </ng-template>
             </p-table>
@@ -577,13 +915,19 @@
       </p-tabpanels>
     </p-tabs>
     } @else {
-    <div class="text-center py-6 text-sm text-slate-500">Select a doctor to manage working hours and leaves.</div>
+    <div class="text-center py-6 text-sm text-slate-500">
+      Select a doctor to manage working hours and leaves.
+    </div>
     }
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end mt-4">
-      <p-button label="Close" severity="secondary" [text]="true" (onClick)="showAvailabilityModal.set(false)"></p-button>
+      <p-button
+        label="Close"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showAvailabilityModal.set(false)"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
-

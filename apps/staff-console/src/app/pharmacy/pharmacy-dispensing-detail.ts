@@ -7,20 +7,29 @@ import { TagModule } from 'primeng/tag';
 import { DialogModule } from 'primeng/dialog';
 import { TextareaModule } from 'primeng/textarea';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { ToastModule } from 'primeng/toast';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { AuthService } from '@org/auth';
 
 import { PharmacyDispensingApiService } from './pharmacy-dispensing-api.service.js';
-import { dispensingStatusSeverity, PharmacyDispensing } from './pharmacy-dispensing.model.js';
+import {
+  dispensingStatusSeverity,
+  PharmacyDispensing,
+} from './pharmacy-dispensing.model.js';
 import { openPdfBlobInNewTab } from '../shared/pdf-blob.util.js';
 import { EntityName } from '../directory/entity-name.js';
 
 @Component({
   selector: 'hms-pharmacy-dispensing-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ButtonModule, TagModule, DialogModule, TextareaModule, ToastModule, ConfirmDialogModule, EntityName],
-  providers: [MessageService, ConfirmationService],
+  imports: [
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    ButtonModule,
+    TagModule,
+    DialogModule,
+    TextareaModule,
+    EntityName,
+  ],
   templateUrl: './pharmacy-dispensing-detail.html',
 })
 export class PharmacyDispensingDetail implements OnInit {
@@ -66,7 +75,11 @@ export class PharmacyDispensingDetail implements OnInit {
       },
       error: () => {
         this.loading.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load the dispensing record.' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Could not load the dispensing record.',
+        });
       },
     });
   }
@@ -87,7 +100,11 @@ export class PharmacyDispensingDetail implements OnInit {
       },
       error: () => {
         this.printingLabel.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to generate the dispensing label.' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to generate the dispensing label.',
+        });
       },
     });
   }
@@ -102,7 +119,11 @@ export class PharmacyDispensingDetail implements OnInit {
       message: `Dispense ${current.quantity} unit(s)? This decrements physical stock and cannot be undone from here — use Reverse afterwards if needed.`,
       icon: 'pi pi-exclamation-triangle',
       acceptButtonProps: { label: 'Dispense', severity: 'success' },
-      rejectButtonProps: { label: 'Cancel', severity: 'secondary', outlined: true },
+      rejectButtonProps: {
+        label: 'Cancel',
+        severity: 'secondary',
+        outlined: true,
+      },
       accept: () => {
         this.dispensingInProgress.set(true);
         this.pharmacyApi.dispense(id).subscribe({
@@ -112,7 +133,11 @@ export class PharmacyDispensingDetail implements OnInit {
           },
           error: () => {
             this.dispensingInProgress.set(false);
-            this.messageService.add({ severity: 'error', summary: 'Action failed', detail: 'Failed to dispense.' });
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Action failed',
+              detail: 'Failed to dispense.',
+            });
           },
         });
       },
@@ -129,17 +154,23 @@ export class PharmacyDispensingDetail implements OnInit {
     if (!id) return;
 
     this.cancelSaving.set(true);
-    this.pharmacyApi.cancel(id, this.cancelReason().trim() || undefined).subscribe({
-      next: (updated) => {
-        this.dispensing.set(updated);
-        this.cancelSaving.set(false);
-        this.showCancelModal.set(false);
-      },
-      error: () => {
-        this.cancelSaving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Action failed', detail: 'Failed to cancel the dispensing.' });
-      },
-    });
+    this.pharmacyApi
+      .cancel(id, this.cancelReason().trim() || undefined)
+      .subscribe({
+        next: (updated) => {
+          this.dispensing.set(updated);
+          this.cancelSaving.set(false);
+          this.showCancelModal.set(false);
+        },
+        error: () => {
+          this.cancelSaving.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Action failed',
+            detail: 'Failed to cancel the dispensing.',
+          });
+        },
+      });
   }
 
   openReverseModal() {
@@ -161,7 +192,11 @@ export class PharmacyDispensingDetail implements OnInit {
       },
       error: () => {
         this.reverseSaving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Action failed', detail: 'Failed to reverse the dispensing.' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Action failed',
+          detail: 'Failed to reverse the dispensing.',
+        });
       },
     });
   }

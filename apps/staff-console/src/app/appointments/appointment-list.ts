@@ -26,19 +26,33 @@ import {
   DepartmentSchedule,
   UpsertDoctorWorkingHoursDto,
 } from './appointments-api.service.js';
-import { appointmentDisplayName, appointmentStatusSeverity, APPOINTMENT_STATUSES, APPOINTMENT_TYPES } from './appointment.model.js';
+import {
+  appointmentDisplayName,
+  appointmentStatusSeverity,
+  APPOINTMENT_STATUSES,
+  APPOINTMENT_TYPES,
+} from './appointment.model.js';
 import { todayLocal as today } from '../shared/date.util.js';
 import { UsersApiService } from '../users/users-api.service.js';
 import { MasterDataApiService } from '../master-data/master-data-api.service.js';
-import { PatientsApiService, Patient } from '../patients/patients-api.service.js';
+import {
+  PatientsApiService,
+  Patient,
+} from '../patients/patients-api.service.js';
 
 const PATIENT_SEARCH_DEBOUNCE_MS = 300;
 
-function patientLabel(p: { firstName: string; lastName: string; patientNo: string }): string {
+function patientLabel(p: {
+  firstName: string;
+  lastName: string;
+  patientNo: string;
+}): string {
   return `${p.firstName} ${p.lastName} (${p.patientNo})`;
 }
 
-function emptyCreateForm(defaults: Partial<CreateAppointmentDto> = {}): CreateAppointmentDto {
+function emptyCreateForm(
+  defaults: Partial<CreateAppointmentDto> = {},
+): CreateAppointmentDto {
   return {
     firstName: '',
     lastName: '',
@@ -117,7 +131,10 @@ export class AppointmentList {
   private allowDuplicate = false;
 
   readonly statuses = APPOINTMENT_STATUSES.map((s) => ({ label: s, value: s }));
-  readonly appointmentTypes = APPOINTMENT_TYPES.map((t) => ({ label: t, value: t }));
+  readonly appointmentTypes = APPOINTMENT_TYPES.map((t) => ({
+    label: t,
+    value: t,
+  }));
   readonly displayName = appointmentDisplayName;
   readonly statusSeverity = appointmentStatusSeverity;
 
@@ -185,7 +202,9 @@ export class AppointmentList {
 
     this.usersApi.listDirectory('Doctor').subscribe({
       next: (doctors) => {
-        this.doctorOptions.set(doctors.map((d) => ({ label: d.displayName, value: d.id })));
+        this.doctorOptions.set(
+          doctors.map((d) => ({ label: d.displayName, value: d.id })),
+        );
         if (isDoctor) {
           if (currentUserId) {
             const matchingDoc = doctors.find((d) => d.id === currentUserId);
@@ -206,7 +225,9 @@ export class AppointmentList {
     this.masterDataApi.listDepartments().subscribe({
       next: (departments) =>
         this.departmentOptions.set(
-          departments.filter((d) => d.isAppointmentApplicable).map((d) => ({ label: d.departmentName, value: d.id })),
+          departments
+            .filter((d) => d.isAppointmentApplicable)
+            .map((d) => ({ label: d.departmentName, value: d.id })),
         ),
       error: () => this.departmentOptions.set([]),
     });
@@ -223,7 +244,13 @@ export class AppointmentList {
             contactNumber: params.get('contactNumber') ?? '',
           }),
         );
-        this.patientOptions.set([{ label: `${params.get('firstName') ?? ''} ${params.get('lastName') ?? ''}`.trim(), value: patientId }]);
+        this.patientOptions.set([
+          {
+            label:
+              `${params.get('firstName') ?? ''} ${params.get('lastName') ?? ''}`.trim(),
+            value: patientId,
+          },
+        ]);
         this.showCreateModal.set(true);
       }
     });
@@ -295,7 +322,9 @@ export class AppointmentList {
   }
 
   openCreateModal(): void {
-    this.createForm.set(emptyCreateForm({ appointmentDate: this.dateFilter() || today() }));
+    this.createForm.set(
+      emptyCreateForm({ appointmentDate: this.dateFilter() || today() }),
+    );
     this.patientMode.set('existing');
     this.patientOptions.set([]);
     this.showDuplicateWarning.set(false);
@@ -332,7 +361,9 @@ export class AppointmentList {
       this.patientSearching.set(true);
       this.patientsApi.search({ page: 1, limit: 10, q }).subscribe({
         next: (res) => {
-          this.patientOptions.set(res.data.map((p) => ({ label: patientLabel(p), value: p.id })));
+          this.patientOptions.set(
+            res.data.map((p) => ({ label: patientLabel(p), value: p.id })),
+          );
           this.patientSearching.set(false);
         },
         error: () => this.patientSearching.set(false),
@@ -342,7 +373,13 @@ export class AppointmentList {
 
   onPatientSelected(patientId: string | null): void {
     if (!patientId) {
-      this.createForm.set({ ...this.createForm(), patientId: undefined, firstName: '', lastName: '', contactNumber: '' });
+      this.createForm.set({
+        ...this.createForm(),
+        patientId: undefined,
+        firstName: '',
+        lastName: '',
+        contactNumber: '',
+      });
       return;
     }
     this.patientsApi.getById(patientId).subscribe({
@@ -363,9 +400,21 @@ export class AppointmentList {
     this.appointmentsApi.checkIn(appt.id).subscribe({
       next: () => {
         this.checkInActionId.set(null);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Checked in',
+          detail: `${this.displayName(appt)} is ready to be seen.`,
+        });
         this.load(this.firstRecord());
       },
-      error: () => this.checkInActionId.set(null),
+      error: (error: ApiError) => {
+        this.checkInActionId.set(null);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Could not check in patient',
+          detail: error.message || 'Please try again.',
+        });
+      },
     });
   }
 
@@ -374,20 +423,53 @@ export class AppointmentList {
     this.appointmentsApi.complete(appt.id).subscribe({
       next: () => {
         this.completeActionId.set(null);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Appointment completed',
+          detail: `${this.displayName(appt)}'s visit is complete.`,
+        });
         this.load(this.firstRecord());
       },
-      error: () => this.completeActionId.set(null),
+      error: (error: ApiError) => {
+        this.completeActionId.set(null);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Could not complete appointment',
+          detail: error.message || 'Please try again.',
+        });
+      },
     });
   }
 
   markNoShow(appt: Appointment): void {
-    this.noShowActionId.set(appt.id);
-    this.appointmentsApi.markNoShow(appt.id).subscribe({
-      next: () => {
-        this.noShowActionId.set(null);
-        this.load(this.firstRecord());
+    this.confirmationService.confirm({
+      header: 'Mark as no-show',
+      message: `Mark ${this.displayName(appt)} as a no-show? The appointment status will be updated.`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Mark no-show',
+      rejectLabel: 'Keep appointment',
+      accept: () => {
+        this.noShowActionId.set(appt.id);
+        this.appointmentsApi.markNoShow(appt.id).subscribe({
+          next: () => {
+            this.noShowActionId.set(null);
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Marked as no-show',
+              detail: `${this.displayName(appt)}'s appointment was updated.`,
+            });
+            this.load(this.firstRecord());
+          },
+          error: (error: ApiError) => {
+            this.noShowActionId.set(null);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Could not update appointment',
+              detail: error.message || 'Please try again.',
+            });
+          },
+        });
       },
-      error: () => this.noShowActionId.set(null),
     });
   }
 
@@ -426,7 +508,8 @@ export class AppointmentList {
           this.messageService.add({
             severity: 'warn',
             summary: 'Warning',
-            detail: 'Could not verify duplicates. Proceeding with registration.',
+            detail:
+              'Could not verify duplicates. Proceeding with registration.',
           });
           this.createPatientThenAppointment(form);
         },
@@ -440,7 +523,9 @@ export class AppointmentList {
     this.showDuplicateWarning.set(false);
     this.duplicateMatches.set([]);
     this.allowDuplicate = false;
-    this.patientOptions.set([{ label: patientLabel(patient), value: patient.id }]);
+    this.patientOptions.set([
+      { label: patientLabel(patient), value: patient.id },
+    ]);
     this.createForm.set({
       ...this.createForm(),
       patientId: patient.id,
@@ -468,7 +553,8 @@ export class AppointmentList {
         allowDuplicate: true,
       })
       .subscribe({
-        next: (patient) => this.createAppointment({ ...form, patientId: patient.id }),
+        next: (patient) =>
+          this.createAppointment({ ...form, patientId: patient.id }),
         error: (err: ApiError) => {
           this.saving.set(false);
           this.showDuplicateWarning.set(false);
@@ -512,7 +598,10 @@ export class AppointmentList {
     this.showScheduleModal.set(true);
     if (this.scheduleMode() === 'doctor' && this.scheduleDoctorId()) {
       this.loadSchedule();
-    } else if (this.scheduleMode() === 'department' && this.scheduleDepartmentId()) {
+    } else if (
+      this.scheduleMode() === 'department' &&
+      this.scheduleDepartmentId()
+    ) {
       this.loadSchedule();
     }
   }
@@ -576,15 +665,29 @@ export class AppointmentList {
   }
 
   dayLabel(dayOfWeek: number): string {
-    return this.dayOfWeekOptions.find((d) => d.value === dayOfWeek)?.label ?? String(dayOfWeek);
+    return (
+      this.dayOfWeekOptions.find((d) => d.value === dayOfWeek)?.label ??
+      String(dayOfWeek)
+    );
   }
 
   openAvailabilityModal(): void {
     this.availabilityDoctorId.set(this.doctorIdFilter() || '');
     this.workingHours.set([]);
     this.doctorLeaves.set([]);
-    this.workingHoursForm.set({ dayOfWeek: 1, startTime: '09:00', endTime: '17:00', slotDurationMinutes: 30, isActive: true });
-    this.leaveForm.set({ leaveDate: today(), startTime: '', endTime: '', reason: '' });
+    this.workingHoursForm.set({
+      dayOfWeek: 1,
+      startTime: '09:00',
+      endTime: '17:00',
+      slotDurationMinutes: 30,
+      isActive: true,
+    });
+    this.leaveForm.set({
+      leaveDate: today(),
+      startTime: '',
+      endTime: '',
+      reason: '',
+    });
     this.showAvailabilityModal.set(true);
     if (this.availabilityDoctorId()) {
       this.loadAvailability();
@@ -606,13 +709,21 @@ export class AppointmentList {
       },
       error: () => {
         this.availabilityLoading.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load working hours.' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Could not load working hours.',
+        });
       },
     });
     this.appointmentsApi.getDoctorLeaves(doctorId).subscribe({
       next: (leaves) => this.doctorLeaves.set(leaves),
       error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load doctor leaves.' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Could not load doctor leaves.',
+        });
       },
     });
   }
@@ -626,12 +737,20 @@ export class AppointmentList {
     this.appointmentsApi.upsertDoctorWorkingHours(doctorId, form).subscribe({
       next: () => {
         this.workingHoursSaving.set(false);
-        this.messageService.add({ severity: 'success', summary: 'Saved', detail: 'Working hours saved.' });
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Saved',
+          detail: 'Working hours saved.',
+        });
         this.loadAvailability();
       },
       error: (err: ApiError) => {
         this.workingHoursSaving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: err.message || 'Failed to save working hours.' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: err.message || 'Failed to save working hours.',
+        });
       },
     });
   }
@@ -644,15 +763,30 @@ export class AppointmentList {
       message: `Remove ${this.dayLabel(schedule.dayOfWeek)} (${schedule.startTime}–${schedule.endTime}) shift?`,
       icon: 'pi pi-exclamation-triangle',
       acceptButtonProps: { label: 'Remove', severity: 'danger' },
-      rejectButtonProps: { label: 'Cancel', severity: 'secondary', outlined: true },
+      rejectButtonProps: {
+        label: 'Cancel',
+        severity: 'secondary',
+        outlined: true,
+      },
       accept: () => {
-        this.appointmentsApi.deleteDoctorWorkingHours(doctorId, schedule.id).subscribe({
-          next: () => {
-            this.messageService.add({ severity: 'success', summary: 'Removed', detail: 'Shift removed.' });
-            this.loadAvailability();
-          },
-          error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to remove shift.' }),
-        });
+        this.appointmentsApi
+          .deleteDoctorWorkingHours(doctorId, schedule.id)
+          .subscribe({
+            next: () => {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'Removed',
+                detail: 'Shift removed.',
+              });
+              this.loadAvailability();
+            },
+            error: () =>
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'Failed to remove shift.',
+              }),
+          });
       },
     });
   }
@@ -673,13 +807,26 @@ export class AppointmentList {
     this.appointmentsApi.createDoctorLeave(doctorId, payload).subscribe({
       next: () => {
         this.leaveSaving.set(false);
-        this.leaveForm.set({ leaveDate: today(), startTime: '', endTime: '', reason: '' });
-        this.messageService.add({ severity: 'success', summary: 'Saved', detail: 'Leave recorded.' });
+        this.leaveForm.set({
+          leaveDate: today(),
+          startTime: '',
+          endTime: '',
+          reason: '',
+        });
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Saved',
+          detail: 'Leave recorded.',
+        });
         this.loadAvailability();
       },
       error: (err: ApiError) => {
         this.leaveSaving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: err.message || 'Failed to record leave.' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: err.message || 'Failed to record leave.',
+        });
       },
     });
   }
@@ -692,14 +839,27 @@ export class AppointmentList {
       message: `Remove leave on ${leave.leaveDate}?`,
       icon: 'pi pi-exclamation-triangle',
       acceptButtonProps: { label: 'Remove', severity: 'danger' },
-      rejectButtonProps: { label: 'Cancel', severity: 'secondary', outlined: true },
+      rejectButtonProps: {
+        label: 'Cancel',
+        severity: 'secondary',
+        outlined: true,
+      },
       accept: () => {
         this.appointmentsApi.deleteDoctorLeave(doctorId, leave.id).subscribe({
           next: () => {
-            this.messageService.add({ severity: 'success', summary: 'Removed', detail: 'Leave removed.' });
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Removed',
+              detail: 'Leave removed.',
+            });
             this.loadAvailability();
           },
-          error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to remove leave.' }),
+          error: () =>
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to remove leave.',
+            }),
         });
       },
     });

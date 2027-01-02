@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { ConfirmationService, Confirmation } from 'primeng/api';
 import { AuthService } from '@org/auth';
@@ -10,7 +14,9 @@ import { DirectoryResolverService } from '../directory/directory-resolver.servic
 
 const directoryResolverProvider = {
   provide: DirectoryResolverService,
-  useValue: { resolve: jest.fn().mockReturnValue(of(null)) } as unknown as DirectoryResolverService,
+  useValue: {
+    resolve: jest.fn().mockReturnValue(of(null)),
+  } as unknown as DirectoryResolverService,
 };
 
 describe('PharmacyDispensingDetail', () => {
@@ -34,19 +40,39 @@ describe('PharmacyDispensingDetail', () => {
   function setup() {
     const pharmacyApi = {
       getById: jest.fn().mockReturnValue(of(dispensing)),
-      dispense: jest
+      dispense: jest.fn().mockReturnValue(
+        of({
+          ...dispensing,
+          status: 'Dispensed',
+          dispensedBy: 'user-1',
+          dispensedAt: '2026-08-02T00:00:00Z',
+        }),
+      ),
+      cancel: jest.fn().mockReturnValue(
+        of({
+          ...dispensing,
+          status: 'Cancelled',
+          cancelReason: 'Wrong item',
+        }),
+      ),
+      reverse: jest.fn().mockReturnValue(
+        of({
+          ...dispensing,
+          status: 'Reversed',
+          reversalReason: 'Dispensed to wrong patient',
+          reversedAt: '2026-08-03T00:00:00Z',
+        }),
+      ),
+      getDispensingLabelPdf: jest
         .fn()
         .mockReturnValue(
-          of({ ...dispensing, status: 'Dispensed', dispensedBy: 'user-1', dispensedAt: '2026-08-02T00:00:00Z' }),
+          of(new Blob(['%PDF-fake'], { type: 'application/pdf' })),
         ),
-      cancel: jest.fn().mockReturnValue(of({ ...dispensing, status: 'Cancelled', cancelReason: 'Wrong item' })),
-      reverse: jest.fn().mockReturnValue(
-        of({ ...dispensing, status: 'Reversed', reversalReason: 'Dispensed to wrong patient', reversedAt: '2026-08-03T00:00:00Z' }),
-      ),
-      getDispensingLabelPdf: jest.fn().mockReturnValue(of(new Blob(['%PDF-fake'], { type: 'application/pdf' }))),
     } as unknown as PharmacyDispensingApiService;
     const auth = { hasPermission: () => true } as unknown as AuthService;
-    const activatedRoute = { paramMap: of(convertToParamMap({ id: 'disp-1' })) } as unknown as ActivatedRoute;
+    const activatedRoute = {
+      paramMap: of(convertToParamMap({ id: 'disp-1' })),
+    } as unknown as ActivatedRoute;
 
     TestBed.configureTestingModule({
       imports: [PharmacyDispensingDetail],
@@ -60,14 +86,16 @@ describe('PharmacyDispensingDetail', () => {
     });
 
     const fixture = TestBed.createComponent(PharmacyDispensingDetail);
-    // PharmacyDispensingDetail self-provides ConfirmationService (component-level, like
-    // MessageService), so spy on the real instance and auto-accept — no <p-confirmDialog> is
-    // rendered in these component tests.
-    const confirmationService = fixture.debugElement.injector.get(ConfirmationService);
-    jest.spyOn(confirmationService, 'confirm').mockImplementation((c: Confirmation) => {
-      c.accept?.();
-      return confirmationService;
-    });
+    // The app provides ConfirmationService at the shell level (mirrored in test-setup.ts), so
+    // spy on that instance and auto-accept — no <p-confirmDialog> is rendered in these tests.
+    const confirmationService =
+      fixture.debugElement.injector.get(ConfirmationService);
+    jest
+      .spyOn(confirmationService, 'confirm')
+      .mockImplementation((c: Confirmation) => {
+        c.accept?.();
+        return confirmationService;
+      });
     return { fixture, pharmacyApi, confirmationService };
   }
 
@@ -85,7 +113,9 @@ describe('PharmacyDispensingDetail', () => {
       getById: jest.fn().mockReturnValue(throwError(() => new Error('boom'))),
     } as unknown as PharmacyDispensingApiService;
     const auth = { hasPermission: () => true } as unknown as AuthService;
-    const activatedRoute = { paramMap: of(convertToParamMap({ id: 'disp-1' })) } as unknown as ActivatedRoute;
+    const activatedRoute = {
+      paramMap: of(convertToParamMap({ id: 'disp-1' })),
+    } as unknown as ActivatedRoute;
     TestBed.configureTestingModule({
       imports: [PharmacyDispensingDetail],
       providers: [
@@ -135,7 +165,10 @@ describe('PharmacyDispensingDetail', () => {
     const { fixture, pharmacyApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
-    fixture.componentInstance.dispensing.set({ ...dispensing, status: 'Dispensed' });
+    fixture.componentInstance.dispensing.set({
+      ...dispensing,
+      status: 'Dispensed',
+    });
 
     fixture.componentInstance.openReverseModal();
     fixture.componentInstance.confirmReverse();
@@ -145,7 +178,10 @@ describe('PharmacyDispensingDetail', () => {
     fixture.componentInstance.confirmReverse();
     await fixture.whenStable();
 
-    expect(pharmacyApi.reverse).toHaveBeenCalledWith('disp-1', 'Dispensed to wrong patient');
+    expect(pharmacyApi.reverse).toHaveBeenCalledWith(
+      'disp-1',
+      'Dispensed to wrong patient',
+    );
     expect(fixture.componentInstance.dispensing()?.status).toBe('Reversed');
     expect(fixture.componentInstance.showReverseModal()).toBe(false);
   });
@@ -154,7 +190,9 @@ describe('PharmacyDispensingDetail', () => {
     const { fixture, pharmacyApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
-    (pharmacyApi.dispense as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (pharmacyApi.dispense as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
 
     fixture.componentInstance.dispenseDrug();
 
@@ -166,7 +204,10 @@ describe('PharmacyDispensingDetail', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    fixture.componentInstance.dispensing.set({ ...dispensing, status: 'Dispensed' });
+    fixture.componentInstance.dispensing.set({
+      ...dispensing,
+      status: 'Dispensed',
+    });
     fixture.componentInstance.dispenseDrug();
 
     expect(pharmacyApi.dispense).not.toHaveBeenCalled();
@@ -200,7 +241,9 @@ describe('PharmacyDispensingDetail', () => {
       const { fixture, pharmacyApi } = setup();
       fixture.detectChanges();
       await fixture.whenStable();
-      (pharmacyApi.getDispensingLabelPdf as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+      (pharmacyApi.getDispensingLabelPdf as jest.Mock).mockReturnValue(
+        throwError(() => new Error('boom')),
+      );
 
       fixture.componentInstance.printDispensingLabel();
       await fixture.whenStable();

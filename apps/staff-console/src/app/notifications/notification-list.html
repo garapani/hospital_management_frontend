@@ -1,5 +1,7 @@
 <div class="flex flex-col gap-6">
-  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between surface-panel p-6">
+  <div
+    class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between surface-panel p-6"
+  >
     <div>
       <h1 class="page-title">Notifications</h1>
       <p class="page-subtitle">
@@ -50,7 +52,9 @@
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-notification>
-        <tr [class]="(notification.isRead ? '' : 'bg-sky-50/40 ') + (notification.isRead ? 'status-rail-secondary' : 'status-rail-info')">
+        <tr
+          [class]="(notification.isRead ? '' : 'bg-primary-50/40 ') + (notification.isRead ? 'status-rail-secondary' : 'status-rail-info')"
+        >
           <td class="border-b border-slate-200">
             <p-tag
               [value]="notification.type"
@@ -70,9 +74,19 @@
           </td>
           <td class="border-b border-slate-200">
             @if (!notification.isRead) {
-            <p-tag value="Unread" severity="info" [rounded]="true" styleClass="px-3" />
+            <p-tag
+              value="Unread"
+              severity="info"
+              [rounded]="true"
+              styleClass="px-3"
+            />
             } @else {
-            <p-tag value="Read" severity="secondary" [rounded]="true" styleClass="px-3" />
+            <p-tag
+              value="Read"
+              severity="secondary"
+              [rounded]="true"
+              styleClass="px-3"
+            />
             }
           </td>
           <td class="border-b border-slate-200 text-right">
@@ -108,18 +122,24 @@
 >
   <div class="flex flex-col gap-4 py-2">
     <p class="text-sm text-slate-600">
-      Permanently delete old notifications across the tenant older than the retention window.
+      Permanently delete old notifications across the tenant older than the
+      retention window.
     </p>
 
     @if (cleanupError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2">
+    <div
+      class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2"
+    >
       <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ cleanupError() }}
     </div>
     }
 
     <div class="flex flex-col gap-2">
-      <label for="retentionDaysInput" class="text-sm font-medium text-slate-700">
+      <label
+        for="retentionDaysInput"
+        class="text-sm font-medium text-slate-700"
+      >
         Retention Days (minimum 1)
       </label>
       <p-inputNumber
@@ -139,7 +159,10 @@
         [ngModel]="includeUnread()"
         (ngModelChange)="includeUnread.set($event)"
       />
-      <label for="includeUnreadCheckbox" class="text-sm text-slate-700 cursor-pointer">
+      <label
+        for="includeUnreadCheckbox"
+        class="text-sm text-slate-700 cursor-pointer"
+      >
         Also delete unread notifications
       </label>
     </div>

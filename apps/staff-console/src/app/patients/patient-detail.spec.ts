@@ -186,6 +186,21 @@ describe('PatientDetail', () => {
     expect(encountersApi.getNotesByPatient).not.toHaveBeenCalled();
   });
 
+  it('shows a retryable error instead of a stuck loading title when the profile fails to load', async () => {
+    const { fixture } = setup([], {
+      getById: jest.fn().mockReturnValue(throwError(() => new Error('boom'))),
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.loading()).toBe(false);
+    expect(fixture.componentInstance.loadFailed()).toBe(true);
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Patient unavailable');
+    expect(text).toContain("We couldn't load this patient profile");
+    expect(text).toContain('Try again');
+  });
+
   it('loads appointments, admissions, orders and invoices when the user holds read permission', async () => {
     const { fixture, appointmentsApi, admissionsApi, ordersApi, invoicesApi } =
       setup([

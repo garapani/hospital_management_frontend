@@ -1,8 +1,15 @@
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
+import { ConfirmationService, MessageService } from 'primeng/api';
 
 setupZonelessTestEnv({
   errorOnUnknownElements: true,
   errorOnUnknownProperties: true,
+  // Mirror app.config.ts: every routed screen now uses the single shell-mounted toast/confirm
+  // hosts, so component specs need the same app-level services available.
+  extraProviders: [
+    { provide: MessageService, useClass: MessageService },
+    { provide: ConfirmationService, useClass: ConfirmationService },
+  ],
 });
 
 // jsdom has no ResizeObserver — PrimeNG's p-tabs (TabList) binds one in ngAfterViewInit,
@@ -18,4 +25,6 @@ class ResizeObserverStub {
     // no-op
   }
 }
-(globalThis as unknown as { ResizeObserver: typeof ResizeObserverStub }).ResizeObserver = ResizeObserverStub;
+(
+  globalThis as unknown as { ResizeObserver: typeof ResizeObserverStub }
+).ResizeObserver = ResizeObserverStub;

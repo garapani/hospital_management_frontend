@@ -10,7 +10,6 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
-import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { EMPTY, switchMap } from 'rxjs';
 import { ApiError } from '@org/api-client';
@@ -40,9 +39,7 @@ import {
     InputTextModule,
     SelectModule,
     TextareaModule,
-    ToastModule,
   ],
-  providers: [MessageService],
   selector: 'hms-invoice-detail',
   templateUrl: './invoice-detail.html',
 })
@@ -67,22 +64,40 @@ export class InvoiceDetail {
   });
   readonly canRecordPayment = computed(() => {
     const invoice = this.invoice();
-    return !!invoice && this.auth.hasPermission('billing.manage') && invoice.status !== 'Paid' && invoice.status !== 'Cancelled';
+    return (
+      !!invoice &&
+      this.auth.hasPermission('billing.manage') &&
+      invoice.status !== 'Paid' &&
+      invoice.status !== 'Cancelled'
+    );
   });
   // Mirrors InvoicesService.cancel's own rules — an invoice with a recorded payment must be
   // returned against instead (the backend rejects cancel with paidAmount > 0).
   readonly canCancel = computed(() => {
     const invoice = this.invoice();
-    return !!invoice && this.auth.hasPermission('billing.manage') && invoice.status !== 'Paid' && invoice.status !== 'Cancelled' && invoice.paidAmount === 0;
+    return (
+      !!invoice &&
+      this.auth.hasPermission('billing.manage') &&
+      invoice.status !== 'Paid' &&
+      invoice.status !== 'Cancelled' &&
+      invoice.paidAmount === 0
+    );
   });
   // Mirrors InvoicesService.createReturn's own rule — a return can only be issued against a
   // recorded payment (an invoice with paidAmount === 0 is cancelled instead).
   readonly canReturn = computed(() => {
     const invoice = this.invoice();
-    return !!invoice && this.auth.hasPermission('billing.manage') && invoice.paidAmount > 0;
+    return (
+      !!invoice &&
+      this.auth.hasPermission('billing.manage') &&
+      invoice.paidAmount > 0
+    );
   });
 
-  readonly paymentModes = PAYMENT_MODES.map((mode) => ({ label: mode, value: mode }));
+  readonly paymentModes = PAYMENT_MODES.map((mode) => ({
+    label: mode,
+    value: mode,
+  }));
   readonly showPaymentModal = signal(false);
   readonly paymentAmount = signal<number | null>(null);
   readonly paymentMode = signal<PaymentMode | null>(null);
@@ -127,7 +142,10 @@ export class InvoiceDetail {
         next: (invoice) => {
           this.invoice.set(invoice);
           this.patientsApi.getById(invoice.patientId).subscribe({
-            next: (patient) => this.patientName.set(`${patient.firstName} ${patient.lastName}`.trim()),
+            next: (patient) =>
+              this.patientName.set(
+                `${patient.firstName} ${patient.lastName}`.trim(),
+              ),
             error: () => this.patientName.set(null),
           });
         },
@@ -147,7 +165,11 @@ export class InvoiceDetail {
       },
       error: () => {
         this.printingInvoice.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to generate the invoice PDF.' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to generate the invoice PDF.',
+        });
       },
     });
   }
@@ -170,7 +192,9 @@ export class InvoiceDetail {
       return;
     }
     if (mode === 'Deposit' && !this.sourceDepositId().trim()) {
-      this.paymentError.set('Source deposit ID is required for a Deposit payment.');
+      this.paymentError.set(
+        'Source deposit ID is required for a Deposit payment.',
+      );
       return;
     }
 
@@ -180,7 +204,8 @@ export class InvoiceDetail {
       .recordPayment(invoice.id, {
         amount,
         paymentMode: mode,
-        sourceDepositId: mode === 'Deposit' ? this.sourceDepositId().trim() : undefined,
+        sourceDepositId:
+          mode === 'Deposit' ? this.sourceDepositId().trim() : undefined,
         transactionReference: this.transactionReference().trim() || undefined,
         bankName: this.bankName().trim() || undefined,
       })
@@ -188,7 +213,11 @@ export class InvoiceDetail {
         next: () => {
           this.paymentSaving.set(false);
           this.showPaymentModal.set(false);
-          this.messageService.add({ severity: 'success', summary: 'Payment recorded', detail: `${mode} ${amount}` });
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Payment recorded',
+            detail: `${mode} ${amount}`,
+          });
           this.refreshInvoice(invoice.id);
         },
         error: (err: ApiError) => {
@@ -214,7 +243,10 @@ export class InvoiceDetail {
       next: () => {
         this.cancelSaving.set(false);
         this.showCancelModal.set(false);
-        this.messageService.add({ severity: 'success', summary: 'Invoice cancelled' });
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Invoice cancelled',
+        });
         this.refreshInvoice(invoice.id);
       },
       error: (err: ApiError) => {
@@ -245,7 +277,11 @@ export class InvoiceDetail {
       next: () => {
         this.returnSaving.set(false);
         this.showReturnModal.set(false);
-        this.messageService.add({ severity: 'success', summary: 'Return recorded', detail: `${amount}` });
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Return recorded',
+          detail: `${amount}`,
+        });
         this.refreshInvoice(invoice.id);
       },
       error: (err: ApiError) => {
@@ -274,7 +310,8 @@ export class InvoiceDetail {
         this.messageService.add({
           severity: 'warn',
           summary: 'Refresh needed',
-          detail: 'The change was saved, but the invoice could not be refreshed — reload the page.',
+          detail:
+            'The change was saved, but the invoice could not be refreshed — reload the page.',
         }),
     });
   }

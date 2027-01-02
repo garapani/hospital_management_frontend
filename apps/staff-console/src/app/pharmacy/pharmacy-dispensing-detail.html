@@ -1,34 +1,54 @@
-<p-toast></p-toast>
-<p-confirmDialog></p-confirmDialog>
 <div class="h-full flex flex-col gap-6">
   <div class="flex items-center gap-4">
-    <p-button icon="pi pi-arrow-left" [text]="true" severity="secondary" ariaLabel="Back to pharmacy dispensings" (onClick)="goBack()"></p-button>
+    <p-button
+      icon="pi pi-arrow-left"
+      [text]="true"
+      severity="secondary"
+      ariaLabel="Back to pharmacy dispensings"
+      (onClick)="goBack()"
+    ></p-button>
     <div>
       <h1 class="page-title flex items-center gap-3">
-        @if (dispensing(); as d) {
-        {{ d.dispensingNumber }}
-        <p-tag [value]="d.status" [severity]="statusSeverity(d.status)" [rounded]="true"></p-tag>
-        } @else {
-        Loading Dispensing...
-        }
+        @if (dispensing(); as d) { {{ d.dispensingNumber }}
+        <p-tag
+          [value]="d.status"
+          [severity]="statusSeverity(d.status)"
+          [rounded]="true"
+        ></p-tag>
+        } @else { Loading Dispensing... }
       </h1>
       @if (dispensing(); as d) {
-      <p class="text-sm text-slate-500 mt-1">Created {{ d.createdAt | date }}</p>
+      <p class="text-sm text-slate-500 mt-1">
+        Created {{ d.createdAt | date }}
+      </p>
       }
     </div>
   </div>
 
   @if (loading()) {
-  <div class="flex-1 flex items-center justify-center" role="status" aria-label="Loading dispensing details">
-    <i class="pi pi-spin pi-spinner text-4xl text-sky-600" aria-hidden="true"></i>
+  <div
+    class="flex-1 flex items-center justify-center"
+    role="status"
+    aria-label="Loading dispensing details"
+  >
+    <i
+      class="pi pi-spin pi-spinner text-4xl text-primary-600"
+      aria-hidden="true"
+    ></i>
   </div>
   } @else if (dispensing(); as d) {
-  <div class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4">
-    <h3 class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2">Details</h3>
+  <div
+    class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4"
+  >
+    <h3 class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2">
+      Details
+    </h3>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="surface-card p-3">
         <div class="text-xs text-slate-500 mb-1">Item</div>
-        <div class="font-medium text-slate-900">{{ d.orderItem?.itemDescription ?? 'N/A' }}</div>
+        <div class="font-medium text-slate-900">
+          {{ d.orderItem?.itemDescription ?? 'N/A' }}
+        </div>
       </div>
       <div class="surface-card p-3">
         <div class="text-xs text-slate-500 mb-1">Quantity</div>
@@ -36,33 +56,36 @@
       </div>
       <div class="surface-card p-3">
         <div class="text-xs text-slate-500 mb-1">Inventory Item</div>
-        <div class="font-medium text-slate-900"><hms-entity-name type="item" [id]="d.inventoryItemId"></hms-entity-name></div>
+        <div class="font-medium text-slate-900">
+          <hms-entity-name
+            type="item"
+            [id]="d.inventoryItemId"
+          ></hms-entity-name>
+        </div>
       </div>
       @if (d.dispensedBy) {
       <div class="surface-card p-3">
         <div class="text-xs text-slate-500 mb-1">Dispensed By</div>
-        <div class="font-medium text-slate-900"><hms-entity-name type="doctor" [id]="d.dispensedBy"></hms-entity-name></div>
+        <div class="font-medium text-slate-900">
+          <hms-entity-name type="doctor" [id]="d.dispensedBy"></hms-entity-name>
+        </div>
       </div>
-      }
-      @if (d.dispensedAt) {
+      } @if (d.dispensedAt) {
       <div class="surface-card p-3">
         <div class="text-xs text-slate-500 mb-1">Dispensed At</div>
         <div class="font-medium text-slate-900">{{ d.dispensedAt | date }}</div>
       </div>
-      }
-      @if (d.cancelReason) {
+      } @if (d.cancelReason) {
       <div class="surface-card p-3 sm:col-span-2 lg:col-span-4">
         <div class="text-xs text-slate-500 mb-1">Cancel Reason</div>
         <div class="font-medium text-slate-900">{{ d.cancelReason }}</div>
       </div>
-      }
-      @if (d.reversalReason) {
+      } @if (d.reversalReason) {
       <div class="surface-card p-3 sm:col-span-2 lg:col-span-4">
         <div class="text-xs text-slate-500 mb-1">Reversal Reason</div>
         <div class="font-medium text-slate-900">{{ d.reversalReason }}</div>
       </div>
-      }
-      @if (d.reversedAt) {
+      } @if (d.reversedAt) {
       <div class="surface-card p-3">
         <div class="text-xs text-slate-500 mb-1">Reversed At</div>
         <div class="font-medium text-slate-900">{{ d.reversedAt | date }}</div>
@@ -72,16 +95,39 @@
 
     <div class="flex justify-end gap-2 border-t border-slate-200 pt-4">
       @if (d.status !== 'Cancelled') {
-      <p-button label="Print Dispensing Label" icon="pi pi-print" severity="secondary" [text]="true" [loading]="printingLabel()" (onClick)="printDispensingLabel()"></p-button>
-      }
-      @if (auth.hasPermission('pharmacy.dispensing.create') && d.status === 'Pending') {
-      <p-button label="Cancel Dispensing" severity="danger" [text]="true" [loading]="cancelSaving()" (onClick)="openCancelModal()"></p-button>
-      }
-      @if (auth.hasPermission('pharmacy.dispensing.dispense') && d.status === 'Pending') {
-      <p-button label="Dispense" icon="pi pi-check" [loading]="dispensingInProgress()" (onClick)="dispenseDrug()"></p-button>
-      }
-      @if (auth.hasPermission('pharmacy.dispensing.dispense') && d.status === 'Dispensed') {
-      <p-button label="Reverse Dispensing" severity="danger" [loading]="reverseSaving()" (onClick)="openReverseModal()"></p-button>
+      <p-button
+        label="Print Dispensing Label"
+        icon="pi pi-print"
+        severity="secondary"
+        [text]="true"
+        [loading]="printingLabel()"
+        (onClick)="printDispensingLabel()"
+      ></p-button>
+      } @if (auth.hasPermission('pharmacy.dispensing.create') && d.status ===
+      'Pending') {
+      <p-button
+        label="Cancel Dispensing"
+        severity="danger"
+        [text]="true"
+        [loading]="cancelSaving()"
+        (onClick)="openCancelModal()"
+      ></p-button>
+      } @if (auth.hasPermission('pharmacy.dispensing.dispense') && d.status ===
+      'Pending') {
+      <p-button
+        label="Dispense"
+        icon="pi pi-check"
+        [loading]="dispensingInProgress()"
+        (onClick)="dispenseDrug()"
+      ></p-button>
+      } @if (auth.hasPermission('pharmacy.dispensing.dispense') && d.status ===
+      'Dispensed') {
+      <p-button
+        label="Reverse Dispensing"
+        severity="danger"
+        [loading]="reverseSaving()"
+        (onClick)="openReverseModal()"
+      ></p-button>
       }
     </div>
   </div>
@@ -89,25 +135,72 @@
 </div>
 
 <!-- Cancel Dispensing Modal -->
-<p-dialog header="Cancel Dispensing" [(visible)]="showCancelModal" [modal]="true" [style]="{ width: '420px' }" styleClass="surface-modal">
+<p-dialog
+  header="Cancel Dispensing"
+  [(visible)]="showCancelModal"
+  [modal]="true"
+  [style]="{ width: '420px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-2 py-2">
-    <label for="pharmacyCancelReason" class="text-sm font-medium text-slate-700">Cancellation Reason</label>
-    <textarea pTextarea id="pharmacyCancelReason" rows="3" [ngModel]="cancelReason()" (ngModelChange)="cancelReason.set($event)" class="w-full"></textarea>
+    <label for="pharmacyCancelReason" class="text-sm font-medium text-slate-700"
+      >Cancellation Reason</label
+    >
+    <textarea
+      pTextarea
+      id="pharmacyCancelReason"
+      rows="3"
+      [ngModel]="cancelReason()"
+      (ngModelChange)="cancelReason.set($event)"
+      class="w-full"
+    ></textarea>
   </div>
   <ng-template pTemplate="footer">
-    <p-button label="Back" severity="secondary" [text]="true" (onClick)="showCancelModal.set(false)"></p-button>
-    <p-button label="Confirm Cancel" severity="danger" [loading]="cancelSaving()" (onClick)="confirmCancel()"></p-button>
+    <p-button
+      label="Back"
+      severity="secondary"
+      [text]="true"
+      (onClick)="showCancelModal.set(false)"
+    ></p-button>
+    <p-button
+      label="Confirm Cancel"
+      severity="danger"
+      [loading]="cancelSaving()"
+      (onClick)="confirmCancel()"
+    ></p-button>
   </ng-template>
 </p-dialog>
 
 <!-- Reverse Dispensing Modal -->
-<p-dialog header="Reverse Dispensing" [(visible)]="showReverseModal" [modal]="true" [style]="{ width: '420px' }" styleClass="surface-modal">
+<p-dialog
+  header="Reverse Dispensing"
+  [(visible)]="showReverseModal"
+  [modal]="true"
+  [style]="{ width: '420px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-2 py-2">
-    <label for="pharmacyReversalReason" class="text-sm font-medium text-slate-700">Reversal Reason <span class="text-red-500">*</span></label>
-    <textarea pTextarea id="pharmacyReversalReason" rows="3" [ngModel]="reversalReason()" (ngModelChange)="reversalReason.set($event)" class="w-full"></textarea>
+    <label
+      for="pharmacyReversalReason"
+      class="text-sm font-medium text-slate-700"
+      >Reversal Reason <span class="text-red-500">*</span></label
+    >
+    <textarea
+      pTextarea
+      id="pharmacyReversalReason"
+      rows="3"
+      [ngModel]="reversalReason()"
+      (ngModelChange)="reversalReason.set($event)"
+      class="w-full"
+    ></textarea>
   </div>
   <ng-template pTemplate="footer">
-    <p-button label="Back" severity="secondary" [text]="true" (onClick)="showReverseModal.set(false)"></p-button>
+    <p-button
+      label="Back"
+      severity="secondary"
+      [text]="true"
+      (onClick)="showReverseModal.set(false)"
+    ></p-button>
     <p-button
       label="Confirm Reverse"
       severity="danger"

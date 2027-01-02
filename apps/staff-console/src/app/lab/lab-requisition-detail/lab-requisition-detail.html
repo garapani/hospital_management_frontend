@@ -1,35 +1,57 @@
 <div class="h-full flex flex-col gap-6">
   <div class="flex items-center gap-4">
-    <p-button icon="pi pi-arrow-left" [text]="true" severity="secondary" ariaLabel="Back to lab requisitions" (onClick)="goBack()"></p-button>
+    <p-button
+      icon="pi pi-arrow-left"
+      [text]="true"
+      severity="secondary"
+      ariaLabel="Back to lab requisitions"
+      (onClick)="goBack()"
+    ></p-button>
     <div>
       <h1 class="page-title flex items-center gap-3">
-        @if (requisition(); as r) {
-        {{ r.requisitionNumber }}
-        <p-tag [value]="r.status" [severity]="statusSeverity(r.status)" [rounded]="true"></p-tag>
-        } @else {
-        Loading Requisition...
-        }
+        @if (requisition(); as r) { {{ r.requisitionNumber }}
+        <p-tag
+          [value]="r.status"
+          [severity]="statusSeverity(r.status)"
+          [rounded]="true"
+        ></p-tag>
+        } @else { Loading Requisition... }
       </h1>
       @if (requisition(); as r) {
-      <p class="text-sm text-slate-500 mt-1">Lab requisition for <hms-entity-name type="orderItem" [id]="r.orderItemId"></hms-entity-name></p>
+      <p class="text-sm text-slate-500 mt-1">
+        Lab requisition for
+        <hms-entity-name
+          type="orderItem"
+          [id]="r.orderItemId"
+        ></hms-entity-name>
+      </p>
       }
     </div>
   </div>
 
   @if (loading()) {
   <div class="flex-1 flex items-center justify-center">
-    <i class="pi pi-spin pi-spinner text-4xl text-sky-600"></i>
+    <i class="pi pi-spin pi-spinner text-4xl text-primary-600"></i>
   </div>
   } @else if (requisition(); as r) {
   <div class="flex flex-col gap-6">
-    <div class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4">
-      <h3 class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2">Requisition Details</h3>
+    <div
+      class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4"
+    >
+      <h3
+        class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2"
+      >
+        Requisition Details
+      </h3>
       <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Patient</div>
           <div class="font-medium text-slate-900">
             @if (r.patientId) {
-            <hms-entity-name type="patient" [id]="r.patientId"></hms-entity-name>
+            <hms-entity-name
+              type="patient"
+              [id]="r.patientId"
+            ></hms-entity-name>
             } @else {
             <span class="text-slate-400">—</span>
             }
@@ -37,15 +59,24 @@
         </div>
         <div class="surface-card p-3 sm:col-span-2 lg:col-span-2">
           <div class="text-xs text-slate-500 mb-1">Requisition Number</div>
-          <div class="font-medium text-slate-900 font-mono text-xs">{{ r.requisitionNumber }}</div>
+          <div class="font-medium text-slate-900 font-mono text-xs">
+            {{ r.requisitionNumber }}
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Order Item</div>
-          <div class="font-medium text-slate-900"><hms-entity-name type="orderItem" [id]="r.orderItemId"></hms-entity-name></div>
+          <div class="font-medium text-slate-900">
+            <hms-entity-name
+              type="orderItem"
+              [id]="r.orderItemId"
+            ></hms-entity-name>
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Test</div>
-          <div class="font-medium text-slate-900"><hms-entity-name type="test" [id]="r.testId"></hms-entity-name></div>
+          <div class="font-medium text-slate-900">
+            <hms-entity-name type="test" [id]="r.testId"></hms-entity-name>
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Specimen Type</div>
@@ -53,21 +84,28 @@
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Status</div>
-          <p-tag [value]="r.status" [severity]="statusSeverity(r.status)" [rounded]="true"></p-tag>
+          <p-tag
+            [value]="r.status"
+            [severity]="statusSeverity(r.status)"
+            [rounded]="true"
+          ></p-tag>
         </div>
         @if (r.sampleCollectedBy) {
         <div class="surface-card p-3 sm:col-span-3 lg:col-span-2">
           <div class="text-xs text-slate-500 mb-1">Sample Collected</div>
-          <div class="font-medium text-slate-900">{{ r.sampleCollectedAt | date: 'medium' }} by {{ r.sampleCollectedBy }}</div>
+          <div class="font-medium text-slate-900">
+            {{ r.sampleCollectedAt | date: 'medium' }} by {{ r.sampleCollectedBy
+            }}
+          </div>
         </div>
-        }
-        @if (r.verifiedBy) {
+        } @if (r.verifiedBy) {
         <div class="surface-card p-3 sm:col-span-3 lg:col-span-2">
           <div class="text-xs text-slate-500 mb-1">Verified</div>
-          <div class="font-medium text-slate-900">{{ r.verifiedAt | date: 'medium' }} by {{ r.verifiedBy }}</div>
+          <div class="font-medium text-slate-900">
+            {{ r.verifiedAt | date: 'medium' }} by {{ r.verifiedBy }}
+          </div>
         </div>
-        }
-        @if (r.cancelReason) {
+        } @if (r.cancelReason) {
         <div class="surface-card p-3 sm:col-span-3 lg:col-span-5">
           <div class="text-xs text-slate-500 mb-1">Cancellation Reason</div>
           <div class="font-medium text-slate-900">{{ r.cancelReason }}</div>
@@ -76,12 +114,18 @@
       </div>
     </div>
 
-    <div class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4">
+    <div
+      class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4"
+    >
       @if (r.status === 'ResultsEntered' || r.status === 'Verified') {
-      <h3 class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2">Entered Results</h3>
+      <h3
+        class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2"
+      >
+        Entered Results
+      </h3>
       @if (resultsViewLoading()) {
       <div class="flex items-center justify-center py-4">
-        <i class="pi pi-spin pi-spinner text-2xl text-sky-600"></i>
+        <i class="pi pi-spin pi-spinner text-2xl text-primary-600"></i>
       </div>
       } @else {
       <table class="w-full text-sm">
@@ -98,49 +142,95 @@
           @for (row of enteredResults(); track row.component.id) {
           <tr class="border-b border-slate-100">
             <td class="py-2 font-medium">{{ row.component.name }}</td>
-            <td class="py-2" [class.text-red-600]="row.result?.isAbnormal" [class.font-semibold]="row.result?.isAbnormal">
+            <td
+              class="py-2"
+              [class.text-red-600]="row.result?.isAbnormal"
+              [class.font-semibold]="row.result?.isAbnormal"
+            >
               {{ row.result?.value ?? '—' }}
             </td>
             <td class="py-2 text-slate-500">{{ row.component.unit || '—' }}</td>
-            <td class="py-2 text-slate-500">{{ referenceRange(row.component) || '—' }}</td>
+            <td class="py-2 text-slate-500">
+              {{ referenceRange(row.component) || '—' }}
+            </td>
             <td class="py-2">
               @if (row.result?.isAbnormal) {
-              <p-tag value="Abnormal" severity="danger" [rounded]="true"></p-tag>
+              <p-tag
+                value="Abnormal"
+                severity="danger"
+                [rounded]="true"
+              ></p-tag>
               }
             </td>
           </tr>
           }
         </tbody>
       </table>
-      }
-      }
+      } }
 
-      <h3 class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2">Workflow</h3>
+      <h3
+        class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2"
+      >
+        Workflow
+      </h3>
 
       <div class="flex flex-wrap gap-3">
         @if (r.status !== 'Cancelled') {
-        <p-button label="Print Specimen Label" icon="pi pi-print" severity="secondary" [text]="true" [loading]="printingLabel()" (onClick)="printSpecimenLabel()"></p-button>
-        }
-        @if (r.status === 'Verified') {
-        <p-button label="View Report" icon="pi pi-file-pdf" severity="secondary" [text]="true" [loading]="printingReport()" (onClick)="printReport()"></p-button>
-        }
-        @if (auth.hasPermission('lab.result.enter') && r.status === 'Pending') {
-        <p-button label="Collect Sample" icon="pi pi-box" [loading]="collecting()" (onClick)="collectSample()"></p-button>
-        }
-        @if (auth.hasPermission('lab.result.enter') && (r.status === 'SampleCollected' || r.status === 'ResultsEntered')) {
-        <p-button label="Enter Results" icon="pi pi-pencil" severity="secondary" (onClick)="openResultsDialog()"></p-button>
-        }
-        @if (auth.hasPermission('lab.result.verify') && r.status === 'ResultsEntered') {
-        <p-button label="Verify Results" icon="pi pi-check-circle" severity="success" [loading]="verifying()" (onClick)="verify()"></p-button>
+        <p-button
+          label="Print Specimen Label"
+          icon="pi pi-print"
+          severity="secondary"
+          [text]="true"
+          [loading]="printingLabel()"
+          (onClick)="printSpecimenLabel()"
+        ></p-button>
+        } @if (r.status === 'Verified') {
+        <p-button
+          label="View Report"
+          icon="pi pi-file-pdf"
+          severity="secondary"
+          [text]="true"
+          [loading]="printingReport()"
+          (onClick)="printReport()"
+        ></p-button>
+        } @if (auth.hasPermission('lab.result.enter') && r.status === 'Pending')
+        {
+        <p-button
+          label="Collect Sample"
+          icon="pi pi-box"
+          [loading]="collecting()"
+          (onClick)="collectSample()"
+        ></p-button>
+        } @if (auth.hasPermission('lab.result.enter') && (r.status ===
+        'SampleCollected' || r.status === 'ResultsEntered')) {
+        <p-button
+          label="Enter Results"
+          icon="pi pi-pencil"
+          severity="secondary"
+          (onClick)="openResultsDialog()"
+        ></p-button>
+        } @if (auth.hasPermission('lab.result.verify') && r.status ===
+        'ResultsEntered') {
+        <p-button
+          label="Verify Results"
+          icon="pi pi-check-circle"
+          severity="success"
+          [loading]="verifying()"
+          (onClick)="verify()"
+        ></p-button>
         }
       </div>
 
       @if (r.status === 'Pending') {
       <p class="text-sm text-slate-500">Awaiting sample collection.</p>
       } @else if (r.status === 'SampleCollected') {
-      <p class="text-sm text-slate-500">Sample collected — enter results for each test component.</p>
+      <p class="text-sm text-slate-500">
+        Sample collected — enter results for each test component.
+      </p>
       } @else if (r.status === 'ResultsEntered') {
-      <p class="text-sm text-slate-500">Results entered — ready for verification.</p>
+      <p class="text-sm text-slate-500">
+        Results entered — ready for verification.
+      </p>
       } @else if (r.status === 'Verified') {
       <p class="text-sm text-slate-500">Results verified and signed off.</p>
       } @else if (r.status === 'Cancelled') {
@@ -152,20 +242,29 @@
 </div>
 
 <!-- Enter Results Dialog -->
-<p-dialog header="Enter Results" [(visible)]="showResultsDialog" [modal]="true" [style]="{ width: '600px' }" styleClass="surface-modal">
+<p-dialog
+  header="Enter Results"
+  [(visible)]="showResultsDialog"
+  [modal]="true"
+  [style]="{ width: '600px' }"
+  styleClass="surface-modal"
+>
   @if (componentsLoading()) {
   <div class="flex items-center justify-center py-8">
-    <i class="pi pi-spin pi-spinner text-3xl text-sky-600"></i>
+    <i class="pi pi-spin pi-spinner text-3xl text-primary-600"></i>
   </div>
   } @else if (components(); as comps) {
   <div class="flex flex-col gap-4 py-4">
     @for (component of comps; track component.id) {
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:items-center">
       <div class="flex flex-col col-span-1 sm:col-span-2">
-        <span class="text-sm font-medium text-slate-700">{{ component.name }}</span>
+        <span class="text-sm font-medium text-slate-700"
+          >{{ component.name }}</span
+        >
         <span class="text-xs text-slate-500">
-          @if (component.unit) { Unit: {{ component.unit }} }
-          @if (referenceRange(component)) { · Reference: {{ referenceRange(component) }} }
+          @if (component.unit) { Unit: {{ component.unit }} } @if
+          (referenceRange(component)) { · Reference: {{
+          referenceRange(component) }} }
         </span>
       </div>
       <div class="flex flex-col gap-1">
@@ -186,15 +285,19 @@
         }
       </div>
     </div>
-    }
-    @if (resultsError()) {
+    } @if (resultsError()) {
     <p class="text-sm text-red-600">{{ resultsError() }}</p>
     }
   </div>
   }
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showResultsDialog.set(false)"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showResultsDialog.set(false)"
+      ></p-button>
       <p-button
         label="Save Results"
         icon="pi pi-check"

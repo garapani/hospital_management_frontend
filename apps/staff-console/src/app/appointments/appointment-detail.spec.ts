@@ -1,9 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { AuthService } from '@org/auth';
 import { AppointmentDetail } from './appointment-detail.js';
-import { AppointmentsApiService, Appointment } from './appointments-api.service.js';
+import {
+  AppointmentsApiService,
+  Appointment,
+} from './appointments-api.service.js';
 
 describe('AppointmentDetail', () => {
   const appointment: Appointment = {
@@ -27,19 +35,43 @@ describe('AppointmentDetail', () => {
   function setup() {
     const appointmentsApi = {
       getById: jest.fn().mockReturnValue(of(appointment)),
-      update: jest.fn().mockReturnValue(of({ ...appointment, reason: 'Updated reason' })),
-      cancel: jest.fn().mockReturnValue(of({ ...appointment, status: 'Cancelled', cancelledRemarks: 'No show' })),
-      checkIn: jest.fn().mockReturnValue(of({ ...appointment, status: 'CheckedIn' })),
-      complete: jest.fn().mockReturnValue(of({ ...appointment, status: 'Completed' })),
-      markNoShow: jest.fn().mockReturnValue(of({ ...appointment, status: 'NoShow' })),
+      update: jest
+        .fn()
+        .mockReturnValue(of({ ...appointment, reason: 'Updated reason' })),
+      cancel: jest.fn().mockReturnValue(
+        of({
+          ...appointment,
+          status: 'Cancelled',
+          cancelledRemarks: 'No show',
+        }),
+      ),
+      checkIn: jest
+        .fn()
+        .mockReturnValue(of({ ...appointment, status: 'CheckedIn' })),
+      complete: jest
+        .fn()
+        .mockReturnValue(of({ ...appointment, status: 'Completed' })),
+      markNoShow: jest
+        .fn()
+        .mockReturnValue(of({ ...appointment, status: 'NoShow' })),
     } as unknown as AppointmentsApiService;
     const auth = { hasPermission: () => true } as unknown as AuthService;
-    const activatedRoute = { paramMap: of(convertToParamMap({ id: 'appt-1' })) } as unknown as ActivatedRoute;
+    const activatedRoute = {
+      paramMap: of(convertToParamMap({ id: 'appt-1' })),
+    } as unknown as ActivatedRoute;
+    const confirmationService = {
+      confirm: jest.fn((options: { accept?: () => void }) =>
+        options.accept?.(),
+      ),
+    } as unknown as ConfirmationService;
+    const messageService = { add: jest.fn() } as unknown as MessageService;
 
     TestBed.configureTestingModule({
       imports: [AppointmentDetail],
       providers: [
         provideRouter([]),
+        { provide: ConfirmationService, useValue: confirmationService },
+        { provide: MessageService, useValue: messageService },
         { provide: AppointmentsApiService, useValue: appointmentsApi },
         { provide: AuthService, useValue: auth },
         { provide: ActivatedRoute, useValue: activatedRoute },
@@ -47,7 +79,7 @@ describe('AppointmentDetail', () => {
     });
 
     const fixture = TestBed.createComponent(AppointmentDetail);
-    return { fixture, appointmentsApi };
+    return { fixture, appointmentsApi, confirmationService, messageService };
   }
 
   it('loads the appointment and seeds the edit form from it', async () => {
@@ -64,11 +96,21 @@ describe('AppointmentDetail', () => {
       getById: jest.fn().mockReturnValue(throwError(() => new Error('boom'))),
     } as unknown as AppointmentsApiService;
     const auth = { hasPermission: () => true } as unknown as AuthService;
-    const activatedRoute = { paramMap: of(convertToParamMap({ id: 'appt-1' })) } as unknown as ActivatedRoute;
+    const activatedRoute = {
+      paramMap: of(convertToParamMap({ id: 'appt-1' })),
+    } as unknown as ActivatedRoute;
+    const confirmationService = {
+      confirm: jest.fn((options: { accept?: () => void }) =>
+        options.accept?.(),
+      ),
+    } as unknown as ConfirmationService;
+    const messageService = { add: jest.fn() } as unknown as MessageService;
     TestBed.configureTestingModule({
       imports: [AppointmentDetail],
       providers: [
         provideRouter([]),
+        { provide: ConfirmationService, useValue: confirmationService },
+        { provide: MessageService, useValue: messageService },
         { provide: AppointmentsApiService, useValue: appointmentsApi },
         { provide: AuthService, useValue: auth },
         { provide: ActivatedRoute, useValue: activatedRoute },
@@ -92,16 +134,23 @@ describe('AppointmentDetail', () => {
 
     expect(appointmentsApi.update).toHaveBeenCalledWith(
       'appt-1',
-      expect.objectContaining({ appointmentType: 'New Visit', reason: 'Updated reason' }),
+      expect.objectContaining({
+        appointmentType: 'New Visit',
+        reason: 'Updated reason',
+      }),
     );
-    expect(fixture.componentInstance.appointment()?.reason).toBe('Updated reason');
+    expect(fixture.componentInstance.appointment()?.reason).toBe(
+      'Updated reason',
+    );
   });
 
   it('clears the saving flag when update errors', async () => {
     const { fixture, appointmentsApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
-    (appointmentsApi.update as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (appointmentsApi.update as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
 
     fixture.componentInstance.saveChanges();
 
@@ -125,7 +174,9 @@ describe('AppointmentDetail', () => {
     const { fixture, appointmentsApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
-    (appointmentsApi.cancel as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (appointmentsApi.cancel as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
 
     fixture.componentInstance.showCancelModal.set(true);
     fixture.componentInstance.cancelRemarks.set('No show');
@@ -151,7 +202,9 @@ describe('AppointmentDetail', () => {
     const { fixture, appointmentsApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
-    (appointmentsApi.checkIn as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (appointmentsApi.checkIn as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
 
     fixture.componentInstance.checkIn();
 
@@ -174,7 +227,9 @@ describe('AppointmentDetail', () => {
     const { fixture, appointmentsApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
-    (appointmentsApi.complete as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (appointmentsApi.complete as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
 
     fixture.componentInstance.complete();
 
@@ -197,7 +252,9 @@ describe('AppointmentDetail', () => {
     const { fixture, appointmentsApi } = setup();
     fixture.detectChanges();
     await fixture.whenStable();
-    (appointmentsApi.markNoShow as jest.Mock).mockReturnValue(throwError(() => new Error('boom')));
+    (appointmentsApi.markNoShow as jest.Mock).mockReturnValue(
+      throwError(() => new Error('boom')),
+    );
 
     fixture.componentInstance.markNoShow();
 

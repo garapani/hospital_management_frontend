@@ -1,59 +1,96 @@
 <div class="h-full flex flex-col gap-6">
   <div class="flex items-center gap-4">
-    <p-button icon="pi pi-arrow-left" [text]="true" severity="secondary" ariaLabel="Back to orders" (onClick)="goBack()"></p-button>
+    <p-button
+      icon="pi pi-arrow-left"
+      [text]="true"
+      severity="secondary"
+      ariaLabel="Back to orders"
+      (onClick)="goBack()"
+    ></p-button>
     <div>
       <h1 class="page-title">Order</h1>
       @if (order(); as o) {
-      <p class="text-sm text-slate-500 mt-1">Placed {{ o.orderedAt | date: 'medium' }}</p>
+      <p class="text-sm text-slate-500 mt-1">
+        Placed {{ o.orderedAt | date: 'medium' }}
+      </p>
       }
     </div>
   </div>
 
   @if (loading()) {
   <div class="flex-1 flex items-center justify-center">
-    <i class="pi pi-spin pi-spinner text-4xl text-sky-600"></i>
+    <i class="pi pi-spin pi-spinner text-4xl text-primary-600"></i>
   </div>
   } @else if (notFound()) {
   <div class="flex-1 flex items-center justify-center">
     <div class="text-center">
       <p class="text-slate-600 font-medium">Order not found.</p>
-      <p-button label="Back to Orders" [text]="true" (onClick)="goBack()"></p-button>
+      <p-button
+        label="Back to Orders"
+        [text]="true"
+        (onClick)="goBack()"
+      ></p-button>
     </div>
   </div>
   } @else if (order(); as o) {
   <div class="flex flex-col gap-6">
-    <div class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4">
-      <h3 class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2">Order Details</h3>
+    <div
+      class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4"
+    >
+      <h3
+        class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2"
+      >
+        Order Details
+      </h3>
       <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Patient Record</div>
-          <a [routerLink]="['/clinical/patients', o.patientId]" class="text-sky-600 hover:text-sky-800 text-sm font-medium">View Patient</a>
+          <a
+            [routerLink]="['/clinical/patients', o.patientId]"
+            class="accent-link text-sm font-medium"
+            >View Patient</a
+          >
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Ordered By</div>
-          <div class="font-medium text-slate-900"><hms-entity-name type="doctor" [id]="o.orderedBy"></hms-entity-name></div>
+          <div class="font-medium text-slate-900">
+            <hms-entity-name type="doctor" [id]="o.orderedBy"></hms-entity-name>
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Patient</div>
-          <div class="font-medium text-slate-900"><hms-entity-name type="patient" [id]="o.patientId"></hms-entity-name></div>
+          <div class="font-medium text-slate-900">
+            <hms-entity-name
+              type="patient"
+              [id]="o.patientId"
+            ></hms-entity-name>
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Ordered At</div>
-          <div class="font-medium text-slate-900">{{ o.orderedAt | date: 'medium' }}</div>
+          <div class="font-medium text-slate-900">
+            {{ o.orderedAt | date: 'medium' }}
+          </div>
         </div>
         @if (o.sourceAppointmentId) {
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Source Appointment</div>
-          <a [routerLink]="['/clinical/appointments', o.sourceAppointmentId]" class="text-sky-600 hover:text-sky-800 text-sm font-medium">View Appointment</a>
+          <a
+            [routerLink]="['/clinical/appointments', o.sourceAppointmentId]"
+            class="accent-link text-sm font-medium"
+            >View Appointment</a
+          >
         </div>
-        }
-        @if (o.sourceAdmissionId) {
+        } @if (o.sourceAdmissionId) {
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Source Admission</div>
-          <a [routerLink]="['/admissions', o.sourceAdmissionId]" class="text-sky-600 hover:text-sky-800 text-sm font-medium">View Admission</a>
+          <a
+            [routerLink]="['/admissions', o.sourceAdmissionId]"
+            class="accent-link text-sm font-medium"
+            >View Admission</a
+          >
         </div>
-        }
-        @if (o.notes) {
+        } @if (o.notes) {
         <div class="surface-card p-3 sm:col-span-3 lg:col-span-4">
           <div class="text-xs text-slate-500 mb-1">Notes</div>
           <div class="font-medium text-slate-900">{{ o.notes }}</div>
@@ -62,9 +99,19 @@
       </div>
     </div>
 
-    <div class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4">
-      <h3 class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2">Line Items ({{ o.items.length }})</h3>
-      <p-table [value]="o.items" dataKey="id" styleClass="p-datatable-sm p-datatable-gridlines">
+    <div
+      class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4"
+    >
+      <h3
+        class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2"
+      >
+        Line Items ({{ o.items.length }})
+      </h3>
+      <p-table
+        [value]="o.items"
+        dataKey="id"
+        styleClass="p-datatable-sm p-datatable-gridlines"
+      >
         <ng-template pTemplate="header">
           <tr>
             <th class="table-header-cell">Item Type</th>
@@ -77,20 +124,52 @@
         </ng-template>
         <ng-template pTemplate="body" let-item>
           <tr [class]="'status-rail-' + itemStatusSeverity(item.status)">
-            <td><p-tag [value]="item.itemType" [severity]="itemTypeSeverity(item.itemType)" [rounded]="true"></p-tag></td>
+            <td>
+              <p-tag
+                [value]="item.itemType"
+                [severity]="itemTypeSeverity(item.itemType)"
+                [rounded]="true"
+              ></p-tag>
+            </td>
             <td class="font-medium">{{ item.itemDescription }}</td>
-            <td><p-tag [value]="item.priority" [severity]="prioritySeverity(item.priority)" [rounded]="true"></p-tag></td>
-            <td><p-tag [value]="item.status" [severity]="itemStatusSeverity(item.status)" [rounded]="true"></p-tag></td>
+            <td>
+              <p-tag
+                [value]="item.priority"
+                [severity]="prioritySeverity(item.priority)"
+                [rounded]="true"
+              ></p-tag>
+            </td>
+            <td>
+              <p-tag
+                [value]="item.status"
+                [severity]="itemStatusSeverity(item.status)"
+                [rounded]="true"
+              ></p-tag>
+            </td>
             <td class="text-slate-500">{{ item.cancelReason || '—' }}</td>
             <td class="text-right">
               <div class="flex justify-end gap-1">
-                @if (item.status === 'Pending' && item.itemType === 'Lab' && auth.hasPermission('lab.requisition.create')) {
-                <p-button label="Create Lab Requisition" severity="info" [text]="true" size="small" (onClick)="openLabRequisitionModal(item)"></p-button>
-                }
-                @if (item.status === 'Pending' && item.itemType === 'Radiology' && auth.hasPermission('radiology.requisition.create')) {
-                <p-button label="Create Radiology Requisition" severity="info" [text]="true" size="small" (onClick)="openRadiologyRequisitionModal(item)"></p-button>
-                }
-                @if (item.status === 'Pending' && auth.hasPermission('order.manage')) {
+                @if (item.status === 'Pending' && item.itemType === 'Lab' &&
+                auth.hasPermission('lab.requisition.create')) {
+                <p-button
+                  label="Create Lab Requisition"
+                  severity="info"
+                  [text]="true"
+                  size="small"
+                  (onClick)="openLabRequisitionModal(item)"
+                ></p-button>
+                } @if (item.status === 'Pending' && item.itemType ===
+                'Radiology' &&
+                auth.hasPermission('radiology.requisition.create')) {
+                <p-button
+                  label="Create Radiology Requisition"
+                  severity="info"
+                  [text]="true"
+                  size="small"
+                  (onClick)="openRadiologyRequisitionModal(item)"
+                ></p-button>
+                } @if (item.status === 'Pending' &&
+                auth.hasPermission('order.manage')) {
                 <p-button
                   label="Complete"
                   severity="success"
@@ -114,7 +193,9 @@
         </ng-template>
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="6" class="text-center p-6 text-slate-500">No line items on this order.</td>
+            <td colspan="6" class="text-center p-6 text-slate-500">
+              No line items on this order.
+            </td>
           </tr>
         </ng-template>
       </p-table>
@@ -124,9 +205,17 @@
 </div>
 
 <!-- Cancel Order Item Modal -->
-<p-dialog header="Cancel Order Item" [(visible)]="showCancelModal" [modal]="true" [style]="{ width: '450px' }" styleClass="surface-modal">
+<p-dialog
+  header="Cancel Order Item"
+  [(visible)]="showCancelModal"
+  [modal]="true"
+  [style]="{ width: '450px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-2 py-2">
-    <label for="orderCancelReason" class="text-sm font-medium text-slate-700">Cancellation Reason</label>
+    <label for="orderCancelReason" class="text-sm font-medium text-slate-700"
+      >Cancellation Reason</label
+    >
     <textarea
       pTextarea
       id="orderCancelReason"
@@ -137,7 +226,12 @@
     ></textarea>
   </div>
   <ng-template pTemplate="footer">
-    <p-button label="Back" severity="secondary" [text]="true" (onClick)="showCancelModal.set(false)"></p-button>
+    <p-button
+      label="Back"
+      severity="secondary"
+      [text]="true"
+      (onClick)="showCancelModal.set(false)"
+    ></p-button>
     <p-button
       label="Confirm Cancel"
       severity="danger"
@@ -149,10 +243,18 @@
 </p-dialog>
 
 <!-- Create Lab Requisition Modal -->
-<p-dialog header="Create Lab Requisition" [(visible)]="showLabRequisitionModal" [modal]="true" [style]="{ width: '480px' }" styleClass="surface-modal">
+<p-dialog
+  header="Create Lab Requisition"
+  [(visible)]="showLabRequisitionModal"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     <div class="flex flex-col gap-2">
-      <label for="labReqCategory" class="text-sm font-medium text-slate-700">Category</label>
+      <label for="labReqCategory" class="text-sm font-medium text-slate-700"
+        >Category</label
+      >
       <p-select
         inputId="labReqCategory"
         [options]="labCategories()"
@@ -166,7 +268,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="labReqTest" class="text-sm font-medium text-slate-700">Test</label>
+      <label for="labReqTest" class="text-sm font-medium text-slate-700"
+        >Test</label
+      >
       <p-select
         inputId="labReqTest"
         [options]="labTests()"
@@ -182,13 +286,26 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="labReqSpecimen" class="text-sm font-medium text-slate-700">Specimen Type</label>
-      <input id="labReqSpecimen" pInputText [ngModel]="labSpecimenType()" (ngModelChange)="labSpecimenType.set($event)" class="w-full" />
+      <label for="labReqSpecimen" class="text-sm font-medium text-slate-700"
+        >Specimen Type</label
+      >
+      <input
+        id="labReqSpecimen"
+        pInputText
+        [ngModel]="labSpecimenType()"
+        (ngModelChange)="labSpecimenType.set($event)"
+        class="w-full"
+      />
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showLabRequisitionModal.set(false)"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showLabRequisitionModal.set(false)"
+      ></p-button>
       <p-button
         label="Create"
         [loading]="labRequisitionSaving()"
@@ -200,10 +317,18 @@
 </p-dialog>
 
 <!-- Create Radiology Requisition Modal -->
-<p-dialog header="Create Radiology Requisition" [(visible)]="showRadiologyRequisitionModal" [modal]="true" [style]="{ width: '480px' }" styleClass="surface-modal">
+<p-dialog
+  header="Create Radiology Requisition"
+  [(visible)]="showRadiologyRequisitionModal"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     <div class="flex flex-col gap-2">
-      <label for="radReqImagingType" class="text-sm font-medium text-slate-700">Imaging Type</label>
+      <label for="radReqImagingType" class="text-sm font-medium text-slate-700"
+        >Imaging Type</label
+      >
       <p-select
         inputId="radReqImagingType"
         [options]="radiologyImagingTypes()"
@@ -217,7 +342,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="radReqImagingItem" class="text-sm font-medium text-slate-700">Imaging Item</label>
+      <label for="radReqImagingItem" class="text-sm font-medium text-slate-700"
+        >Imaging Item</label
+      >
       <p-select
         inputId="radReqImagingItem"
         [options]="radiologyImagingItems()"
@@ -235,7 +362,12 @@
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showRadiologyRequisitionModal.set(false)"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showRadiologyRequisitionModal.set(false)"
+      ></p-button>
       <p-button
         label="Create"
         [loading]="radiologyRequisitionSaving()"

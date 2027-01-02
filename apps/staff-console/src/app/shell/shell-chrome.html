@@ -1,3 +1,9 @@
+<a
+  href="#main-content"
+  class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-primary-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+>
+  Skip to main content
+</a>
 <div class="flex min-h-screen relative overflow-hidden">
   <!-- Global toast surface for every routed page (MessageService provided in app.config). -->
   <p-toast position="top-right"></p-toast>
@@ -20,29 +26,55 @@
 
   <!-- Sidebar -->
   <aside
-    class="flex w-64 shrink-0 flex-col bg-white border-r border-slate-200 shadow-sm px-4 py-6 text-slate-800 fixed inset-y-0 left-0 z-40 h-screen overflow-y-auto transform transition-transform duration-200 ease-in-out lg:sticky lg:top-0 lg:z-20 lg:translate-x-0"
+    id="app-sidebar"
+    class="flex w-64 shrink-0 flex-col bg-white border-r border-slate-200 shadow-sm text-slate-800 fixed inset-y-0 left-0 z-40 h-screen overflow-hidden transform transition-transform duration-200 ease-in-out lg:sticky lg:top-0 lg:z-20 lg:translate-x-0"
     [class.translate-x-0]="sidebarOpen()"
     [class.-translate-x-full]="!sidebarOpen()"
   >
-    <div class="mb-7 flex items-center gap-2.5 px-3">
-      @if (branding.logoUrl(); as logo) {
-      <img [src]="logo" alt="" class="h-8 w-8 rounded-lg object-contain shadow-sm" />
-      } @else {
-      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-white shadow-sm" aria-hidden="true">
-        <i class="pi pi-plus text-sm font-bold" aria-hidden="true"></i>
-      </span>
-      }
-      <span class="brand-mark text-slate-900">{{ branding.displayName() ?? 'Vaidya' }}</span>
+    <div class="flex shrink-0 items-start justify-between gap-2 px-7 pb-4 pt-6">
+      <div class="flex min-w-0 items-center gap-2.5">
+        @if (branding.logoUrl(); as logo) {
+        <img
+          [src]="logo"
+          alt=""
+          class="h-8 w-8 shrink-0 rounded-lg object-contain shadow-sm"
+        />
+        } @else {
+        <span
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-600 text-white shadow-sm"
+          aria-hidden="true"
+        >
+          <i class="pi pi-plus text-sm font-bold" aria-hidden="true"></i>
+        </span>
+        }
+        <span class="brand-mark min-w-0 text-slate-900 leading-tight"
+          >{{ branding.displayName() ?? 'Vaidya' }}</span
+        >
+      </div>
+      <button
+        type="button"
+        class="lg:hidden -mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+        (click)="closeSidebar()"
+        aria-label="Close navigation"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
     </div>
     <!-- Event delegation, not an interactive element: catches a bubbled click from a projected nav
          link (already independently focusable/keyboard-operable) to auto-close the mobile
          drawer after navigating. Adding tabindex/keydown to the <nav> landmark itself would be
          wrong a11y — it isn't meant to be perceived as its own interactive control. -->
-    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
-    <nav class="flex flex-col gap-1" (click)="closeSidebar()">
-      <ng-content select="[shellNav]"></ng-content>
-    </nav>
-    <div class="mt-auto pt-4 border-t border-slate-200">
+    <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+      <nav
+        class="flex flex-col gap-1"
+        aria-label="Primary navigation"
+        (click)="closeSidebar()"
+      >
+        <ng-content select="[shellNav]"></ng-content>
+      </nav>
+    </div>
+    <div class="shrink-0 border-t border-slate-200 px-4 py-4">
       <button (click)="logout()" class="nav-item w-full">
         <i class="pi pi-sign-out text-base" aria-hidden="true"></i>
         Logout
@@ -53,17 +85,23 @@
   <!-- Main Content Area -->
   <div class="flex-1 flex flex-col relative z-10 min-w-0">
     <!-- Top Navigation Bar -->
-    <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-20">
+    <header
+      class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-20"
+    >
       <!-- Left: Page Title -->
       <div class="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
         <button
-          class="lg:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100 transition-colors shrink-0"
+          class="lg:hidden -ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-slate-100"
           (click)="toggleSidebar()"
           aria-label="Toggle navigation"
+          aria-controls="app-sidebar"
+          [attr.aria-expanded]="sidebarOpen()"
         >
           <i class="pi pi-bars text-slate-600 text-lg" aria-hidden="true"></i>
         </button>
-        <span class="text-sm font-semibold text-slate-700 truncate">{{ pageTitle() }}</span>
+        <span class="text-sm font-semibold text-slate-700 truncate"
+          >{{ pageTitle() }}</span
+        >
       </div>
 
       <!-- Right: Actions & User Menu -->
@@ -71,126 +109,163 @@
         @if (auth.hasPermission('patients.read') && !auth.isPlatformAdmin()) {
         <button
           type="button"
-          class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 transition-colors text-sm"
+          class="flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-2 text-sm text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 sm:px-3"
           (click)="globalSearch.toggle()"
           aria-label="Search patients"
+          aria-keyshortcuts="Control+K Meta+K"
         >
           <i class="pi pi-search text-sm" aria-hidden="true"></i>
-          <span>Search patients…</span>
-          <span class="text-xs border border-slate-200 rounded px-1 py-0.5 ml-2">Ctrl K</span>
+          <span class="hidden sm:inline">Search patients…</span>
+          <kbd
+            class="ml-2 hidden rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-sans text-[11px] font-medium text-slate-500 md:inline-block"
+            >Ctrl K</kbd
+          >
         </button>
         }
         <!-- Notifications -->
         <div class="relative" #notificationsMenu>
           <button
-            class="relative p-2 rounded-full hover:bg-slate-100 transition-colors"
+            class="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-slate-100"
             (click)="toggleNotifications()"
             aria-haspopup="true"
             [attr.aria-expanded]="notificationsOpen()"
-            aria-label="Notifications"
+            aria-controls="notifications-panel"
+            [attr.aria-label]="unreadCount() > 0 ? 'Notifications, ' + unreadCount() + ' unread' : 'Notifications'"
           >
             <i class="pi pi-bell text-slate-600" aria-hidden="true"></i>
             @if (unreadCount() > 0) {
-              <span class="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-semibold">
-                {{ unreadCount() }}
-              </span>
+            <span
+              class="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-none text-white"
+            >
+              {{ unreadCount() > 9 ? '9+' : unreadCount() }}
+            </span>
             }
           </button>
-          
+
           @if (notificationsOpen()) {
-            <div class="absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-80 surface-panel rounded-xl shadow-lg border border-slate-200 py-2 z-50">
-              <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-                <p class="text-sm font-semibold text-slate-800">Notifications</p>
-                @if (unreadCount() > 0) {
-                  <button 
-                    (click)="markAllAsRead()"
-                    class="text-xs text-blue-600 hover:text-blue-700 hover:underline"
-                  >
-                    Mark all as read
-                  </button>
-                }
-              </div>
-              <div class="max-h-96 overflow-y-auto">
-                @if (recentNotifications().length === 0) {
-                  <p class="px-4 py-6 text-sm text-slate-500 text-center">No notifications</p>
-                } @else {
-                  @for (notification of recentNotifications(); track notification.id) {
-                    <a
-                      [routerLink]="notification.link || null"
-                      class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition-colors border-b border-slate-100 last:border-0"
-                    >
-                      <i class="pi {{ notificationIconClass(notification.type) }} text-base mt-0.5 shrink-0" aria-hidden="true"></i>
-                      <div class="flex-1 min-w-0">
-                        <p class="text-sm font-medium text-slate-800 truncate">{{ notification.title }}</p>
-                        <p class="text-xs text-slate-500 line-clamp-2 mt-0.5">{{ notification.message }}</p>
-                        <p class="text-xs text-slate-400 mt-1">{{ notification.createdAt | date:'short' }}</p>
-                      </div>
-                      @if (!notification.isRead) {
-                        <span class="w-2 h-2 bg-blue-500 rounded-full shrink-0 mt-1" aria-hidden="true"></span>
-                        <span class="sr-only">Unread</span>
-                      }
-                    </a>
-                  }
-                }
-              </div>
-              <a
-                routerLink="/notifications"
-                (click)="notificationsOpen.set(false)"
-                class="block px-4 py-2.5 text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline text-center border-t border-slate-100"
-              >
-                View all notifications
-              </a>
+          <div
+            id="notifications-panel"
+            class="surface-panel absolute right-0 z-50 mt-2 w-[calc(100vw-2rem)] max-w-80 rounded-xl border border-slate-200 py-2 shadow-lg max-sm:fixed max-sm:inset-x-4 max-sm:top-[4.5rem] max-sm:mt-0 max-sm:w-auto max-sm:max-w-none"
+          >
+            <div
+              class="px-4 py-3 border-b border-slate-200 flex items-center justify-between"
+            >
+              <p class="text-sm font-semibold text-slate-800">Notifications</p>
+              @if (unreadCount() > 0) {
+              <button (click)="markAllAsRead()" class="accent-link text-xs">
+                Mark all as read
+              </button>
+              }
             </div>
+            <div class="max-h-96 overflow-y-auto">
+              @if (recentNotifications().length === 0) {
+              <p class="px-4 py-6 text-sm text-slate-500 text-center">
+                No notifications
+              </p>
+              } @else { @for (notification of recentNotifications(); track
+              notification.id) {
+              <a
+                [routerLink]="notification.link || null"
+                class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition-colors border-b border-slate-100 last:border-0"
+              >
+                <i
+                  class="pi {{ notificationIconClass(notification.type) }} text-base mt-0.5 shrink-0"
+                  aria-hidden="true"
+                ></i>
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-medium text-slate-800 truncate">
+                    {{ notification.title }}
+                  </p>
+                  <p class="text-xs text-slate-500 line-clamp-2 mt-0.5">
+                    {{ notification.message }}
+                  </p>
+                  <p class="text-xs text-slate-400 mt-1">
+                    {{ notification.createdAt | date:'short' }}
+                  </p>
+                </div>
+                @if (!notification.isRead) {
+                <span
+                  class="w-2 h-2 bg-primary-500 rounded-full shrink-0 mt-1"
+                  aria-hidden="true"
+                ></span>
+                <span class="sr-only">Unread</span>
+                }
+              </a>
+              } }
+            </div>
+            <a
+              routerLink="/notifications"
+              (click)="notificationsOpen.set(false)"
+              class="accent-link block border-t border-slate-100 px-4 py-2.5 text-center text-xs"
+            >
+              View all notifications
+            </a>
+          </div>
           }
         </div>
-        
+
         <!-- User Profile Dropdown -->
         <div class="relative" #userMenuContainer>
           <button
-            class="flex items-center gap-2 p-2 rounded-full hover:bg-slate-100 transition-colors"
+            class="flex min-h-10 items-center gap-2 rounded-full p-1.5 transition-colors hover:bg-slate-100"
             (click)="toggleUserMenu()"
             aria-haspopup="true"
             [attr.aria-expanded]="userMenuOpen()"
+            aria-controls="user-menu-panel"
             aria-label="User menu"
           >
-            <div class="w-8 h-8 rounded-full accent-bg flex items-center justify-center text-white font-semibold text-sm">
+            <div
+              class="w-8 h-8 rounded-full accent-bg flex items-center justify-center text-white font-semibold text-sm"
+            >
               {{ userInitials() }}
             </div>
-            <i class="pi pi-chevron-down text-xs text-slate-500" aria-hidden="true"></i>
+            <i
+              class="pi pi-chevron-down text-xs text-slate-500"
+              aria-hidden="true"
+            ></i>
           </button>
-          
+
           @if (userMenuOpen()) {
-            <div class="absolute right-0 mt-2 w-56 surface-panel rounded-xl shadow-lg border border-slate-200 py-2 z-50">
-              <div class="px-4 py-3 border-b border-slate-200">
-                <p class="text-sm font-semibold text-slate-800">{{ displayName() || 'Signed in' }}</p>
-                <p class="text-xs text-slate-500">
-                  @if (roleLabel()) { {{ roleLabel() }} · }
-                  {{ currentUser()?.hospitalId || '—' }}
-                </p>
-              </div>
-              <button
-                (click)="openPasswordModal()"
-                class="flex items-center gap-3 px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 w-full transition-colors"
-              >
-                <i class="pi pi-key text-sm" aria-hidden="true"></i>
-                Change Password
-              </button>
-              <div class="border-t border-slate-200 my-2"></div>
-              <button
-                (click)="logout()"
-                class="flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50 w-full transition-colors"
-              >
-                <i class="pi pi-sign-out text-sm" aria-hidden="true"></i>
-                Logout
-              </button>
+          <div
+            id="user-menu-panel"
+            class="surface-panel absolute right-0 z-50 mt-2 w-56 rounded-xl border border-slate-200 py-2 shadow-lg"
+          >
+            <div class="px-4 py-3 border-b border-slate-200">
+              <p class="text-sm font-semibold text-slate-800">
+                {{ displayName() || 'Signed in' }}
+              </p>
+              <p class="text-xs text-slate-500">
+                @if (roleLabel()) { {{ roleLabel() }} · } {{
+                currentUser()?.hospitalId || '—' }}
+              </p>
             </div>
+            <button
+              (click)="openPasswordModal()"
+              class="flex items-center gap-3 px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 w-full transition-colors"
+            >
+              <i class="pi pi-key text-sm" aria-hidden="true"></i>
+              Change Password
+            </button>
+            <div class="border-t border-slate-200 my-2"></div>
+            <button
+              (click)="logout()"
+              class="flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50 w-full transition-colors"
+            >
+              <i class="pi pi-sign-out text-sm" aria-hidden="true"></i>
+              Logout
+            </button>
+          </div>
           }
         </div>
       </div>
     </header>
-    
+
     <!-- Main Content -->
-    <main class="flex-1 p-4 sm:p-6 overflow-y-auto overflow-x-hidden">
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="flex-1 overflow-y-auto overflow-x-hidden p-4 focus:outline-none sm:p-6"
+    >
       <router-outlet></router-outlet>
     </main>
   </div>

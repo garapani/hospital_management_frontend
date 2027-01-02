@@ -1,163 +1,239 @@
 <div class="h-full flex flex-col gap-6">
   <div class="flex items-center gap-4">
-    <p-button icon="pi pi-arrow-left" [text]="true" severity="secondary" ariaLabel="Back to admissions" (onClick)="goBack()"></p-button>
+    <p-button
+      icon="pi pi-arrow-left"
+      [text]="true"
+      severity="secondary"
+      ariaLabel="Back to admissions"
+      (onClick)="goBack()"
+    ></p-button>
     <div>
       <h1 class="page-title flex items-center gap-3">
-        @if (admission(); as a) {
-        Admission
-        <p-tag [value]="a.status" [severity]="statusSeverity(a.status)" [rounded]="true"></p-tag>
-        } @else {
-        Loading Admission...
-        }
+        @if (admission(); as a) { Admission
+        <p-tag
+          [value]="a.status"
+          [severity]="statusSeverity(a.status)"
+          [rounded]="true"
+        ></p-tag>
+        } @else { Loading Admission... }
       </h1>
       @if (admission(); as a) {
-      <p class="text-sm text-slate-500 mt-1">Admitted {{ a.admissionDate | date: 'short' }}</p>
+      <p class="text-sm text-slate-500 mt-1">
+        Admitted {{ a.admissionDate | date: 'short' }}
+      </p>
       }
     </div>
   </div>
 
   @if (loading()) {
   <div class="flex-1 flex items-center justify-center">
-    <i class="pi pi-spin pi-spinner text-4xl text-sky-600"></i>
+    <i class="pi pi-spin pi-spinner text-4xl text-primary-600"></i>
   </div>
   } @else if (notFound()) {
   <div class="flex-1 flex items-center justify-center">
     <div class="text-center">
       <p class="text-slate-600 font-medium">Admission not found.</p>
-      <p-button label="Back to Admissions" [text]="true" (onClick)="goBack()"></p-button>
+      <p-button
+        label="Back to Admissions"
+        [text]="true"
+        (onClick)="goBack()"
+      ></p-button>
     </div>
   </div>
   } @else if (admission(); as a) {
   <div class="flex flex-col gap-6">
-    <div class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4">
-      <h3 class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2">Details</h3>
+    <div
+      class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4"
+    >
+      <h3
+        class="font-bold text-slate-800 text-lg border-b border-slate-200 pb-2"
+      >
+        Details
+      </h3>
       <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div class="surface-card p-3 sm:col-span-3 lg:col-span-2">
           <div class="text-xs text-slate-500 mb-1">Patient Record</div>
           <div class="flex items-center gap-3 flex-wrap">
             @if (a.patientId) {
-            <a [routerLink]="['/clinical/patients', a.patientId]" class="text-sky-600 hover:text-sky-800 text-sm font-medium">View Patient</a>
+            <a
+              [routerLink]="['/clinical/patients', a.patientId]"
+              class="accent-link text-sm font-medium"
+              >View Patient</a
+            >
             } @else {
             <span class="text-slate-400 text-sm">Not linked</span>
-            }
-            @if (auth.hasPermission('nursing.read')) {
+            } @if (auth.hasPermission('nursing.read')) {
             <a
               [routerLink]="['/clinical/nursing']"
               [queryParams]="{ admissionId: a.id }"
-              class="text-sky-600 hover:text-sky-800 text-sm font-medium"
-            >Nursing Tasks / MAR</a>
+              class="accent-link text-sm font-medium"
+              >Nursing Tasks / MAR</a
+            >
             }
           </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Patient</div>
-          <div class="font-medium text-slate-900"><hms-entity-name type="patient" [id]="a.patientId"></hms-entity-name></div>
+          <div class="font-medium text-slate-900">
+            <hms-entity-name
+              type="patient"
+              [id]="a.patientId"
+            ></hms-entity-name>
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Admission Source</div>
-          <p-tag [value]="a.admissionSource" [severity]="sourceSeverity(a.admissionSource)" [rounded]="true"></p-tag>
+          <p-tag
+            [value]="a.admissionSource"
+            [severity]="sourceSeverity(a.admissionSource)"
+            [rounded]="true"
+          ></p-tag>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Admitting Doctor</div>
-          <div class="font-medium text-slate-900"><hms-entity-name type="doctor" [id]="a.admittingDoctorId"></hms-entity-name></div>
+          <div class="font-medium text-slate-900">
+            <hms-entity-name
+              type="doctor"
+              [id]="a.admittingDoctorId"
+            ></hms-entity-name>
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Ward</div>
-          <div class="font-medium text-slate-900"><hms-entity-name type="ward" [id]="a.wardId"></hms-entity-name></div>
+          <div class="font-medium text-slate-900">
+            <hms-entity-name type="ward" [id]="a.wardId"></hms-entity-name>
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Bed</div>
-          <div class="font-medium text-slate-900"><hms-entity-name type="bed" [id]="a.bedId"></hms-entity-name></div>
+          <div class="font-medium text-slate-900">
+            <hms-entity-name type="bed" [id]="a.bedId"></hms-entity-name>
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Admission Date</div>
-          <div class="font-medium text-slate-900">{{ a.admissionDate | date: 'short' }}</div>
+          <div class="font-medium text-slate-900">
+            {{ a.admissionDate | date: 'short' }}
+          </div>
         </div>
         @if (a.status === 'Discharged') {
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Discharge Date</div>
-          <div class="font-medium text-slate-900">{{ a.dischargeDate | date: 'short' }}</div>
+          <div class="font-medium text-slate-900">
+            {{ a.dischargeDate | date: 'short' }}
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Discharge Type</div>
-          <div class="font-medium text-slate-900">{{ a.dischargeType || 'N/A' }}</div>
+          <div class="font-medium text-slate-900">
+            {{ a.dischargeType || 'N/A' }}
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Discharge Condition</div>
-          <div class="font-medium text-slate-900">{{ a.dischargeCondition || 'N/A' }}</div>
+          <div class="font-medium text-slate-900">
+            {{ a.dischargeCondition || 'N/A' }}
+          </div>
         </div>
         }
       </div>
 
-      @if (auth.hasPermission('admission.manage') && a.status !== 'Discharged') {
+      @if (auth.hasPermission('admission.manage') && a.status !== 'Discharged')
+      {
       <div class="flex gap-2 mt-2">
-        <p-button label="Transfer Bed" icon="pi pi-arrow-right-arrow-left" severity="secondary" (onClick)="openTransferModal()"></p-button>
-        <p-button label="Discharge" icon="pi pi-sign-out" severity="danger" [text]="true" (onClick)="openDischargeModal()"></p-button>
+        <p-button
+          label="Transfer Bed"
+          icon="pi pi-arrow-right-arrow-left"
+          severity="secondary"
+          (onClick)="openTransferModal()"
+        ></p-button>
+        <p-button
+          label="Discharge"
+          icon="pi pi-sign-out"
+          severity="danger"
+          [text]="true"
+          (onClick)="openDischargeModal()"
+        ></p-button>
       </div>
       }
     </div>
 
-    <div class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+    <div
+      class="surface-panel p-6 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-4"
+    >
+      <div
+        class="flex items-center justify-between border-b border-slate-200 pb-2"
+      >
         <h3 class="font-bold text-slate-800 text-lg">Discharge Summary</h3>
         @if (summary(); as s) {
-        <p-tag [value]="s.reviewedBy ? 'Reviewed' : 'Pending Review'" [severity]="reviewSeverity(s)" [rounded]="true"></p-tag>
+        <p-tag
+          [value]="s.reviewedBy ? 'Reviewed' : 'Pending Review'"
+          [severity]="reviewSeverity(s)"
+          [rounded]="true"
+        ></p-tag>
         }
       </div>
 
       @if (summaryLoading()) {
       <div class="flex items-center justify-center py-8">
-        <i class="pi pi-spin pi-spinner text-2xl text-sky-600"></i>
+        <i class="pi pi-spin pi-spinner text-2xl text-primary-600"></i>
       </div>
       } @else if (summary(); as s) {
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="surface-card p-3 col-span-1 sm:col-span-2 lg:col-span-4">
           <div class="text-xs text-slate-500 mb-1">Primary Diagnosis</div>
-          <div class="font-medium text-slate-900">{{ s.primaryDiagnosis || 'N/A' }}</div>
+          <div class="font-medium text-slate-900">
+            {{ s.primaryDiagnosis || 'N/A' }}
+          </div>
         </div>
         @if (s.secondaryDiagnoses.length > 0) {
         <div class="surface-card p-3 col-span-1 sm:col-span-2 lg:col-span-4">
           <div class="text-xs text-slate-500 mb-1">Secondary Diagnoses</div>
-          <div class="font-medium text-slate-900">{{ s.secondaryDiagnoses.join(', ') }}</div>
+          <div class="font-medium text-slate-900">
+            {{ s.secondaryDiagnoses.join(', ') }}
+          </div>
         </div>
-        }
-        @if (s.proceduresPerformed.length > 0) {
+        } @if (s.proceduresPerformed.length > 0) {
         <div class="surface-card p-3 col-span-1 sm:col-span-2 lg:col-span-4">
           <div class="text-xs text-slate-500 mb-1">Procedures Performed</div>
-          <div class="font-medium text-slate-900">{{ s.proceduresPerformed.join(', ') }}</div>
+          <div class="font-medium text-slate-900">
+            {{ s.proceduresPerformed.join(', ') }}
+          </div>
         </div>
-        }
-        @if (s.hospitalCourse) {
+        } @if (s.hospitalCourse) {
         <div class="surface-card p-3 col-span-1 sm:col-span-2 lg:col-span-4">
           <div class="text-xs text-slate-500 mb-1">Hospital Course</div>
           <div class="font-medium text-slate-900">{{ s.hospitalCourse }}</div>
         </div>
-        }
-        @if (s.dischargeMedications) {
+        } @if (s.dischargeMedications) {
         <div class="surface-card p-3 col-span-1 sm:col-span-2 lg:col-span-4">
           <div class="text-xs text-slate-500 mb-1">Discharge Medications</div>
-          <div class="font-medium text-slate-900">{{ s.dischargeMedications }}</div>
+          <div class="font-medium text-slate-900">
+            {{ s.dischargeMedications }}
+          </div>
         </div>
-        }
-        @if (s.followUpInstructions) {
+        } @if (s.followUpInstructions) {
         <div class="surface-card p-3 col-span-1 sm:col-span-2 lg:col-span-4">
           <div class="text-xs text-slate-500 mb-1">Follow-up Instructions</div>
-          <div class="font-medium text-slate-900">{{ s.followUpInstructions }}</div>
+          <div class="font-medium text-slate-900">
+            {{ s.followUpInstructions }}
+          </div>
         </div>
-        }
-        @if (s.dietRecommendations) {
+        } @if (s.dietRecommendations) {
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Diet Recommendations</div>
-          <div class="font-medium text-slate-900">{{ s.dietRecommendations }}</div>
+          <div class="font-medium text-slate-900">
+            {{ s.dietRecommendations }}
+          </div>
         </div>
-        }
-        @if (s.followUpAppointmentDate) {
+        } @if (s.followUpAppointmentDate) {
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Follow-up Appointment</div>
-          <div class="font-medium text-slate-900">{{ s.followUpAppointmentDate | date: 'short' }}</div>
+          <div class="font-medium text-slate-900">
+            {{ s.followUpAppointmentDate | date: 'short' }}
+          </div>
         </div>
-        }
-        @if (s.additionalNotes) {
+        } @if (s.additionalNotes) {
         <div class="surface-card p-3 col-span-1 sm:col-span-2 lg:col-span-4">
           <div class="text-xs text-slate-500 mb-1">Additional Notes</div>
           <div class="font-medium text-slate-900">{{ s.additionalNotes }}</div>
@@ -165,34 +241,45 @@
         }
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Prepared By</div>
-          <div class="font-medium text-slate-900 font-mono text-xs">{{ s.preparedBy }}</div>
+          <div class="font-medium text-slate-900 font-mono text-xs">
+            {{ s.preparedBy }}
+          </div>
         </div>
         <div class="surface-card p-3">
           <div class="text-xs text-slate-500 mb-1">Reviewed By</div>
           <div class="font-medium text-slate-900 font-mono text-xs">
-            @if (s.reviewedBy) {
-            {{ s.reviewedBy }} @if (s.reviewedAt) { ({{ s.reviewedAt | date: 'short' }}) }
-            } @else {
-            Not reviewed yet
-            }
+            @if (s.reviewedBy) { {{ s.reviewedBy }} @if (s.reviewedAt) { ({{
+            s.reviewedAt | date: 'short' }}) } } @else { Not reviewed yet }
           </div>
         </div>
       </div>
 
       @if (auth.hasPermission('admission.manage') && !s.reviewedBy) {
       <div class="flex justify-end">
-        <p-button label="Review Summary" icon="pi pi-check" [loading]="reviewing()" (onClick)="reviewSummary()"></p-button>
+        <p-button
+          label="Review Summary"
+          icon="pi pi-check"
+          [loading]="reviewing()"
+          (onClick)="reviewSummary()"
+        ></p-button>
       </div>
-      }
-      } @else if (summaryMissing() && a.status === 'Discharged') {
-      <p class="text-sm text-slate-500">No discharge summary has been prepared for this admission yet.</p>
+      } } @else if (summaryMissing() && a.status === 'Discharged') {
+      <p class="text-sm text-slate-500">
+        No discharge summary has been prepared for this admission yet.
+      </p>
       @if (auth.hasPermission('admission.manage')) {
       <div class="flex justify-end">
-        <p-button label="Create Discharge Summary" icon="pi pi-plus" (onClick)="openSummaryForm()"></p-button>
+        <p-button
+          label="Create Discharge Summary"
+          icon="pi pi-plus"
+          (onClick)="openSummaryForm()"
+        ></p-button>
       </div>
-      }
-      } @else {
-      <p class="text-sm text-slate-500">A discharge summary can be prepared once this patient has been discharged.</p>
+      } } @else {
+      <p class="text-sm text-slate-500">
+        A discharge summary can be prepared once this patient has been
+        discharged.
+      </p>
       }
     </div>
   </div>
@@ -200,10 +287,18 @@
 </div>
 
 <!-- Transfer Bed Modal -->
-<p-dialog header="Transfer Bed" [(visible)]="showTransferModal" [modal]="true" [style]="{ width: '450px' }" styleClass="surface-modal">
+<p-dialog
+  header="Transfer Bed"
+  [(visible)]="showTransferModal"
+  [modal]="true"
+  [style]="{ width: '450px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     <div class="flex flex-col gap-2">
-      <label for="transferWard" class="text-sm font-medium text-slate-700">Destination Ward</label>
+      <label for="transferWard" class="text-sm font-medium text-slate-700"
+        >Destination Ward</label
+      >
       <p-select
         inputId="transferWard"
         [options]="transferWards()"
@@ -218,7 +313,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="toBedId" class="text-sm font-medium text-slate-700">Destination Bed</label>
+      <label for="toBedId" class="text-sm font-medium text-slate-700"
+        >Destination Bed</label
+      >
       <p-select
         inputId="toBedId"
         [options]="transferBeds()"
@@ -232,66 +329,168 @@
         styleClass="w-full"
         [appendTo]="'body'"
       ></p-select>
-      @if (transferWardId() && !transferBedsLoading() && transferBeds().length === 0) {
-      <p class="text-xs text-amber-600">No available beds in this ward right now.</p>
+      @if (transferWardId() && !transferBedsLoading() && transferBeds().length
+      === 0) {
+      <p class="text-xs text-amber-600">
+        No available beds in this ward right now.
+      </p>
       }
     </div>
     <div class="flex flex-col gap-2">
-      <label for="transferReason" class="text-sm font-medium text-slate-700">Reason</label>
-      <textarea id="transferReason" pTextarea [ngModel]="transferReason()" (ngModelChange)="transferReason.set($event)" rows="3" class="w-full"></textarea>
+      <label for="transferReason" class="text-sm font-medium text-slate-700"
+        >Reason</label
+      >
+      <textarea
+        id="transferReason"
+        pTextarea
+        [ngModel]="transferReason()"
+        (ngModelChange)="transferReason.set($event)"
+        rows="3"
+        class="w-full"
+      ></textarea>
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Back" severity="secondary" [text]="true" (onClick)="showTransferModal.set(false)"></p-button>
-      <p-button label="Confirm Transfer" [loading]="transferring()" [disabled]="!toBedId().trim()" (onClick)="confirmTransfer()"></p-button>
+      <p-button
+        label="Back"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showTransferModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Confirm Transfer"
+        [loading]="transferring()"
+        [disabled]="!toBedId().trim()"
+        (onClick)="confirmTransfer()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- Discharge Modal -->
-<p-dialog header="Discharge Patient" [(visible)]="showDischargeModal" [modal]="true" [style]="{ width: '450px' }" styleClass="surface-modal">
+<p-dialog
+  header="Discharge Patient"
+  [(visible)]="showDischargeModal"
+  [modal]="true"
+  [style]="{ width: '450px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     <div class="flex flex-col gap-2">
-      <label for="dischargeType" class="text-sm font-medium text-slate-700">Discharge Type</label>
-      <input id="dischargeType" pInputText [ngModel]="dischargeType()" (ngModelChange)="dischargeType.set($event)" class="w-full" placeholder="e.g. Recovered, Against Medical Advice" />
+      <label for="dischargeType" class="text-sm font-medium text-slate-700"
+        >Discharge Type</label
+      >
+      <input
+        id="dischargeType"
+        pInputText
+        [ngModel]="dischargeType()"
+        (ngModelChange)="dischargeType.set($event)"
+        class="w-full"
+        placeholder="e.g. Recovered, Against Medical Advice"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="dischargeCondition" class="text-sm font-medium text-slate-700">Discharge Condition</label>
-      <input id="dischargeCondition" pInputText [ngModel]="dischargeCondition()" (ngModelChange)="dischargeCondition.set($event)" class="w-full" placeholder="e.g. Stable" />
+      <label for="dischargeCondition" class="text-sm font-medium text-slate-700"
+        >Discharge Condition</label
+      >
+      <input
+        id="dischargeCondition"
+        pInputText
+        [ngModel]="dischargeCondition()"
+        (ngModelChange)="dischargeCondition.set($event)"
+        class="w-full"
+        placeholder="e.g. Stable"
+      />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="dischargeNotes" class="text-sm font-medium text-slate-700">Discharge Summary</label>
-      <textarea id="dischargeNotes" pTextarea [ngModel]="dischargeNotes()" (ngModelChange)="dischargeNotes.set($event)" rows="3" class="w-full"></textarea>
+      <label for="dischargeNotes" class="text-sm font-medium text-slate-700"
+        >Discharge Summary</label
+      >
+      <textarea
+        id="dischargeNotes"
+        pTextarea
+        [ngModel]="dischargeNotes()"
+        (ngModelChange)="dischargeNotes.set($event)"
+        rows="3"
+        class="w-full"
+      ></textarea>
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Back" severity="secondary" [text]="true" (onClick)="showDischargeModal.set(false)"></p-button>
-      <p-button label="Confirm Discharge" severity="danger" [loading]="discharging()" (onClick)="confirmDischarge()"></p-button>
+      <p-button
+        label="Back"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showDischargeModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Confirm Discharge"
+        severity="danger"
+        [loading]="discharging()"
+        (onClick)="confirmDischarge()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- Create Discharge Summary Modal -->
-<p-dialog header="Create Discharge Summary" [(visible)]="showSummaryForm" [modal]="true" [style]="{ width: '550px' }" styleClass="surface-modal">
+<p-dialog
+  header="Create Discharge Summary"
+  [(visible)]="showSummaryForm"
+  [modal]="true"
+  [style]="{ width: '550px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     <div class="flex flex-col gap-2">
-      <label for="summaryDiagnosis" class="text-sm font-medium text-slate-700">Primary Diagnosis</label>
-      <textarea id="summaryDiagnosis" pTextarea [ngModel]="summaryForm().primaryDiagnosis" (ngModelChange)="summaryForm.set({ ...summaryForm(), primaryDiagnosis: $event })" rows="2" class="w-full"></textarea>
+      <label for="summaryDiagnosis" class="text-sm font-medium text-slate-700"
+        >Primary Diagnosis</label
+      >
+      <textarea
+        id="summaryDiagnosis"
+        pTextarea
+        [ngModel]="summaryForm().primaryDiagnosis"
+        (ngModelChange)="summaryForm.set({ ...summaryForm(), primaryDiagnosis: $event })"
+        rows="2"
+        class="w-full"
+      ></textarea>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="summaryCourse" class="text-sm font-medium text-slate-700">Hospital Course</label>
-      <textarea id="summaryCourse" pTextarea [ngModel]="summaryForm().hospitalCourse" (ngModelChange)="summaryForm.set({ ...summaryForm(), hospitalCourse: $event })" rows="3" class="w-full"></textarea>
+      <label for="summaryCourse" class="text-sm font-medium text-slate-700"
+        >Hospital Course</label
+      >
+      <textarea
+        id="summaryCourse"
+        pTextarea
+        [ngModel]="summaryForm().hospitalCourse"
+        (ngModelChange)="summaryForm.set({ ...summaryForm(), hospitalCourse: $event })"
+        rows="3"
+        class="w-full"
+      ></textarea>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="summaryPreparedBy" class="text-sm font-medium text-slate-700">Prepared By</label>
-      <input id="summaryPreparedBy" pInputText [ngModel]="summaryForm().preparedBy" (ngModelChange)="summaryForm.set({ ...summaryForm(), preparedBy: $event })" class="w-full" />
+      <label for="summaryPreparedBy" class="text-sm font-medium text-slate-700"
+        >Prepared By</label
+      >
+      <input
+        id="summaryPreparedBy"
+        pInputText
+        [ngModel]="summaryForm().preparedBy"
+        (ngModelChange)="summaryForm.set({ ...summaryForm(), preparedBy: $event })"
+        class="w-full"
+      />
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showSummaryForm.set(false)"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showSummaryForm.set(false)"
+      ></p-button>
       <p-button
         label="Save Summary"
         [loading]="savingSummary()"

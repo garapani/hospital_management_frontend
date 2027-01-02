@@ -10,7 +10,11 @@ import { providePrimeNG } from 'primeng/config';
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 import { API_BASE_URL, TENANT_ID } from '@org/api-client';
-import { authInterceptor, provideAuthBootstrap, PLATFORM_TENANT_ID } from '@org/auth';
+import {
+  authInterceptor,
+  provideAuthBootstrap,
+  PLATFORM_TENANT_ID,
+} from '@org/auth';
 import { environment } from '../environments/environment';
 import { appRoutes } from './app.routes';
 import { provideBrandingBootstrap } from './branding/provide-branding-bootstrap.js';
@@ -68,12 +72,18 @@ export function resolveTenantId(): string {
   if (typeof window === 'undefined') return environment.tenantId;
 
   const hostname = window.location.hostname;
-  
+
   // Base domains where we should fallback to the environment default if accessed directly without a subdomain
-  const baseDomains = ['vaidya.newgenworks.in', 'viadya.newgenworks.in', 'newgenworks.in', 'localhost'];
-  
+  const baseDomains = [
+    'vaidya.newgenworks.in',
+    'viadya.newgenworks.in',
+    'newgenworks.in',
+    'localhost',
+  ];
+
   // Fallback for raw IP addresses (e.g. 127.0.0.1)
-  const isIpAddress = hostname.split('.').length === 4 && !isNaN(Number(hostname.split('.')[0]));
+  const isIpAddress =
+    hostname.split('.').length === 4 && !isNaN(Number(hostname.split('.')[0]));
   if (isIpAddress || baseDomains.includes(hostname)) {
     return environment.tenantId;
   }
@@ -105,7 +115,6 @@ export function resolveTenantId(): string {
   return subdomain;
 }
 
-
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
@@ -131,9 +140,9 @@ export const appConfig: ApplicationConfig = {
         },
       },
     }),
-    // Global toast service: any routed page can inject MessageService and its toast renders in
-    // the shell's <p-toast> (shell-chrome). Pages that predate this (patient list/detail) keep
-    // their own component-scoped provider + <p-toast>, which shadow the global one for them.
+    // Global toast service: any routed page can inject MessageService and its toast renders once
+    // in the shell's <p-toast> (shell-chrome). Out-of-shell screens (login/change-password) mount
+    // their own host; in-shell screens must not, or every message appears twice.
     MessageService,
     // Global confirm service: any routed page can inject ConfirmationService and call .confirm()
     // — the dialog renders in the shell's <p-confirmDialog>, same pattern as MessageService above.

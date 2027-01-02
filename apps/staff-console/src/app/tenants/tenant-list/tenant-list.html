@@ -1,10 +1,10 @@
 <div class="flex flex-col gap-6">
-  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between surface-panel p-6">
+  <div
+    class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between surface-panel p-6"
+  >
     <div>
       <h1 class="page-title">Tenants</h1>
-      <p class="page-subtitle">
-        Manage hospitals on the platform
-      </p>
+      <p class="page-subtitle">Manage hospitals on the platform</p>
     </div>
     <p-button
       label="Provision Tenant"
@@ -46,7 +46,9 @@
                 class="hover:bg-slate-100 transition-colors"
                 [class]="'status-rail-' + tenantStatusSeverity(tenant.status)"
               >
-                <td class="font-semibold text-slate-700 border-b border-slate-200">
+                <td
+                  class="font-semibold text-slate-700 border-b border-slate-200"
+                >
                   {{ tenant.hospitalName }}
                 </td>
                 <td class="font-mono text-slate-600 border-b border-slate-200">
@@ -72,7 +74,7 @@
                 <td class="border-b border-slate-200">
                   <a
                     [routerLink]="['/platform/tenants', tenant.hospitalId]"
-                    class="text-sm font-semibold accent-text hover:opacity-80"
+                    class="text-sm font-semibold accent-link"
                     >View</a
                   >
                 </td>
@@ -133,10 +135,12 @@
                   class="hover:bg-slate-100 transition-colors"
                   [class]="'status-rail-' + subscriptionStatusSeverity(sub.status)"
                 >
-                  <td class="font-mono text-slate-600 border-b border-slate-200">
+                  <td
+                    class="font-mono text-slate-600 border-b border-slate-200"
+                  >
                     <a
                       [routerLink]="['/platform/tenants', sub.tenantId]"
-                      class="text-sky-600 hover:text-sky-800"
+                      class="accent-link"
                       >{{ sub.tenantId }}</a
                     >
                   </td>
@@ -147,11 +151,16 @@
                       styleClass="rounded-full px-3"
                     />
                   </td>
-                  <td class="capitalize text-slate-700 border-b border-slate-200">
+                  <td
+                    class="capitalize text-slate-700 border-b border-slate-200"
+                  >
                     {{ sub.billingCycle }}
                   </td>
-                  <td class="text-right font-mono text-slate-700 border-b border-slate-200">
-                    {{ sub.pricePerCycle | currency: 'INR' : 'symbol-narrow' : '1.2-2' }}
+                  <td
+                    class="text-right font-mono text-slate-700 border-b border-slate-200"
+                  >
+                    {{ sub.pricePerCycle | currency: 'INR' : 'symbol-narrow' :
+                    '1.2-2' }}
                   </td>
                   <td class="border-b border-slate-200">
                     <p-tag
@@ -170,7 +179,10 @@
               </ng-template>
               <ng-template pTemplate="emptymessage">
                 <tr>
-                  <td colspan="7" class="py-8 text-center text-sm text-slate-500">
+                  <td
+                    colspan="7"
+                    class="py-8 text-center text-sm text-slate-500"
+                  >
                     No subscriptions found.
                   </td>
                 </tr>
@@ -193,31 +205,41 @@
   @if (provisionResult(); as result) {
   <div class="flex flex-col gap-4 py-2">
     <p class="text-sm text-slate-600">
-      <strong>{{ result.hospitalName }}</strong> is live on
-      {{ packageDisplayName(result.packageCode) }}. Roles were enabled automatically.
+      <strong>{{ result.hospitalName }}</strong> is live on {{
+      packageDisplayName(result.packageCode) }}. Roles were enabled
+      automatically.
     </p>
-    <div class="rounded-lg border border-green-200 bg-green-50 p-4 flex flex-col gap-2">
+    <div
+      class="rounded-lg border border-green-200 bg-green-50 p-4 flex flex-col gap-2"
+    >
       <p class="text-xs font-semibold text-green-800 uppercase tracking-wide">
         Initial Hospital Admin — share these credentials
       </p>
       <div class="flex items-center justify-between">
         <span class="text-sm text-slate-600">Username</span>
-        <code class="text-sm font-mono text-slate-900">{{ result.adminCredentials.username }}</code>
+        <code class="text-sm font-mono text-slate-900"
+          >{{ result.adminCredentials.username }}</code
+        >
       </div>
       <div class="flex items-center justify-between">
         <span class="text-sm text-slate-600">Password</span>
-        <code class="text-sm font-mono text-slate-900">{{ result.adminCredentials.password }}</code>
+        <code class="text-sm font-mono text-slate-900"
+          >{{ result.adminCredentials.password }}</code
+        >
       </div>
       <p class="text-xs text-slate-500">
-        The hospital admin uses these to log in and create the rest of their staff. If the
-        password was generated, they'll be asked to change it on first login.
+        The hospital admin uses these to log in and create the rest of their
+        staff. If the password was generated, they'll be asked to change it on
+        first login.
       </p>
     </div>
   </div>
   } @else {
   <div class="flex flex-col gap-4 py-4">
     <div class="flex flex-col gap-2">
-      <label for="hospitalName" class="text-sm font-medium">Hospital Name</label>
+      <label for="hospitalName" class="text-sm font-medium"
+        >Hospital Name</label
+      >
       <input
         pInputText
         id="hospitalName"
@@ -227,7 +249,9 @@
       />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="hospitalId" class="text-sm font-medium">Tenant ID (Code)</label>
+      <label for="hospitalId" class="text-sm font-medium"
+        >Tenant ID (Code)</label
+      >
       <input
         pInputText
         id="hospitalId"
@@ -249,21 +273,28 @@
         [appendTo]="'body'"
       ></p-select>
       <p class="text-xs text-slate-400">
-        Roles are enabled automatically for the selected package (tunable later on the tenant
-        page). Only the selected edition's features are available to this hospital.
+        Roles are enabled automatically for the selected package (tunable later
+        on the tenant page). Only the selected edition's features are available
+        to this hospital.
       </p>
     </div>
 
-    <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 flex flex-col gap-3">
+    <div
+      class="rounded-lg border border-slate-200 bg-slate-50 p-4 flex flex-col gap-3"
+    >
       <div>
-        <p class="text-sm font-medium text-slate-800">Initial Hospital Admin (optional)</p>
+        <p class="text-sm font-medium text-slate-800">
+          Initial Hospital Admin (optional)
+        </p>
         <p class="text-xs text-slate-500">
-          Leave blank to generate a username and password automatically — they'll be shown once,
-          right here, for you to hand over.
+          Leave blank to generate a username and password automatically —
+          they'll be shown once, right here, for you to hand over.
         </p>
       </div>
       <div class="flex flex-col gap-2">
-        <label for="adminUsername" class="text-xs font-medium text-slate-600">Username</label>
+        <label for="adminUsername" class="text-xs font-medium text-slate-600"
+          >Username</label
+        >
         <input
           pInputText
           id="adminUsername"
@@ -274,7 +305,9 @@
         />
       </div>
       <div class="flex flex-col gap-2">
-        <label for="adminEmail" class="text-xs font-medium text-slate-600">Email</label>
+        <label for="adminEmail" class="text-xs font-medium text-slate-600"
+          >Email</label
+        >
         <input
           pInputText
           id="adminEmail"
@@ -285,7 +318,9 @@
         />
       </div>
       <div class="flex flex-col gap-2">
-        <label for="adminPassword" class="text-xs font-medium text-slate-600">Password</label>
+        <label for="adminPassword" class="text-xs font-medium text-slate-600"
+          >Password</label
+        >
         <input
           pInputText
           id="adminPassword"

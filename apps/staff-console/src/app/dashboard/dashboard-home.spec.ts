@@ -3,7 +3,10 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AuthService } from '@org/auth';
 import { DashboardHome } from './dashboard-home.js';
-import { AppointmentsApiService, Appointment } from '../appointments/appointments-api.service.js';
+import {
+  AppointmentsApiService,
+  Appointment,
+} from '../appointments/appointments-api.service.js';
 import { NursingApiService } from '../nursing/nursing-api.service.js';
 import { NursingTask } from '../nursing/nursing.model.js';
 import { PharmacyDispensingApiService } from '../pharmacy/pharmacy-dispensing-api.service.js';
@@ -13,7 +16,10 @@ import { RadiologyApiService } from '../radiology/radiology-api.service.js';
 import { RadiologyRequisition } from '../radiology/radiology.model.js';
 import { InvoicesApiService } from '../billing/invoices-api.service.js';
 import { Invoice } from '../billing/invoice.model.js';
-import { InventoryApiService, LowStockItem } from '../inventory/inventory-api.service.js';
+import {
+  InventoryApiService,
+  LowStockItem,
+} from '../inventory/inventory-api.service.js';
 import { PayrollApiService, Payslip } from '../payroll/payroll-api.service.js';
 import { HelpdeskApiService } from '../helpdesk/helpdesk-api.service.js';
 import { HelpdeskTicket } from '../helpdesk/helpdesk.model.js';
@@ -58,7 +64,9 @@ function fakeTask(overrides: Partial<NursingTask> = {}): NursingTask {
   };
 }
 
-function fakePendingPharmacyItem(overrides: Partial<PendingPharmacyItem> = {}): PendingPharmacyItem {
+function fakePendingPharmacyItem(
+  overrides: Partial<PendingPharmacyItem> = {},
+): PendingPharmacyItem {
   return {
     id: 'item-1',
     orderId: 'order-1',
@@ -76,7 +84,9 @@ function fakePendingPharmacyItem(overrides: Partial<PendingPharmacyItem> = {}): 
   };
 }
 
-function fakeLabRequisition(overrides: Partial<LabRequisition> = {}): LabRequisition {
+function fakeLabRequisition(
+  overrides: Partial<LabRequisition> = {},
+): LabRequisition {
   return {
     id: 'req-1',
     orderItemId: 'orderitem-1',
@@ -96,7 +106,9 @@ function fakeLabRequisition(overrides: Partial<LabRequisition> = {}): LabRequisi
   };
 }
 
-function fakeRadiologyRequisition(overrides: Partial<RadiologyRequisition> = {}): RadiologyRequisition {
+function fakeRadiologyRequisition(
+  overrides: Partial<RadiologyRequisition> = {},
+): RadiologyRequisition {
   return {
     id: 'radreq-1',
     orderItemId: 'orderitem-1',
@@ -171,7 +183,9 @@ function fakePayslip(overrides: Partial<Payslip> = {}): Payslip {
   };
 }
 
-function fakeHelpdeskTicket(overrides: Partial<HelpdeskTicket> = {}): HelpdeskTicket {
+function fakeHelpdeskTicket(
+  overrides: Partial<HelpdeskTicket> = {},
+): HelpdeskTicket {
   return {
     id: 'ticket-1',
     ticketNumber: 'TCK-0001',
@@ -206,35 +220,37 @@ function fakeAuditRecord(overrides: Partial<AuditRecord> = {}): AuditRecord {
 }
 
 describe('DashboardHome', () => {
-  function setup(options: {
-    roles?: string[];
-    permissions?: string[];
-    sub?: string;
-    appointments?: Appointment[];
-    tasks?: NursingTask[];
-    pendingDispenseItems?: PendingPharmacyItem[];
-    pendingRequisitions?: LabRequisition[];
-    pendingScans?: RadiologyRequisition[];
-    unpaidInvoices?: Invoice[];
-    lowStockItems?: LowStockItem[];
-    draftPayslips?: Payslip[];
-    openTickets?: HelpdeskTicket[];
-    recentAuditRecords?: AuditRecord[];
-    staffTotal?: number;
-    todaysAppointmentTotal?: number;
-    openTicketTotal?: number;
-    appointmentsError?: boolean;
-    tasksError?: boolean;
-    dispenseItemsError?: boolean;
-    requisitionsError?: boolean;
-    scansError?: boolean;
-    invoicesError?: boolean;
-    lowStockError?: boolean;
-    payslipsError?: boolean;
-    ticketsError?: boolean;
-    auditRecordsError?: boolean;
-    staffCountError?: boolean;
-  } = {}) {
+  function setup(
+    options: {
+      roles?: string[];
+      permissions?: string[];
+      sub?: string;
+      appointments?: Appointment[];
+      tasks?: NursingTask[];
+      pendingDispenseItems?: PendingPharmacyItem[];
+      pendingRequisitions?: LabRequisition[];
+      pendingScans?: RadiologyRequisition[];
+      unpaidInvoices?: Invoice[];
+      lowStockItems?: LowStockItem[];
+      draftPayslips?: Payslip[];
+      openTickets?: HelpdeskTicket[];
+      recentAuditRecords?: AuditRecord[];
+      staffTotal?: number;
+      todaysAppointmentTotal?: number;
+      openTicketTotal?: number;
+      appointmentsError?: boolean;
+      tasksError?: boolean;
+      dispenseItemsError?: boolean;
+      requisitionsError?: boolean;
+      scansError?: boolean;
+      invoicesError?: boolean;
+      lowStockError?: boolean;
+      payslipsError?: boolean;
+      ticketsError?: boolean;
+      auditRecordsError?: boolean;
+      staffCountError?: boolean;
+    } = {},
+  ) {
     const { roles = [], permissions = [], sub = 'user-1' } = options;
     const appointmentsApi = {
       list: jest.fn().mockReturnValue(
@@ -243,7 +259,9 @@ describe('DashboardHome', () => {
           : of({
               data: options.appointments ?? [],
               meta: {
-                total: options.todaysAppointmentTotal ?? (options.appointments ?? []).length,
+                total:
+                  options.todaysAppointmentTotal ??
+                  (options.appointments ?? []).length,
                 page: 1,
                 limit: 100,
                 totalPages: 1,
@@ -255,7 +273,15 @@ describe('DashboardHome', () => {
       listTasks: jest.fn().mockReturnValue(
         options.tasksError
           ? throwError(() => new Error('boom'))
-          : of({ data: options.tasks ?? [], meta: { total: (options.tasks ?? []).length, page: 1, limit: 100, totalPages: 1 } }),
+          : of({
+              data: options.tasks ?? [],
+              meta: {
+                total: (options.tasks ?? []).length,
+                page: 1,
+                limit: 100,
+                totalPages: 1,
+              },
+            }),
       ),
     } as unknown as NursingApiService;
     const pharmacyApi = {
@@ -264,7 +290,12 @@ describe('DashboardHome', () => {
           ? throwError(() => new Error('boom'))
           : of({
               data: options.pendingDispenseItems ?? [],
-              meta: { total: (options.pendingDispenseItems ?? []).length, page: 1, limit: 100, totalPages: 1 },
+              meta: {
+                total: (options.pendingDispenseItems ?? []).length,
+                page: 1,
+                limit: 100,
+                totalPages: 1,
+              },
             }),
       ),
     } as unknown as PharmacyDispensingApiService;
@@ -274,7 +305,12 @@ describe('DashboardHome', () => {
           ? throwError(() => new Error('boom'))
           : of({
               data: options.pendingRequisitions ?? [],
-              meta: { total: (options.pendingRequisitions ?? []).length, page: 1, limit: 100, totalPages: 1 },
+              meta: {
+                total: (options.pendingRequisitions ?? []).length,
+                page: 1,
+                limit: 100,
+                totalPages: 1,
+              },
             }),
       ),
     } as unknown as LabApiService;
@@ -284,7 +320,12 @@ describe('DashboardHome', () => {
           ? throwError(() => new Error('boom'))
           : of({
               data: options.pendingScans ?? [],
-              meta: { total: (options.pendingScans ?? []).length, page: 1, limit: 100, totalPages: 1 },
+              meta: {
+                total: (options.pendingScans ?? []).length,
+                page: 1,
+                limit: 100,
+                totalPages: 1,
+              },
             }),
       ),
     } as unknown as RadiologyApiService;
@@ -294,14 +335,23 @@ describe('DashboardHome', () => {
           ? throwError(() => new Error('boom'))
           : of({
               data: options.unpaidInvoices ?? [],
-              meta: { total: (options.unpaidInvoices ?? []).length, page: 1, limit: 100, totalPages: 1 },
+              meta: {
+                total: (options.unpaidInvoices ?? []).length,
+                page: 1,
+                limit: 100,
+                totalPages: 1,
+              },
             }),
       ),
     } as unknown as InvoicesApiService;
     const inventoryApi = {
-      listLowStockItems: jest.fn().mockReturnValue(
-        options.lowStockError ? throwError(() => new Error('boom')) : of(options.lowStockItems ?? []),
-      ),
+      listLowStockItems: jest
+        .fn()
+        .mockReturnValue(
+          options.lowStockError
+            ? throwError(() => new Error('boom'))
+            : of(options.lowStockItems ?? []),
+        ),
     } as unknown as InventoryApiService;
     const payrollApi = {
       listPayslips: jest.fn().mockReturnValue(
@@ -309,7 +359,12 @@ describe('DashboardHome', () => {
           ? throwError(() => new Error('boom'))
           : of({
               data: options.draftPayslips ?? [],
-              meta: { total: (options.draftPayslips ?? []).length, page: 1, limit: 100, totalPages: 1 },
+              meta: {
+                total: (options.draftPayslips ?? []).length,
+                page: 1,
+                limit: 100,
+                totalPages: 1,
+              },
             }),
       ),
     } as unknown as PayrollApiService;
@@ -317,26 +372,38 @@ describe('DashboardHome', () => {
       list: jest.fn().mockReturnValue(
         options.ticketsError
           ? throwError(() => new Error('boom'))
-          : of({ data: options.openTickets ?? [], total: options.openTicketTotal ?? (options.openTickets ?? []).length }),
+          : of({
+              data: options.openTickets ?? [],
+              total:
+                options.openTicketTotal ?? (options.openTickets ?? []).length,
+            }),
       ),
     } as unknown as HelpdeskApiService;
     const auditApi = {
-      list: jest.fn().mockReturnValue(
-        options.auditRecordsError ? throwError(() => new Error('boom')) : of(options.recentAuditRecords ?? []),
-      ),
+      list: jest
+        .fn()
+        .mockReturnValue(
+          options.auditRecordsError
+            ? throwError(() => new Error('boom'))
+            : of(options.recentAuditRecords ?? []),
+        ),
     } as unknown as AuditApiService;
     const usersApi = {
-      list: jest.fn().mockReturnValue(
-        options.staffCountError
-          ? throwError(() => new Error('boom'))
-          : of({ items: [], total: options.staffTotal ?? 0 }),
-      ),
+      list: jest
+        .fn()
+        .mockReturnValue(
+          options.staffCountError
+            ? throwError(() => new Error('boom'))
+            : of({ items: [], total: options.staffTotal ?? 0 }),
+        ),
     } as unknown as UsersApiService;
     const auth = {
       currentUser: () => ({ sub, roles }),
       hasPermission: (permission: string) => permissions.includes(permission),
     } as unknown as AuthService;
-    const directoryResolver = { resolve: jest.fn().mockReturnValue(of(null)) } as unknown as DirectoryResolverService;
+    const directoryResolver = {
+      resolve: jest.fn().mockReturnValue(of(null)),
+    } as unknown as DirectoryResolverService;
 
     TestBed.configureTestingModule({
       imports: [DashboardHome],
@@ -427,9 +494,17 @@ describe('DashboardHome', () => {
     await fixture.whenStable();
 
     expect(fixture.componentInstance.isReceptionist()).toBe(true);
-    expect(appointmentsApi.list).toHaveBeenCalledWith(expect.objectContaining({ date: fixture.componentInstance.today, limit: 100 }));
+    expect(appointmentsApi.list).toHaveBeenCalledWith(
+      expect.objectContaining({
+        date: fixture.componentInstance.today,
+        limit: 100,
+      }),
+    );
     expect(fixture.componentInstance.todaysAppointments()).toHaveLength(3);
-    expect(fixture.componentInstance.appointmentStatusCounts()).toEqual({ Scheduled: 2, CheckedIn: 1 });
+    expect(fixture.componentInstance.appointmentStatusCounts()).toEqual({
+      Scheduled: 2,
+      CheckedIn: 1,
+    });
   });
 
   it("filters to the signed-in doctor's own appointments for a Doctor", async () => {
@@ -444,7 +519,11 @@ describe('DashboardHome', () => {
 
     expect(fixture.componentInstance.isDoctor()).toBe(true);
     expect(appointmentsApi.list).toHaveBeenCalledWith(
-      expect.objectContaining({ date: fixture.componentInstance.today, doctorId: 'doctor-42', limit: 100 }),
+      expect.objectContaining({
+        date: fixture.componentInstance.today,
+        doctorId: 'doctor-42',
+        limit: 100,
+      }),
     );
     expect(fixture.componentInstance.myAppointmentsToday()).toHaveLength(1);
   });
@@ -457,17 +536,28 @@ describe('DashboardHome', () => {
       fakeTask({ id: 't4', status: 'Completed' }),
       fakeTask({ id: 't5', status: 'Cancelled' }),
     ];
-    const { fixture, nursingApi } = setup({ roles: ['Nurse'], permissions: ['nursing.read'], tasks });
+    const { fixture, nursingApi } = setup({
+      roles: ['Nurse'],
+      permissions: ['nursing.read'],
+      tasks,
+    });
     fixture.detectChanges();
     await fixture.whenStable();
 
     expect(fixture.componentInstance.isNurse()).toBe(true);
     expect(nursingApi.listTasks).toHaveBeenCalledWith(undefined, 1, 100);
-    expect(fixture.componentInstance.pendingTasks().map((t) => t.id)).toEqual(['t3', 't1', 't2']);
+    expect(fixture.componentInstance.pendingTasks().map((t) => t.id)).toEqual([
+      't3',
+      't1',
+      't2',
+    ]);
   });
 
   it('loads items pending dispensing for a Pharmacist', async () => {
-    const pendingDispenseItems = [fakePendingPharmacyItem({ id: 'item-1' }), fakePendingPharmacyItem({ id: 'item-2' })];
+    const pendingDispenseItems = [
+      fakePendingPharmacyItem({ id: 'item-1' }),
+      fakePendingPharmacyItem({ id: 'item-2' }),
+    ];
     const { fixture, pharmacyApi } = setup({
       roles: ['Pharmacist'],
       permissions: ['pharmacy.read'],
@@ -477,12 +567,18 @@ describe('DashboardHome', () => {
     await fixture.whenStable();
 
     expect(fixture.componentInstance.isPharmacist()).toBe(true);
-    expect(pharmacyApi.listPendingItems).toHaveBeenCalledWith({ status: 'Pending', limit: 100 });
+    expect(pharmacyApi.listPendingItems).toHaveBeenCalledWith({
+      status: 'Pending',
+      limit: 100,
+    });
     expect(fixture.componentInstance.pendingDispenseItems()).toHaveLength(2);
   });
 
   it('loads requisitions pending sample collection for a Lab Technician', async () => {
-    const pendingRequisitions = [fakeLabRequisition({ id: 'req-1' }), fakeLabRequisition({ id: 'req-2' })];
+    const pendingRequisitions = [
+      fakeLabRequisition({ id: 'req-1' }),
+      fakeLabRequisition({ id: 'req-2' }),
+    ];
     const { fixture, labApi } = setup({
       roles: ['Lab Technician'],
       permissions: ['lab.read'],
@@ -492,12 +588,18 @@ describe('DashboardHome', () => {
     await fixture.whenStable();
 
     expect(fixture.componentInstance.isLabTechnician()).toBe(true);
-    expect(labApi.listRequisitions).toHaveBeenCalledWith({ status: 'Pending', limit: 100 });
+    expect(labApi.listRequisitions).toHaveBeenCalledWith({
+      status: 'Pending',
+      limit: 100,
+    });
     expect(fixture.componentInstance.pendingRequisitions()).toHaveLength(2);
   });
 
   it('loads requisitions pending a scan for a Radiology Technician', async () => {
-    const pendingScans = [fakeRadiologyRequisition({ id: 'radreq-1' }), fakeRadiologyRequisition({ id: 'radreq-2' })];
+    const pendingScans = [
+      fakeRadiologyRequisition({ id: 'radreq-1' }),
+      fakeRadiologyRequisition({ id: 'radreq-2' }),
+    ];
     const { fixture, radiologyApi } = setup({
       roles: ['Radiology Technician'],
       permissions: ['radiology.read'],
@@ -507,16 +609,35 @@ describe('DashboardHome', () => {
     await fixture.whenStable();
 
     expect(fixture.componentInstance.isRadiologyTechnician()).toBe(true);
-    expect(radiologyApi.list).toHaveBeenCalledWith({ status: 'Pending', limit: 100 });
+    expect(radiologyApi.list).toHaveBeenCalledWith({
+      status: 'Pending',
+      limit: 100,
+    });
     expect(fixture.componentInstance.pendingScans()).toHaveLength(2);
   });
 
   it('loads unpaid/partially-paid invoices for Billing/Accounts Staff, sorted oldest first, excluding paid/cancelled ones', async () => {
     const invoices = [
-      fakeInvoice({ id: 'inv-1', status: 'Paid', createdAt: '2026-09-01T00:00:00Z' }),
-      fakeInvoice({ id: 'inv-2', status: 'Unpaid', createdAt: '2026-09-01T12:00:00Z' }),
-      fakeInvoice({ id: 'inv-3', status: 'PartiallyPaid', createdAt: '2026-09-01T06:00:00Z' }),
-      fakeInvoice({ id: 'inv-4', status: 'Cancelled', createdAt: '2026-09-01T03:00:00Z' }),
+      fakeInvoice({
+        id: 'inv-1',
+        status: 'Paid',
+        createdAt: '2026-09-01T00:00:00Z',
+      }),
+      fakeInvoice({
+        id: 'inv-2',
+        status: 'Unpaid',
+        createdAt: '2026-09-01T12:00:00Z',
+      }),
+      fakeInvoice({
+        id: 'inv-3',
+        status: 'PartiallyPaid',
+        createdAt: '2026-09-01T06:00:00Z',
+      }),
+      fakeInvoice({
+        id: 'inv-4',
+        status: 'Cancelled',
+        createdAt: '2026-09-01T03:00:00Z',
+      }),
     ];
     const { fixture, invoicesApi } = setup({
       roles: ['Billing/Accounts Staff'],
@@ -528,11 +649,16 @@ describe('DashboardHome', () => {
 
     expect(fixture.componentInstance.isBillingStaff()).toBe(true);
     expect(invoicesApi.list).toHaveBeenCalledWith({ limit: 100 });
-    expect(fixture.componentInstance.unpaidInvoices().map((i) => i.id)).toEqual(['inv-3', 'inv-2']);
+    expect(fixture.componentInstance.unpaidInvoices().map((i) => i.id)).toEqual(
+      ['inv-3', 'inv-2'],
+    );
   });
 
   it('loads low-stock items for an Inventory/Store Manager', async () => {
-    const lowStockItems = [fakeLowStockItem({ itemId: 'item-1' }), fakeLowStockItem({ itemId: 'item-2' })];
+    const lowStockItems = [
+      fakeLowStockItem({ itemId: 'item-1' }),
+      fakeLowStockItem({ itemId: 'item-2' }),
+    ];
     const { fixture, inventoryApi } = setup({
       roles: ['Inventory/Store Manager'],
       permissions: ['inventory.read'],
@@ -547,7 +673,10 @@ describe('DashboardHome', () => {
   });
 
   it('loads draft payslips for an HR/Payroll Admin', async () => {
-    const draftPayslips = [fakePayslip({ id: 'payslip-1' }), fakePayslip({ id: 'payslip-2' })];
+    const draftPayslips = [
+      fakePayslip({ id: 'payslip-1' }),
+      fakePayslip({ id: 'payslip-2' }),
+    ];
     const { fixture, payrollApi } = setup({
       roles: ['HR/Payroll Admin'],
       permissions: ['payroll.read'],
@@ -557,7 +686,11 @@ describe('DashboardHome', () => {
     await fixture.whenStable();
 
     expect(fixture.componentInstance.isHrPayrollAdmin()).toBe(true);
-    expect(payrollApi.listPayslips).toHaveBeenCalledWith({ page: 1, limit: 100, status: 'Draft' });
+    expect(payrollApi.listPayslips).toHaveBeenCalledWith({
+      page: 1,
+      limit: 100,
+      status: 'Draft',
+    });
     expect(fixture.componentInstance.draftPayslips()).toHaveLength(2);
   });
 
@@ -578,11 +711,17 @@ describe('DashboardHome', () => {
 
     expect(fixture.componentInstance.isHelpdeskAgent()).toBe(true);
     expect(helpdeskApi.list).toHaveBeenCalledWith({ limit: 100 });
-    expect(fixture.componentInstance.openTickets().map((t) => t.id)).toEqual(['t1', 't2']);
+    expect(fixture.componentInstance.openTickets().map((t) => t.id)).toEqual([
+      't1',
+      't2',
+    ]);
   });
 
   it('loads recent audit records for an Auditor/Compliance', async () => {
-    const records = [fakeAuditRecord({ id: 'audit-1' }), fakeAuditRecord({ id: 'audit-2' })];
+    const records = [
+      fakeAuditRecord({ id: 'audit-1' }),
+      fakeAuditRecord({ id: 'audit-2' }),
+    ];
     const { fixture, auditApi } = setup({
       roles: ['Auditor/Compliance'],
       permissions: ['audit.read'],
@@ -610,9 +749,17 @@ describe('DashboardHome', () => {
     expect(fixture.componentInstance.isHospitalAdmin()).toBe(true);
     expect(usersApi.list).toHaveBeenCalledWith(1, 0);
     expect(appointmentsApi.list).toHaveBeenCalledWith(
-      expect.objectContaining({ date: fixture.componentInstance.today, page: 1, limit: 1 }),
+      expect.objectContaining({
+        date: fixture.componentInstance.today,
+        page: 1,
+        limit: 1,
+      }),
     );
-    expect(helpdeskApi.list).toHaveBeenCalledWith({ status: 'Open', page: 1, limit: 1 });
+    expect(helpdeskApi.list).toHaveBeenCalledWith({
+      status: 'Open',
+      page: 1,
+      limit: 1,
+    });
     expect(fixture.componentInstance.staffCount()).toBe(42);
     expect(fixture.componentInstance.todaysAppointmentCount()).toBe(7);
     expect(fixture.componentInstance.openTicketCount()).toBe(3);
@@ -637,7 +784,10 @@ describe('DashboardHome', () => {
   });
 
   it('skips a widget load when the role matches but the permission does not', async () => {
-    const { fixture, appointmentsApi } = setup({ roles: ['Doctor'], permissions: [] });
+    const { fixture, appointmentsApi } = setup({
+      roles: ['Doctor'],
+      permissions: [],
+    });
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -712,5 +862,9 @@ describe('DashboardHome', () => {
     expect(fixture.componentInstance.ticketsLoading()).toBe(false);
     expect(fixture.componentInstance.auditRecordsLoading()).toBe(false);
     expect(fixture.componentInstance.snapshotLoading()).toBe(false);
+    expect(fixture.componentInstance.loadError()).toBe(true);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      "Some dashboard data couldn't be loaded",
+    );
   });
 });

@@ -2,16 +2,27 @@
   <div class="flex items-start justify-between">
     <div>
       <h1 class="page-title">Radiology Requisitions</h1>
-      <p class="text-sm text-slate-500 mt-1">Track imaging requisitions through the scan, report, and verification workflow.</p>
+      <p class="text-sm text-slate-500 mt-1">
+        Track imaging requisitions through the scan, report, and verification
+        workflow.
+      </p>
     </div>
     @if (auth.hasPermission('radiology.catalog.manage')) {
-    <a routerLink="/clinical/radiology/catalog" class="text-sm font-medium text-sky-600 hover:text-sky-800">Manage Imaging Catalog</a>
+    <a
+      routerLink="/clinical/radiology/catalog"
+      class="text-sm font-medium accent-link"
+      >Manage Imaging Catalog</a
+    >
     }
   </div>
 
-  <div class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3">
+  <div
+    class="surface-panel rounded-xl shadow-sm border border-slate-200 bg-white p-4 flex flex-wrap items-end gap-3"
+  >
     <div class="flex flex-col gap-2">
-      <label for="filterStatus" class="text-xs font-semibold text-slate-600">Status</label>
+      <label for="filterStatus" class="text-xs font-semibold text-slate-600"
+        >Status</label
+      >
       <p-select
         inputId="filterStatus"
         [options]="statuses"
@@ -23,7 +34,9 @@
       ></p-select>
     </div>
     <div class="flex flex-col gap-2">
-      <label for="filterOrderItem" class="text-xs font-semibold text-slate-600">Order Item ID (Optional)</label>
+      <label for="filterOrderItem" class="text-xs font-semibold text-slate-600"
+        >Order Item ID (Optional)</label
+      >
       <input
         id="filterOrderItem"
         pInputText
@@ -35,7 +48,11 @@
       />
     </div>
     <div class="flex flex-col gap-2">
-      <label for="filterImagingItem" class="text-xs font-semibold text-slate-600">Imaging Item ID (Optional)</label>
+      <label
+        for="filterImagingItem"
+        class="text-xs font-semibold text-slate-600"
+        >Imaging Item ID (Optional)</label
+      >
       <input
         id="filterImagingItem"
         pInputText
@@ -46,13 +63,26 @@
         class="w-56"
       />
     </div>
-    <p-button label="Search" size="small" severity="secondary" (onClick)="applyFilters()"></p-button>
+    <p-button
+      label="Search"
+      size="small"
+      severity="secondary"
+      (onClick)="applyFilters()"
+    ></p-button>
     @if (orderItemIdFilter() || imagingItemIdFilter() || statusFilter()) {
-    <p-button label="Reset" size="small" [text]="true" severity="secondary" (onClick)="resetFilters()"></p-button>
+    <p-button
+      label="Reset"
+      size="small"
+      [text]="true"
+      severity="secondary"
+      (onClick)="resetFilters()"
+    ></p-button>
     }
   </div>
 
-  <div class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4">
+  <div
+    class="surface-panel flex-1 rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white p-4"
+  >
     <p-table
       [value]="requisitions()"
       [lazy]="true"
@@ -79,26 +109,50 @@
       </ng-template>
       <ng-template pTemplate="body" let-req>
         <tr [class]="'status-rail-' + statusSeverity(req.status)">
-          <td class="font-medium font-mono text-xs">{{ req.requisitionNumber }}</td>
+          <td class="font-medium font-mono text-xs">
+            {{ req.requisitionNumber }}
+          </td>
           <td>
             @if (req.patientId) {
-            <hms-entity-name type="patient" [id]="req.patientId"></hms-entity-name>
+            <hms-entity-name
+              type="patient"
+              [id]="req.patientId"
+            ></hms-entity-name>
             } @else {
             <span class="text-slate-400">—</span>
             }
           </td>
-          <td class="font-medium">{{ req.orderItem?.itemDescription ?? req.orderItemId }}</td>
-          <td><hms-entity-name type="imagingItem" [id]="req.imagingItemId"></hms-entity-name></td>
-          <td><p-tag [value]="req.status" [severity]="statusSeverity(req.status)" [rounded]="true"></p-tag></td>
+          <td class="font-medium">
+            {{ req.orderItem?.itemDescription ?? req.orderItemId }}
+          </td>
+          <td>
+            <hms-entity-name
+              type="imagingItem"
+              [id]="req.imagingItemId"
+            ></hms-entity-name>
+          </td>
+          <td>
+            <p-tag
+              [value]="req.status"
+              [severity]="statusSeverity(req.status)"
+              [rounded]="true"
+            ></p-tag>
+          </td>
           <td>{{ req.createdAt | date }}</td>
           <td>
-            <a [routerLink]="['/clinical/radiology', req.id]" class="text-sky-600 hover:text-sky-800 text-sm font-medium">View</a>
+            <a
+              [routerLink]="['/clinical/radiology', req.id]"
+              class="accent-link text-sm font-medium"
+              >View</a
+            >
           </td>
         </tr>
       </ng-template>
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="7" class="text-center p-6 text-slate-500">No radiology requisitions found for the selected filters.</td>
+          <td colspan="7" class="text-center p-6 text-slate-500">
+            No radiology requisitions found for the selected filters.
+          </td>
         </tr>
       </ng-template>
     </p-table>

@@ -16,11 +16,25 @@ import { PaginatorModule } from 'primeng/paginator';
 import { SelectModule } from 'primeng/select';
 import { AuthService } from '@org/auth';
 
-import { PatientsApiService, Patient, CreatePatientDto, CreatePortalInviteDto, PortalInviteResult } from './patients-api.service.js';
+import {
+  PatientsApiService,
+  Patient,
+  CreatePatientDto,
+  CreatePortalInviteDto,
+  PortalInviteResult,
+} from './patients-api.service.js';
 import { openPdfBlobInNewTab } from '../shared/pdf-blob.util.js';
-import { calculateAge, isValidEmail, isValidPhoneNumber } from './patient.model.js';
+import {
+  calculateAge,
+  isValidEmail,
+  isValidPhoneNumber,
+} from './patient.model.js';
 import { BrandingService } from '../branding/branding.service.js';
-import { VitalsApiService, Vital, CreateVitalDto } from '../vitals/vitals-api.service.js';
+import {
+  VitalsApiService,
+  Vital,
+  CreateVitalDto,
+} from '../vitals/vitals-api.service.js';
 import {
   EncountersApiService,
   ClinicalNote,
@@ -30,14 +44,32 @@ import {
   CreateDiagnosisDto,
   CreatePrescriptionDto,
 } from '../encounters/encounters-api.service.js';
-import { AppointmentsApiService, Appointment } from '../appointments/appointments-api.service.js';
+import {
+  AppointmentsApiService,
+  Appointment,
+} from '../appointments/appointments-api.service.js';
 import { appointmentStatusSeverity } from '../appointments/appointment.model.js';
-import { AdmissionsApiService, Admission } from '../admissions/admissions-api.service.js';
-import { admissionStatusSeverity, admissionSourceSeverity } from '../admissions/admission.model.js';
-import { OrdersApiService, Order, CreateOrderDto, CreateOrderItemDto } from '../orders/orders-api.service.js';
+import {
+  AdmissionsApiService,
+  Admission,
+} from '../admissions/admissions-api.service.js';
+import {
+  admissionStatusSeverity,
+  admissionSourceSeverity,
+} from '../admissions/admission.model.js';
+import {
+  OrdersApiService,
+  Order,
+  CreateOrderDto,
+  CreateOrderItemDto,
+} from '../orders/orders-api.service.js';
 import { ORDER_ITEM_TYPES } from '../orders/order.model.js';
 import { InvoicesApiService } from '../billing/invoices-api.service.js';
-import { Invoice, invoiceReference, statusSeverity as invoiceStatusSeverity } from '../billing/invoice.model.js';
+import {
+  Invoice,
+  invoiceReference,
+  statusSeverity as invoiceStatusSeverity,
+} from '../billing/invoice.model.js';
 
 // The backend's paginate() default (20) otherwise silently truncates a patient's chart tabs; these
 // embedded tabs page over the fetched rows client-side (p-table [paginator]="true") rather than a
@@ -64,7 +96,10 @@ type EditFormState = Partial<CreatePatientDto>;
 type VitalFormState = Omit<CreateVitalDto, 'patientId'>;
 type NoteFormState = Omit<CreateNoteDto, 'patientId' | 'doctorId'>;
 type DiagnosisFormState = Omit<CreateDiagnosisDto, 'patientId' | 'doctorId'>;
-type PrescriptionFormState = Omit<CreatePrescriptionDto, 'patientId' | 'doctorId'>;
+type PrescriptionFormState = Omit<
+  CreatePrescriptionDto,
+  'patientId' | 'doctorId'
+>;
 type OrderFormState = Omit<CreateOrderDto, 'patientId' | 'orderedBy'>;
 
 function emptyOrderItem(): CreateOrderItemDto {
@@ -114,6 +149,8 @@ export class PatientDetail implements OnInit {
 
   readonly patient = signal<Patient | null>(null);
   readonly loading = signal(true);
+  readonly loadFailed = signal(false);
+  private currentPatientId: string | null = null;
   readonly activeTab = signal('appointments');
   readonly age = calculateAge;
   readonly isValidPhoneNumber = isValidPhoneNumber;
@@ -123,7 +160,10 @@ export class PatientDetail implements OnInit {
   readonly demographicsExpanded = signal(false);
 
   readonly showPortalInviteModal = signal(false);
-  readonly portalInviteForm = signal<CreatePortalInviteDto>({ username: '', email: '' });
+  readonly portalInviteForm = signal<CreatePortalInviteDto>({
+    username: '',
+    email: '',
+  });
   readonly portalInviteSaving = signal(false);
   readonly portalInviteResult = signal<PortalInviteResult | null>(null);
   readonly portalPasswordCopied = signal(false);
@@ -168,7 +208,12 @@ export class PatientDetail implements OnInit {
   readonly noteStatusSeverity = noteStatusSeverity;
   readonly notesPageSize = 10;
   readonly notesFirst = signal(0);
-  readonly pagedNotes = computed(() => this.notes().slice(this.notesFirst(), this.notesFirst() + this.notesPageSize));
+  readonly pagedNotes = computed(() =>
+    this.notes().slice(
+      this.notesFirst(),
+      this.notesFirst() + this.notesPageSize,
+    ),
+  );
 
   readonly diagnoses = signal<Diagnosis[]>([]);
   readonly diagnosesLoading = signal(false);
@@ -193,7 +238,11 @@ export class PatientDetail implements OnInit {
     () => this.auth.currentUser?.()?.displayName || 'Attending Physician',
   );
   readonly todayFormatted = computed(() =>
-    new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }),
+    new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    }),
   );
   readonly activePrescriptions = computed(() => {
     const list = this.prescriptions();
@@ -217,7 +266,10 @@ export class PatientDetail implements OnInit {
   readonly showOrderModal = signal(false);
   readonly orderForm = signal<OrderFormState>({ items: [emptyOrderItem()] });
   readonly orderSaving = signal(false);
-  readonly orderItemTypes = ORDER_ITEM_TYPES.map((t) => ({ label: t, value: t }));
+  readonly orderItemTypes = ORDER_ITEM_TYPES.map((t) => ({
+    label: t,
+    value: t,
+  }));
 
   readonly invoices = signal<Invoice[]>([]);
   readonly invoicesLoading = signal(false);
@@ -252,11 +304,14 @@ export class PatientDetail implements OnInit {
   }
 
   loadPatient(id: string) {
+    this.currentPatientId = id;
     this.loading.set(true);
+    this.loadFailed.set(false);
     this.api.getById(id).subscribe({
       next: (data) => {
         this.patient.set(data);
         this.loading.set(false);
+        this.loadFailed.set(false);
       },
       error: () => {
         this.messageService.add({
@@ -265,8 +320,15 @@ export class PatientDetail implements OnInit {
           detail: 'Failed to load patient profile',
         });
         this.loading.set(false);
+        this.loadFailed.set(true);
       },
     });
+  }
+
+  retryLoad(): void {
+    if (this.currentPatientId) {
+      this.loadPatient(this.currentPatientId);
+    }
   }
 
   goBack() {
@@ -298,7 +360,11 @@ export class PatientDetail implements OnInit {
       },
       error: () => {
         this.printingLabel.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to generate the ID label' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to generate the ID label',
+        });
       },
     });
   }
@@ -347,7 +413,11 @@ export class PatientDetail implements OnInit {
       },
       error: () => {
         this.portalInviteSaving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to create portal invite.' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to create portal invite.',
+        });
       },
     });
   }
@@ -401,11 +471,19 @@ export class PatientDetail implements OnInit {
         this.patient.set(updated);
         this.editSaving.set(false);
         this.showEditModal.set(false);
-        this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Profile updated' });
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Profile updated',
+        });
       },
       error: () => {
         this.editSaving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to update profile' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to update profile',
+        });
       },
     });
   }
@@ -420,7 +498,11 @@ export class PatientDetail implements OnInit {
       },
       error: () => {
         this.vitalsLoading.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load vitals' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to load vitals',
+        });
       },
     });
   }
@@ -431,7 +513,14 @@ export class PatientDetail implements OnInit {
     // (temperature, pulse, BP, respiratory rate, SpO2, pain score) and free-text notes must not
     // carry forward: pre-filling them produced fabricated vitals a nurse could save unmodified.
     const latest = this.vitals()[0];
-    this.vitalForm.set(latest ? { height: latest.height ?? undefined, weight: latest.weight ?? undefined } : {});
+    this.vitalForm.set(
+      latest
+        ? {
+            height: latest.height ?? undefined,
+            weight: latest.weight ?? undefined,
+          }
+        : {},
+    );
     this.showVitalModal.set(true);
   }
 
@@ -448,7 +537,11 @@ export class PatientDetail implements OnInit {
       },
       error: () => {
         this.vitalSaving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save vitals' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to save vitals',
+        });
       },
     });
   }
@@ -456,17 +549,23 @@ export class PatientDetail implements OnInit {
   // --- Notes ---
   loadNotes(patientId: string) {
     this.notesLoading.set(true);
-    this.encountersApi.getNotesByPatient(patientId, PATIENT_CHART_TAB_LIMIT).subscribe({
-      next: (result) => {
-        this.notes.set(result.data);
-        this.notesFirst.set(0);
-        this.notesLoading.set(false);
-      },
-      error: () => {
-        this.notesLoading.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load clinical notes' });
-      },
-    });
+    this.encountersApi
+      .getNotesByPatient(patientId, PATIENT_CHART_TAB_LIMIT)
+      .subscribe({
+        next: (result) => {
+          this.notes.set(result.data);
+          this.notesFirst.set(0);
+          this.notesLoading.set(false);
+        },
+        error: () => {
+          this.notesLoading.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to load clinical notes',
+          });
+        },
+      });
   }
 
   openNoteModal() {
@@ -480,17 +579,23 @@ export class PatientDetail implements OnInit {
     if (!patientId || !doctorId) return;
 
     this.noteSaving.set(true);
-    this.encountersApi.createNote({ ...this.noteForm(), patientId, doctorId }).subscribe({
-      next: () => {
-        this.noteSaving.set(false);
-        this.showNoteModal.set(false);
-        this.loadNotes(patientId);
-      },
-      error: () => {
-        this.noteSaving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save note' });
-      },
-    });
+    this.encountersApi
+      .createNote({ ...this.noteForm(), patientId, doctorId })
+      .subscribe({
+        next: () => {
+          this.noteSaving.set(false);
+          this.showNoteModal.set(false);
+          this.loadNotes(patientId);
+        },
+        error: () => {
+          this.noteSaving.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to save note',
+          });
+        },
+      });
   }
 
   signNote(note: ClinicalNote): void {
@@ -499,21 +604,33 @@ export class PatientDetail implements OnInit {
 
     this.confirmationService.confirm({
       header: 'Sign & Lock Note',
-      message: 'Signing locks this note permanently — it can no longer be edited. Continue?',
+      message:
+        'Signing locks this note permanently — it can no longer be edited. Continue?',
       icon: 'pi pi-exclamation-triangle',
       acceptButtonProps: { label: 'Sign & Lock', severity: 'success' },
-      rejectButtonProps: { label: 'Cancel', severity: 'secondary', outlined: true },
+      rejectButtonProps: {
+        label: 'Cancel',
+        severity: 'secondary',
+        outlined: true,
+      },
       accept: () => {
         this.signingNoteId.set(note.id);
         this.encountersApi.updateNote(note.id, { status: 'Signed' }).subscribe({
           next: () => {
             this.signingNoteId.set(null);
             this.loadNotes(patientId);
-            this.messageService.add({ severity: 'success', summary: 'Note signed and locked' });
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Note signed and locked',
+            });
           },
           error: () => {
             this.signingNoteId.set(null);
-            this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to sign the note' });
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to sign the note',
+            });
           },
         });
       },
@@ -523,16 +640,22 @@ export class PatientDetail implements OnInit {
   // --- Diagnoses ---
   loadDiagnoses(patientId: string) {
     this.diagnosesLoading.set(true);
-    this.encountersApi.getDiagnosesByPatient(patientId, PATIENT_CHART_TAB_LIMIT).subscribe({
-      next: (result) => {
-        this.diagnoses.set(result.data);
-        this.diagnosesLoading.set(false);
-      },
-      error: () => {
-        this.diagnosesLoading.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load diagnoses' });
-      },
-    });
+    this.encountersApi
+      .getDiagnosesByPatient(patientId, PATIENT_CHART_TAB_LIMIT)
+      .subscribe({
+        next: (result) => {
+          this.diagnoses.set(result.data);
+          this.diagnosesLoading.set(false);
+        },
+        error: () => {
+          this.diagnosesLoading.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to load diagnoses',
+          });
+        },
+      });
   }
 
   openDiagnosisModal() {
@@ -546,17 +669,23 @@ export class PatientDetail implements OnInit {
     if (!patientId || !doctorId) return;
 
     this.diagnosisSaving.set(true);
-    this.encountersApi.createDiagnosis({ ...this.diagnosisForm(), patientId, doctorId }).subscribe({
-      next: () => {
-        this.diagnosisSaving.set(false);
-        this.showDiagnosisModal.set(false);
-        this.loadDiagnoses(patientId);
-      },
-      error: () => {
-        this.diagnosisSaving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save diagnosis' });
-      },
-    });
+    this.encountersApi
+      .createDiagnosis({ ...this.diagnosisForm(), patientId, doctorId })
+      .subscribe({
+        next: () => {
+          this.diagnosisSaving.set(false);
+          this.showDiagnosisModal.set(false);
+          this.loadDiagnoses(patientId);
+        },
+        error: () => {
+          this.diagnosisSaving.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to save diagnosis',
+          });
+        },
+      });
   }
 
   removeDiagnosis(diagnosis: Diagnosis) {
@@ -567,12 +696,20 @@ export class PatientDetail implements OnInit {
       message: `Delete the diagnosis "${diagnosis.description}"? This cannot be undone.`,
       icon: 'pi pi-exclamation-triangle',
       acceptButtonProps: { label: 'Delete', severity: 'danger' },
-      rejectButtonProps: { label: 'Cancel', severity: 'secondary', outlined: true },
+      rejectButtonProps: {
+        label: 'Cancel',
+        severity: 'secondary',
+        outlined: true,
+      },
       accept: () => {
         this.encountersApi.deleteDiagnosis(diagnosis.id).subscribe({
           next: () => this.loadDiagnoses(patientId),
           error: () => {
-            this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete diagnosis' });
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to delete diagnosis',
+            });
           },
         });
       },
@@ -582,20 +719,32 @@ export class PatientDetail implements OnInit {
   // --- Prescriptions ---
   loadPrescriptions(patientId: string) {
     this.prescriptionsLoading.set(true);
-    this.encountersApi.getPrescriptionsByPatient(patientId, PATIENT_CHART_TAB_LIMIT).subscribe({
-      next: (result) => {
-        this.prescriptions.set(result.data);
-        this.prescriptionsLoading.set(false);
-      },
-      error: () => {
-        this.prescriptionsLoading.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load prescriptions' });
-      },
-    });
+    this.encountersApi
+      .getPrescriptionsByPatient(patientId, PATIENT_CHART_TAB_LIMIT)
+      .subscribe({
+        next: (result) => {
+          this.prescriptions.set(result.data);
+          this.prescriptionsLoading.set(false);
+        },
+        error: () => {
+          this.prescriptionsLoading.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to load prescriptions',
+          });
+        },
+      });
   }
 
   openPrescriptionModal() {
-    this.prescriptionForm.set({ medicationName: '', dosage: '', frequency: '', route: '', durationDays: 1 });
+    this.prescriptionForm.set({
+      medicationName: '',
+      dosage: '',
+      frequency: '',
+      route: '',
+      durationDays: 1,
+    });
     this.showPrescriptionModal.set(true);
   }
 
@@ -605,17 +754,23 @@ export class PatientDetail implements OnInit {
     if (!patientId || !doctorId) return;
 
     this.prescriptionSaving.set(true);
-    this.encountersApi.createPrescription({ ...this.prescriptionForm(), patientId, doctorId }).subscribe({
-      next: () => {
-        this.prescriptionSaving.set(false);
-        this.showPrescriptionModal.set(false);
-        this.loadPrescriptions(patientId);
-      },
-      error: () => {
-        this.prescriptionSaving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save prescription' });
-      },
-    });
+    this.encountersApi
+      .createPrescription({ ...this.prescriptionForm(), patientId, doctorId })
+      .subscribe({
+        next: () => {
+          this.prescriptionSaving.set(false);
+          this.showPrescriptionModal.set(false);
+          this.loadPrescriptions(patientId);
+        },
+        error: () => {
+          this.prescriptionSaving.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to save prescription',
+          });
+        },
+      });
   }
 
   removePrescription(prescription: Prescription) {
@@ -626,12 +781,20 @@ export class PatientDetail implements OnInit {
       message: `Delete the prescription for "${prescription.medicationName}"? This cannot be undone.`,
       icon: 'pi pi-exclamation-triangle',
       acceptButtonProps: { label: 'Delete', severity: 'danger' },
-      rejectButtonProps: { label: 'Cancel', severity: 'secondary', outlined: true },
+      rejectButtonProps: {
+        label: 'Cancel',
+        severity: 'secondary',
+        outlined: true,
+      },
       accept: () => {
         this.encountersApi.deletePrescription(prescription.id).subscribe({
           next: () => this.loadPrescriptions(patientId),
           error: () => {
-            this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete prescription' });
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to delete prescription',
+            });
           },
         });
       },
@@ -655,7 +818,10 @@ export class PatientDetail implements OnInit {
     const clinicName = this.branding.displayName?.() || 'Vaidya Healthcare';
     const doctorName = this.currentDoctorName();
     const dateStr = this.todayFormatted();
-    const diagnosesList = this.primaryDiagnoses().length > 0 ? this.primaryDiagnoses().join(', ') : '';
+    const diagnosesList =
+      this.primaryDiagnoses().length > 0
+        ? this.primaryDiagnoses().join(', ')
+        : '';
     const rxRows = this.activePrescriptions()
       .map(
         (rx, i) => `
@@ -757,16 +923,22 @@ export class PatientDetail implements OnInit {
   // --- Appointments ---
   loadAppointments(patientId: string) {
     this.appointmentsLoading.set(true);
-    this.appointmentsApi.list({ patientId, limit: PATIENT_CHART_TAB_LIMIT }).subscribe({
-      next: (result) => {
-        this.appointments.set(result.data);
-        this.appointmentsLoading.set(false);
-      },
-      error: () => {
-        this.appointmentsLoading.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load appointments' });
-      },
-    });
+    this.appointmentsApi
+      .list({ patientId, limit: PATIENT_CHART_TAB_LIMIT })
+      .subscribe({
+        next: (result) => {
+          this.appointments.set(result.data);
+          this.appointmentsLoading.set(false);
+        },
+        error: () => {
+          this.appointmentsLoading.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to load appointments',
+          });
+        },
+      });
   }
 
   viewAppointment(appointment: Appointment) {
@@ -776,16 +948,22 @@ export class PatientDetail implements OnInit {
   // --- Admissions ---
   loadAdmissions(patientId: string) {
     this.admissionsLoading.set(true);
-    this.admissionsApi.list({ patientId, limit: PATIENT_CHART_TAB_LIMIT }).subscribe({
-      next: (result) => {
-        this.admissions.set(result.data);
-        this.admissionsLoading.set(false);
-      },
-      error: () => {
-        this.admissionsLoading.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load admissions' });
-      },
-    });
+    this.admissionsApi
+      .list({ patientId, limit: PATIENT_CHART_TAB_LIMIT })
+      .subscribe({
+        next: (result) => {
+          this.admissions.set(result.data);
+          this.admissionsLoading.set(false);
+        },
+        error: () => {
+          this.admissionsLoading.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to load admissions',
+          });
+        },
+      });
   }
 
   viewAdmission(admission: Admission) {
@@ -795,16 +973,22 @@ export class PatientDetail implements OnInit {
   // --- Orders ---
   loadOrders(patientId: string) {
     this.ordersLoading.set(true);
-    this.ordersApi.list({ patientId, limit: PATIENT_CHART_TAB_LIMIT }).subscribe({
-      next: (result) => {
-        this.orders.set(result.data);
-        this.ordersLoading.set(false);
-      },
-      error: () => {
-        this.ordersLoading.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load orders' });
-      },
-    });
+    this.ordersApi
+      .list({ patientId, limit: PATIENT_CHART_TAB_LIMIT })
+      .subscribe({
+        next: (result) => {
+          this.orders.set(result.data);
+          this.ordersLoading.set(false);
+        },
+        error: () => {
+          this.ordersLoading.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to load orders',
+          });
+        },
+      });
   }
 
   viewOrder(order: Order) {
@@ -817,17 +1001,25 @@ export class PatientDetail implements OnInit {
   }
 
   addOrderItem() {
-    this.orderForm.set({ ...this.orderForm(), items: [...this.orderForm().items, emptyOrderItem()] });
+    this.orderForm.set({
+      ...this.orderForm(),
+      items: [...this.orderForm().items, emptyOrderItem()],
+    });
   }
 
   removeOrderItem(index: number) {
-    this.orderForm.set({ ...this.orderForm(), items: this.orderForm().items.filter((_, i) => i !== index) });
+    this.orderForm.set({
+      ...this.orderForm(),
+      items: this.orderForm().items.filter((_, i) => i !== index),
+    });
   }
 
   patchOrderItem(index: number, patch: Partial<CreateOrderItemDto>) {
     this.orderForm.set({
       ...this.orderForm(),
-      items: this.orderForm().items.map((item, i) => (i === index ? { ...item, ...patch } : item)),
+      items: this.orderForm().items.map((item, i) =>
+        i === index ? { ...item, ...patch } : item,
+      ),
     });
   }
 
@@ -835,8 +1027,15 @@ export class PatientDetail implements OnInit {
     const patientId = this.patient()?.id;
     if (!patientId) return;
     const items = this.orderForm().items;
-    if (items.length === 0 || items.some((item) => !item.itemType || !item.itemDescription.trim())) {
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Every order item needs a type and a description.' });
+    if (
+      items.length === 0 ||
+      items.some((item) => !item.itemType || !item.itemDescription.trim())
+    ) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Every order item needs a type and a description.',
+      });
       return;
     }
 
@@ -845,12 +1044,19 @@ export class PatientDetail implements OnInit {
       next: () => {
         this.orderSaving.set(false);
         this.showOrderModal.set(false);
-        this.messageService.add({ severity: 'success', summary: 'Order placed' });
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Order placed',
+        });
         this.loadOrders(patientId);
       },
       error: () => {
         this.orderSaving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to place the order.' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to place the order.',
+        });
       },
     });
   }
@@ -858,16 +1064,22 @@ export class PatientDetail implements OnInit {
   // --- Invoices ---
   loadInvoices(patientId: string) {
     this.invoicesLoading.set(true);
-    this.invoicesApi.list({ patientId, limit: PATIENT_CHART_TAB_LIMIT }).subscribe({
-      next: (result) => {
-        this.invoices.set(result.data);
-        this.invoicesLoading.set(false);
-      },
-      error: () => {
-        this.invoicesLoading.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load invoices' });
-      },
-    });
+    this.invoicesApi
+      .list({ patientId, limit: PATIENT_CHART_TAB_LIMIT })
+      .subscribe({
+        next: (result) => {
+          this.invoices.set(result.data);
+          this.invoicesLoading.set(false);
+        },
+        error: () => {
+          this.invoicesLoading.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to load invoices',
+          });
+        },
+      });
   }
 
   viewInvoice(invoice: Invoice) {

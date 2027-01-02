@@ -1,4 +1,10 @@
-import { Component, WritableSignal, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  WritableSignal,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ChartOptions } from 'chart.js';
 import { RouterModule } from '@angular/router';
@@ -54,20 +60,26 @@ export class AdminDashboard {
   readonly tenantsLoading = signal(true);
   readonly usersLoading = signal(true);
   readonly auditLoading = signal(true);
-  readonly loading = computed(() => this.tenantsLoading() || this.usersLoading() || this.auditLoading());
+  readonly loading = computed(
+    () => this.tenantsLoading() || this.usersLoading() || this.auditLoading(),
+  );
 
   readonly stats = computed<StatCard[]>(() => {
     const tenants = this.tenants();
     const userCount = this.userCount();
     const tenantCount = tenants?.length ?? 0;
-    const activeTenants = tenants?.filter((t) => t.status === 'active').length ?? 0;
+    const activeTenants =
+      tenants?.filter((t) => t.status === 'active').length ?? 0;
     return [
       {
         title: 'Total Tenants',
         value: tenants === null ? '—' : tenantCount,
         icon: 'pi pi-building',
         color: 'bg-primary-50 text-primary-600',
-        trend: tenants === null ? 'Could not load' : `${tenantCount} hospital${tenantCount === 1 ? '' : 's'} on the platform`,
+        trend:
+          tenants === null
+            ? 'Could not load'
+            : `${tenantCount} hospital${tenantCount === 1 ? '' : 's'} on the platform`,
         trendUp: true,
       },
       {
@@ -85,8 +97,11 @@ export class AdminDashboard {
         title: 'Platform Accounts',
         value: userCount === null ? '—' : userCount,
         icon: 'pi pi-users',
-        color: 'bg-sky-50 text-sky-600',
-        trend: userCount === null ? 'Could not load' : 'operator accounts in the platform tenant',
+        color: 'bg-primary-50 text-primary-600',
+        trend:
+          userCount === null
+            ? 'Could not load'
+            : 'operator accounts in the platform tenant',
         trendUp: true,
       },
     ];
@@ -96,7 +111,10 @@ export class AdminDashboard {
   // still needed for the status counts below.
   readonly recentTenants = computed<Tenant[]>(() =>
     [...(this.tenants() ?? [])]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      )
       .slice(0, 5),
   );
 

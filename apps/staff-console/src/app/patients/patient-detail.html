@@ -17,7 +17,8 @@
           <p-tag value="Active" severity="success" [rounded]="true"></p-tag>
           } @else {
           <p-tag value="Inactive" severity="warn" [rounded]="true"></p-tag>
-          } } @else { Loading Profile... }
+          } } @else if (loadFailed()) { Patient unavailable } @else { Loading
+          Profile... }
         </h1>
         <p class="page-subtitle font-mono">
           Patient ID: {{ patient()?.patientNo || '---' }}
@@ -94,9 +95,38 @@
     aria-label="Loading patient profile"
   >
     <i
-      class="pi pi-spin pi-spinner text-4xl text-sky-600"
+      class="pi pi-spin pi-spinner text-4xl text-primary-600"
       aria-hidden="true"
     ></i>
+  </div>
+  } @else if (loadFailed()) {
+  <div class="surface-panel mx-auto my-8 max-w-lg p-8 text-center" role="alert">
+    <span
+      class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600"
+      aria-hidden="true"
+    >
+      <i class="pi pi-exclamation-triangle text-xl"></i>
+    </span>
+    <h2 class="mt-4 text-lg font-semibold text-slate-900">
+      We couldn't load this patient profile
+    </h2>
+    <p class="mt-1 text-sm text-slate-500">
+      The record may be temporarily unavailable, or you may not have access to
+      it.
+    </p>
+    <div class="mt-5 flex flex-wrap justify-center gap-2">
+      <p-button
+        label="Try again"
+        icon="pi pi-refresh"
+        (onClick)="retryLoad()"
+      ></p-button>
+      <p-button
+        label="Back to patients"
+        severity="secondary"
+        [text]="true"
+        (onClick)="goBack()"
+      ></p-button>
+    </div>
   </div>
   } @else if (patient(); as p) {
   <div class="flex flex-col gap-6">
@@ -104,16 +134,14 @@
     <div
       class="surface-panel px-5 py-3 rounded-xl shadow-sm border border-slate-200 bg-white flex flex-col gap-3"
     >
-      <div
-        class="flex flex-wrap items-center justify-between gap-3 cursor-pointer select-none"
+      <button
+        type="button"
+        class="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg text-left select-none"
         (click)="toggleDemographics()"
-        (keydown.enter)="toggleDemographics()"
-        tabindex="0"
-        role="button"
         [attr.aria-expanded]="demographicsExpanded()"
-        aria-label="Toggle demographic details"
+        aria-controls="patient-demographics"
       >
-        <div
+        <span
           class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700"
         >
           <span class="font-bold text-slate-900">Demographics</span>
@@ -149,15 +177,14 @@
           @if (p.insuranceProvider) {
           <span class="text-slate-300">•</span>
           <span
-            class="text-xs bg-sky-50 text-sky-700 px-2 py-0.5 rounded border border-sky-200 font-medium"
+            class="text-xs bg-primary-50 text-primary-700 px-2 py-0.5 rounded border border-primary-200 font-medium"
           >
             {{ p.insuranceProvider }}
           </span>
           }
-        </div>
-        <button
-          type="button"
-          class="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 font-medium transition-colors"
+        </span>
+        <span
+          class="flex shrink-0 items-center gap-1 px-2 py-1.5 text-xs font-medium text-slate-500"
         >
           <span
             >{{ demographicsExpanded() ? 'Hide Details' : 'Show Details'
@@ -167,11 +194,12 @@
             [class]="demographicsExpanded() ? 'pi pi-chevron-up text-xs' : 'pi pi-chevron-down text-xs'"
             aria-hidden="true"
           ></i>
-        </button>
-      </div>
+        </span>
+      </button>
 
       @if (demographicsExpanded()) {
       <div
+        id="patient-demographics"
         class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-3 border-t border-slate-100"
       >
         <div class="surface-card p-3">

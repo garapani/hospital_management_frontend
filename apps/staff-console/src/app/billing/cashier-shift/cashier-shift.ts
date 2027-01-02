@@ -8,7 +8,6 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { TextareaModule } from 'primeng/textarea';
-import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { ApiError } from '@org/api-client';
 import { AuthService } from '@org/auth';
@@ -35,9 +34,7 @@ const DECLARABLE_MODES = ['Card', 'UPI', 'Cheque'] as const;
     TableModule,
     TagModule,
     TextareaModule,
-    ToastModule,
   ],
-  providers: [MessageService],
   selector: 'hms-cashier-shift',
   templateUrl: './cashier-shift.html',
 })
@@ -49,7 +46,9 @@ export class CashierShiftComponent {
   readonly denominations = CASH_DENOMINATIONS;
   readonly declarableModes = DECLARABLE_MODES;
 
-  readonly canManage = computed(() => this.auth.hasPermission('billing.manage'));
+  readonly canManage = computed(() =>
+    this.auth.hasPermission('billing.manage'),
+  );
 
   readonly loading = signal(true);
   readonly currentShift = signal<CashierShift | null>(null);
@@ -98,7 +97,10 @@ export class CashierShiftComponent {
 
   cashCountedTotal(): number {
     const counts = this.denominationCounts();
-    return this.denominations.reduce((sum, denomination) => sum + denomination * (counts[denomination] ?? 0), 0);
+    return this.denominations.reduce(
+      (sum, denomination) => sum + denomination * (counts[denomination] ?? 0),
+      0,
+    );
   }
 
   openOpenModal(): void {
@@ -115,19 +117,24 @@ export class CashierShiftComponent {
     }
     this.opening.set(true);
     this.openError.set(null);
-    this.api.open({ floatAmount, notes: this.openNotes().trim() || undefined }).subscribe({
-      next: (shift) => {
-        this.opening.set(false);
-        this.showOpenModal.set(false);
-        this.currentShift.set(shift);
-        this.messageService.add({ severity: 'success', summary: 'Shift opened' });
-        this.refreshHistory();
-      },
-      error: (err: ApiError) => {
-        this.opening.set(false);
-        this.openError.set(err.message || 'Failed to open the shift.');
-      },
-    });
+    this.api
+      .open({ floatAmount, notes: this.openNotes().trim() || undefined })
+      .subscribe({
+        next: (shift) => {
+          this.opening.set(false);
+          this.showOpenModal.set(false);
+          this.currentShift.set(shift);
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Shift opened',
+          });
+          this.refreshHistory();
+        },
+        error: (err: ApiError) => {
+          this.opening.set(false);
+          this.openError.set(err.message || 'Failed to open the shift.');
+        },
+      });
   }
 
   openCloseModal(): void {
@@ -140,7 +147,10 @@ export class CashierShiftComponent {
   }
 
   setDenominationCount(denomination: number, count: number | null): void {
-    this.denominationCounts.set({ ...this.denominationCounts(), [denomination]: count });
+    this.denominationCounts.set({
+      ...this.denominationCounts(),
+      [denomination]: count,
+    });
   }
 
   setModeTotal(mode: string, amount: number | null): void {
@@ -152,7 +162,9 @@ export class CashierShiftComponent {
     if (!shift) return;
 
     const cashDenominationCounts: DenominationCounts = {};
-    for (const [denomination, count] of Object.entries(this.denominationCounts())) {
+    for (const [denomination, count] of Object.entries(
+      this.denominationCounts(),
+    )) {
       if (count) {
         cashDenominationCounts[denomination] = count;
       }
@@ -178,7 +190,10 @@ export class CashierShiftComponent {
           this.showCloseModal.set(false);
           this.currentShift.set(null);
           this.lastReconciliation.set(reconciliation);
-          this.messageService.add({ severity: 'success', summary: 'Shift closed' });
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Shift closed',
+          });
           this.refreshHistory();
         },
         error: (err: ApiError) => {

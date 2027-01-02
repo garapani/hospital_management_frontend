@@ -10,7 +10,6 @@ import { DialogModule } from 'primeng/dialog';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
 import { TextareaModule } from 'primeng/textarea';
-import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 
 import { ApiError } from '@org/api-client';
@@ -49,9 +48,7 @@ import {
     SelectModule,
     TagModule,
     TextareaModule,
-    ToastModule,
   ],
-  providers: [MessageService],
   templateUrl: './patient-list.html',
 })
 export class PatientList implements OnInit {

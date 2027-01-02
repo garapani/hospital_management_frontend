@@ -1,6 +1,4 @@
 <div class="flex flex-col gap-6">
-  <p-toast></p-toast>
-
   <p-button
     label="Back to invoices"
     icon="pi pi-arrow-left"
@@ -11,37 +9,61 @@
 
   @if (invoice(); as inv) {
   <div class="flex flex-col gap-6">
-    <div class="surface-panel p-8">
+    <div class="surface-panel p-5 sm:p-8">
       <div class="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <div class="text-sm font-medium text-slate-500">Invoice</div>
           <!-- Not .page-title: this heading's content is an invoice reference, not a title, so it takes the mono
                (data) type role instead of the display role .page-title would apply. -->
-          <h1 class="font-mono text-2xl font-bold text-slate-900 tracking-tight">
+          <h1
+            class="font-mono text-2xl font-bold text-slate-900 tracking-tight"
+          >
             {{ reference(inv) }}
           </h1>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3 sm:justify-end">
           <p-tag
             [value]="inv.status"
             [severity]="statusSeverity(inv.status)"
             styleClass="rounded-full px-3"
           />
-          <p-button label="Print Invoice" icon="pi pi-file-pdf" size="small" severity="secondary" [text]="true" [loading]="printingInvoice()" (onClick)="printInvoice()"></p-button>
+          <p-button
+            label="Print Invoice"
+            icon="pi pi-file-pdf"
+            size="small"
+            severity="secondary"
+            [text]="true"
+            [loading]="printingInvoice()"
+            (onClick)="printInvoice()"
+          ></p-button>
           @if (canRecordPayment()) {
-          <p-button label="Record Payment" icon="pi pi-wallet" size="small" (onClick)="openPaymentModal()"></p-button>
-          }
-          @if (canReturn()) {
-          <p-button label="Record Return" icon="pi pi-replay" size="small" severity="warn" (onClick)="openReturnModal()"></p-button>
-          }
-          @if (canCancel()) {
-          <p-button label="Cancel Invoice" icon="pi pi-ban" size="small" severity="danger" [text]="true" (onClick)="openCancelModal()"></p-button>
+          <p-button
+            label="Record Payment"
+            icon="pi pi-wallet"
+            size="small"
+            (onClick)="openPaymentModal()"
+          ></p-button>
+          } @if (canReturn()) {
+          <p-button
+            label="Record Return"
+            icon="pi pi-replay"
+            size="small"
+            severity="warn"
+            (onClick)="openReturnModal()"
+          ></p-button>
+          } @if (canCancel()) {
+          <p-button
+            label="Cancel Invoice"
+            icon="pi pi-ban"
+            size="small"
+            severity="danger"
+            [text]="true"
+            (onClick)="openCancelModal()"
+          ></p-button>
           }
         </div>
       </div>
-      <div
-        class="mt-8 grid grid-cols-1 sm:grid-cols-4 gap-6 bg-white border border-slate-200 p-6 rounded-xl"
-      >
+      <div class="surface-card mt-8 grid grid-cols-1 gap-6 p-6 sm:grid-cols-4">
         <div>
           <div class="text-xs font-bold uppercase tracking-wide text-slate-500">
             Total
@@ -72,7 +94,7 @@
           </div>
           <a
             [routerLink]="['/clinical/patients', inv.patientId]"
-            class="block text-2xl font-bold text-sky-600 hover:text-sky-800 mt-1 truncate"
+            class="block text-2xl font-bold accent-link mt-1 truncate"
             [class.font-mono]="!patientName()"
           >
             {{ patientName() ?? inv.patientId }}
@@ -81,13 +103,15 @@
       </div>
     </div>
 
-    <div class="surface-panel p-8">
+    <div class="surface-panel p-5 sm:p-8">
       <h2 class="mb-6 text-lg font-bold text-slate-800">Details</h2>
       <dl
-        class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm bg-white border border-slate-200 p-6 rounded-xl"
+        class="surface-card grid grid-cols-1 gap-x-8 gap-y-4 p-6 text-sm sm:grid-cols-2"
       >
         <dt class="font-medium text-slate-500">Invoice ID</dt>
-        <dd class="font-mono font-semibold text-slate-800">{{ reference(inv) }}</dd>
+        <dd class="font-mono font-semibold text-slate-800">
+          {{ reference(inv) }}
+        </dd>
         <dt class="font-medium text-slate-500">Subtotal</dt>
         <dd class="font-semibold text-slate-800">
           {{ inv.subtotal | number: '1.2-2' }}
@@ -119,33 +143,34 @@
       </dl>
     </div>
 
-    <div class="surface-panel p-8">
+    <div class="surface-panel p-5 sm:p-8">
       <h2 class="mb-6 text-lg font-bold text-slate-800">Payments</h2>
       @if (inv.payments.length > 0) {
-      <ul
-        class="flex flex-col gap-3 text-sm bg-white border border-slate-200 p-6 rounded-xl"
-      >
+      <ul class="surface-card flex flex-col gap-3 p-6 text-sm">
         @for (p of inv.payments; track p.id) {
         <li
           class="flex items-center justify-between border-b border-slate-200 pb-3 last:border-0 last:pb-0"
         >
           <div class="flex flex-col">
-            <span class="text-slate-600 font-medium">{{ p.paymentMode }} — {{ p.receivedAt | date: 'short' }}</span>
+            <span class="text-slate-600 font-medium"
+              >{{ p.paymentMode }} — {{ p.receivedAt | date: 'short' }}</span
+            >
             @if (p.transactionReference || p.bankName) {
             <span class="text-xs text-slate-500">
               @if (p.transactionReference) { Ref: {{ p.transactionReference }} }
-              @if (p.bankName) { @if (p.transactionReference) { · } {{ p.bankName }} }
+              @if (p.bankName) { @if (p.transactionReference) { · } {{
+              p.bankName }} }
             </span>
             }
           </div>
-          <span class="font-bold text-slate-800">{{ p.amount | number: '1.2-2' }}</span>
+          <span class="font-bold text-slate-800"
+            >{{ p.amount | number: '1.2-2' }}</span
+          >
         </li>
         }
       </ul>
       } @else {
-      <p
-        class="text-sm text-slate-500 bg-white p-4 rounded-xl border border-slate-200"
-      >
+      <p class="surface-card p-4 text-sm text-slate-500">
         No payments recorded.
       </p>
       }
@@ -184,16 +209,29 @@
   }
 </div>
 
-<p-dialog header="Record Payment" [(visible)]="showPaymentModal" [modal]="true" [closable]="!paymentSaving()" [closeOnEscape]="!paymentSaving()" [style]="{ width: '420px' }" styleClass="surface-modal">
+<p-dialog
+  header="Record Payment"
+  [(visible)]="showPaymentModal"
+  [modal]="true"
+  [closable]="!paymentSaving()"
+  [closeOnEscape]="!paymentSaving()"
+  [style]="{ width: '420px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     @if (paymentError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2" role="alert">
+    <div
+      class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2"
+      role="alert"
+    >
       <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ paymentError() }}
     </div>
     }
     <div class="flex flex-col gap-2">
-      <label for="paymentAmount" class="text-sm font-medium text-slate-700">Amount</label>
+      <label for="paymentAmount" class="text-sm font-medium text-slate-700"
+        >Amount</label
+      >
       <p-inputNumber
         inputId="paymentAmount"
         [ngModel]="paymentAmount()"
@@ -205,10 +243,14 @@
         [max]="outstanding()"
         styleClass="w-full"
       ></p-inputNumber>
-      <span class="text-xs text-slate-500">Outstanding balance: {{ outstanding() | number: '1.2-2' }}</span>
+      <span class="text-xs text-slate-500"
+        >Outstanding balance: {{ outstanding() | number: '1.2-2' }}</span
+      >
     </div>
     <div class="flex flex-col gap-2">
-      <label for="paymentMode" class="text-sm font-medium text-slate-700">Payment Mode</label>
+      <label for="paymentMode" class="text-sm font-medium text-slate-700"
+        >Payment Mode</label
+      >
       <p-select
         inputId="paymentMode"
         [options]="paymentModes"
@@ -221,26 +263,57 @@
     </div>
     @if (paymentMode() === 'Deposit') {
     <div class="flex flex-col gap-2">
-      <label for="sourceDepositId" class="text-sm font-medium text-slate-700">Source Deposit ID</label>
-      <input pInputText id="sourceDepositId" [ngModel]="sourceDepositId()" (ngModelChange)="sourceDepositId.set($event)" class="w-full" />
+      <label for="sourceDepositId" class="text-sm font-medium text-slate-700"
+        >Source Deposit ID</label
+      >
+      <input
+        pInputText
+        id="sourceDepositId"
+        [ngModel]="sourceDepositId()"
+        (ngModelChange)="sourceDepositId.set($event)"
+        class="w-full"
+      />
     </div>
-    }
-    @if (paymentMode() && paymentMode() !== 'Cash' && paymentMode() !== 'Deposit') {
+    } @if (paymentMode() && paymentMode() !== 'Cash' && paymentMode() !==
+    'Deposit') {
     <div class="flex flex-col gap-2">
-      <label for="transactionReference" class="text-sm font-medium text-slate-700">Transaction Reference (optional)</label>
-      <input pInputText id="transactionReference" placeholder="UPI ref / cheque no. / card auth code" [ngModel]="transactionReference()" (ngModelChange)="transactionReference.set($event)" class="w-full" />
+      <label
+        for="transactionReference"
+        class="text-sm font-medium text-slate-700"
+        >Transaction Reference (optional)</label
+      >
+      <input
+        pInputText
+        id="transactionReference"
+        placeholder="UPI ref / cheque no. / card auth code"
+        [ngModel]="transactionReference()"
+        (ngModelChange)="transactionReference.set($event)"
+        class="w-full"
+      />
     </div>
-    }
-    @if (paymentMode() === 'Cheque') {
+    } @if (paymentMode() === 'Cheque') {
     <div class="flex flex-col gap-2">
-      <label for="bankName" class="text-sm font-medium text-slate-700">Bank Name (optional)</label>
-      <input pInputText id="bankName" [ngModel]="bankName()" (ngModelChange)="bankName.set($event)" class="w-full" />
+      <label for="bankName" class="text-sm font-medium text-slate-700"
+        >Bank Name (optional)</label
+      >
+      <input
+        pInputText
+        id="bankName"
+        [ngModel]="bankName()"
+        (ngModelChange)="bankName.set($event)"
+        class="w-full"
+      />
     </div>
     }
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showPaymentModal.set(false)"></p-button>
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showPaymentModal.set(false)"
+      ></p-button>
       <p-button
         label="Record Payment"
         [loading]="paymentSaving()"
@@ -251,16 +324,29 @@
   </ng-template>
 </p-dialog>
 
-<p-dialog header="Record Return" [(visible)]="showReturnModal" [modal]="true" [closable]="!returnSaving()" [closeOnEscape]="!returnSaving()" [style]="{ width: '420px' }" styleClass="surface-modal">
+<p-dialog
+  header="Record Return"
+  [(visible)]="showReturnModal"
+  [modal]="true"
+  [closable]="!returnSaving()"
+  [closeOnEscape]="!returnSaving()"
+  [style]="{ width: '420px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     @if (returnError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2" role="alert">
+    <div
+      class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2"
+      role="alert"
+    >
       <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ returnError() }}
     </div>
     }
     <div class="flex flex-col gap-2">
-      <label for="returnAmount" class="text-sm font-medium text-slate-700">Amount</label>
+      <label for="returnAmount" class="text-sm font-medium text-slate-700"
+        >Amount</label
+      >
       <p-inputNumber
         inputId="returnAmount"
         [ngModel]="returnAmount()"
@@ -272,16 +358,32 @@
         [max]="invoice()?.paidAmount ?? 0"
         styleClass="w-full"
       ></p-inputNumber>
-      <span class="text-xs text-slate-500">Amount paid: {{ invoice()?.paidAmount | number: '1.2-2' }}</span>
+      <span class="text-xs text-slate-500"
+        >Amount paid: {{ invoice()?.paidAmount | number: '1.2-2' }}</span
+      >
     </div>
     <div class="flex flex-col gap-2">
-      <label for="returnReason" class="text-sm font-medium text-slate-700">Reason</label>
-      <textarea pTextarea id="returnReason" rows="3" [ngModel]="returnReason()" (ngModelChange)="returnReason.set($event)" class="w-full"></textarea>
+      <label for="returnReason" class="text-sm font-medium text-slate-700"
+        >Reason</label
+      >
+      <textarea
+        pTextarea
+        id="returnReason"
+        rows="3"
+        [ngModel]="returnReason()"
+        (ngModelChange)="returnReason.set($event)"
+        class="w-full"
+      ></textarea>
     </div>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Back" severity="secondary" [text]="true" (onClick)="showReturnModal.set(false)"></p-button>
+      <p-button
+        label="Back"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showReturnModal.set(false)"
+      ></p-button>
       <p-button
         label="Confirm Return"
         severity="warn"
@@ -293,22 +395,44 @@
   </ng-template>
 </p-dialog>
 
-<p-dialog header="Cancel Invoice" [(visible)]="showCancelModal" [modal]="true" [closable]="!cancelSaving()" [closeOnEscape]="!cancelSaving()" [style]="{ width: '420px' }" styleClass="surface-modal">
+<p-dialog
+  header="Cancel Invoice"
+  [(visible)]="showCancelModal"
+  [modal]="true"
+  [closable]="!cancelSaving()"
+  [closeOnEscape]="!cancelSaving()"
+  [style]="{ width: '420px' }"
+  styleClass="surface-modal"
+>
   <div class="flex flex-col gap-4 py-4">
     @if (cancelError()) {
-    <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2" role="alert">
+    <div
+      class="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100 flex items-center gap-2"
+      role="alert"
+    >
       <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
       {{ cancelError() }}
     </div>
     }
     <p class="text-sm text-slate-600">
-      This cancels the invoice permanently. This cannot be undone — if the patient has already paid, record a return instead.
+      This cancels the invoice permanently. This cannot be undone — if the
+      patient has already paid, record a return instead.
     </p>
   </div>
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2 mt-4">
-      <p-button label="Back" severity="secondary" [text]="true" (onClick)="showCancelModal.set(false)"></p-button>
-      <p-button label="Confirm Cancel" severity="danger" [loading]="cancelSaving()" (onClick)="confirmCancel()"></p-button>
+      <p-button
+        label="Back"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showCancelModal.set(false)"
+      ></p-button>
+      <p-button
+        label="Confirm Cancel"
+        severity="danger"
+        [loading]="cancelSaving()"
+        (onClick)="confirmCancel()"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>

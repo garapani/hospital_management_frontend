@@ -1,0 +1,73 @@
+<div class="sticky top-0 z-10 -mx-1 bg-white px-1 pb-3 pt-1">
+  <label for="nav-screen-search" class="sr-only">Find a screen</label>
+  <div class="relative">
+    <i
+      class="pi pi-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400"
+      aria-hidden="true"
+    ></i>
+    <input
+      id="nav-screen-search"
+      type="search"
+      [value]="query()"
+      (input)="onSearchInput($event)"
+      (keydown.escape)="clearSearch()"
+      placeholder="Find a screen…"
+      autocomplete="off"
+      spellcheck="false"
+      class="surface-input w-full py-2 pl-9 pr-9 text-sm"
+    />
+    @if (hasQuery()) {
+    <button
+      type="button"
+      class="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+      (click)="clearSearch()"
+      aria-label="Clear screen search"
+    >
+      <i class="pi pi-times text-xs" aria-hidden="true"></i>
+    </button>
+    }
+  </div>
+  @if (hasQuery()) {
+  <p class="px-1 pt-2 text-xs text-slate-500" role="status" aria-live="polite">
+    @if (filtered().matchCount === 0) { No screens match “{{ query().trim() }}”.
+    } @else { {{ filtered().matchCount }} {{ filtered().matchCount === 1 ?
+    'screen' : 'screens' }} found. }
+  </p>
+  }
+</div>
+
+@if (filtered().matchCount === 0) {
+<div
+  class="mt-3 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center"
+>
+  <i class="pi pi-search text-xl text-slate-300" aria-hidden="true"></i>
+  <p class="mt-2 text-sm font-medium text-slate-700">No screens found</p>
+  <p class="mt-1 text-xs text-slate-500">
+    Try another word or clear the search.
+  </p>
+  <button
+    type="button"
+    class="accent-link mt-3 text-xs font-semibold"
+    (click)="clearSearch()"
+  >
+    Clear search
+  </button>
+</div>
+} @else { @for (section of filtered().sections; track section.label) {
+<div class="mt-5 first:mt-1">
+  <div class="nav-section-label">{{ section.label }}</div>
+  <div class="mt-2 flex flex-col gap-1">
+    @for (item of section.items; track item.route) {
+    <a
+      [routerLink]="item.route"
+      class="nav-item"
+      [class.nav-item-active]="isActive(item)"
+      [attr.aria-current]="isActive(item) ? 'page' : null"
+    >
+      <i class="pi {{ item.icon }} text-base" aria-hidden="true"></i>
+      <span class="truncate">{{ item.label }}</span>
+    </a>
+    }
+  </div>
+</div>
+} }

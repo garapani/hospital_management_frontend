@@ -1,8 +1,6 @@
 <div class="h-full flex flex-col gap-6">
   <div>
-    <h1 class="page-title">
-      Audit Trail
-    </h1>
+    <h1 class="page-title">Audit Trail</h1>
     <p class="text-sm text-slate-500 mt-1">
       Read-only compliance and debugging view of system events.
     </p>
@@ -89,7 +87,13 @@
       [disabled]="!filters().startDate || !filters().endDate"
     ></p-button>
     @if (hasNonDateFilters()) {
-    <p-button label="Reset" size="small" [text]="true" severity="secondary" (onClick)="resetFilters()"></p-button>
+    <p-button
+      label="Reset"
+      size="small"
+      [text]="true"
+      severity="secondary"
+      (onClick)="resetFilters()"
+    ></p-button>
     }
   </div>
 
@@ -120,7 +124,10 @@
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-record>
-        <tr class="hover:bg-sky-50/50 transition-colors" [class]="'status-rail-' + (record.action === 'create' ? 'success' : record.action === 'delete' ? 'danger' : 'info')">
+        <tr
+          class="hover:bg-primary-50/50 transition-colors"
+          [class]="'status-rail-' + (record.action === 'create' ? 'success' : record.action === 'delete' ? 'danger' : 'info')"
+        >
           <td class="whitespace-nowrap">
             {{ record.occurredAt | date: 'medium' }}
           </td>
@@ -144,14 +151,20 @@
           </td>
           <td class="text-xs text-slate-500">
             @if (directoryType(record.tableName); as type) {
-            <hms-entity-name [type]="type" [id]="record.recordId"></hms-entity-name>
+            <hms-entity-name
+              [type]="type"
+              [id]="record.recordId"
+            ></hms-entity-name>
             } @else {
             <span class="font-mono">{{ record.recordId }}</span>
             }
           </td>
           <td class="text-xs text-slate-500">
             @if (record.changedByAccountId) {
-            <hms-entity-name type="doctor" [id]="record.changedByAccountId"></hms-entity-name>
+            <hms-entity-name
+              type="doctor"
+              [id]="record.changedByAccountId"
+            ></hms-entity-name>
             } @else { System }
           </td>
           <td class="text-center">
@@ -195,7 +208,12 @@
       <div>
         <div class="text-slate-500 mb-1">Record ID</div>
         @if (directoryType(record.tableName); as type) {
-        <div class="font-medium text-slate-900"><hms-entity-name [type]="type" [id]="record.recordId"></hms-entity-name></div>
+        <div class="font-medium text-slate-900">
+          <hms-entity-name
+            [type]="type"
+            [id]="record.recordId"
+          ></hms-entity-name>
+        </div>
         }
         <div class="font-mono text-slate-900 text-xs">
           {{ record.recordId }}
@@ -211,13 +229,16 @@
         <div class="text-slate-500 mb-1">Changed By</div>
         <div class="font-medium text-slate-900 text-xs">
           @if (record.changedByAccountId) {
-          <hms-entity-name type="doctor" [id]="record.changedByAccountId"></hms-entity-name>
+          <hms-entity-name
+            type="doctor"
+            [id]="record.changedByAccountId"
+          ></hms-entity-name>
           } @else { System (No Auth Context) }
         </div>
       </div>
       @if (record.correlationId) {
       <div
-        class="col-span-1 sm:col-span-2 flex items-center justify-between bg-sky-50/50 p-2 rounded border border-sky-100"
+        class="col-span-1 sm:col-span-2 flex items-center justify-between bg-primary-50/50 p-2 rounded border border-primary-100"
       >
         <div>
           <div class="text-slate-500 mb-1 text-xs">Correlation ID</div>
