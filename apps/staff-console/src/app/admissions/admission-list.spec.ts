@@ -10,12 +10,23 @@ import { UsersApiService } from '../users/users-api.service.js';
 import { MasterDataApiService } from '../master-data/master-data-api.service.js';
 
 describe('AdmissionList', () => {
-  function setup(overrides: { doctors?: unknown[]; wards?: unknown[] } = {}) {
+  function setup(
+    overrides: {
+      doctors?: unknown[];
+      wards?: unknown[];
+      admissions?: unknown[];
+    } = {},
+  ) {
     const admissionsApi = {
       list: jest.fn().mockReturnValue(
         of({
-          data: [],
-          meta: { total: 0, page: 1, limit: 10, totalPages: 0 },
+          data: overrides.admissions ?? [],
+          meta: {
+            total: overrides.admissions?.length ?? 0,
+            page: 1,
+            limit: 10,
+            totalPages: overrides.admissions?.length ? 1 : 0,
+          },
         }),
       ),
       listActive: jest.fn().mockReturnValue(of([])),
@@ -68,6 +79,34 @@ describe('AdmissionList', () => {
     expect(call.page).toBe(1);
     expect(call.limit).toBe(fixture.componentInstance.pageSize());
     expect(fixture.componentInstance.admissions()).toEqual([]);
+  });
+
+  it('links the patient name to the patient record', async () => {
+    const { fixture } = setup({
+      admissions: [
+        {
+          id: 'admission-1',
+          patientId: 'patient-1',
+          admissionSource: 'OPD',
+          admittingDoctorId: 'doctor-1',
+          wardId: 'ward-1',
+          bedId: 'bed-1',
+          admissionDate: '2027-01-02T00:00:00Z',
+          status: 'Admitted',
+        },
+      ],
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+    expect(rows).toHaveLength(1);
+    const link = rows[0].querySelector(
+      'a[href="/clinical/patients/patient-1"]',
+    );
+    expect(link).not.toBeNull();
+    expect(link.textContent).toContain('patient-1');
   });
 
   it('requests the correct page when the table lazy-loads a later page', async () => {

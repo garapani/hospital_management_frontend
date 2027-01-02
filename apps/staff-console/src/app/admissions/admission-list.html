@@ -130,10 +130,15 @@
       <ng-template pTemplate="body" let-admission>
         <tr [class]="'status-rail-' + statusSeverity(admission.status)">
           <td>
-            <hms-entity-name
-              type="patient"
-              [id]="admission.patientId"
-            ></hms-entity-name>
+            <a
+              [routerLink]="['/clinical/patients', admission.patientId]"
+              class="accent-link"
+            >
+              <hms-entity-name
+                type="patient"
+                [id]="admission.patientId"
+              ></hms-entity-name>
+            </a>
           </td>
           <td>
             <p-tag

@@ -31,7 +31,7 @@ export interface DirectoryResolveRequest {
 
 export interface DirectoryResolveResult {
   patients: Record<string, { displayName: string; patientNo: string }>;
-  doctors: Record<string, { displayName: string }>;
+  doctors: Record<string, { displayName: string; username: string | null }>;
   wards: Record<string, { displayName: string }>;
   beds: Record<string, { displayName: string }>;
   items: Record<string, { displayName: string }>;
@@ -47,7 +47,9 @@ export interface DirectoryResolveResult {
 export class DirectoryApiService {
   private readonly api = inject(ApiClientService);
 
-  resolve(request: DirectoryResolveRequest): Observable<DirectoryResolveResult> {
+  resolve(
+    request: DirectoryResolveRequest,
+  ): Observable<DirectoryResolveResult> {
     return this.api.post<DirectoryResolveResult>('/directory/resolve', request);
   }
 }

@@ -7,7 +7,10 @@ import {
   DirectoryResolveResult,
 } from './directory-api.service.js';
 
-const REQUEST_FIELD: Record<DirectoryEntityType, keyof DirectoryResolveRequest> = {
+const REQUEST_FIELD: Record<
+  DirectoryEntityType,
+  keyof DirectoryResolveRequest
+> = {
   patient: 'patientIds',
   doctor: 'doctorIds',
   ward: 'wardIds',
@@ -21,19 +24,20 @@ const REQUEST_FIELD: Record<DirectoryEntityType, keyof DirectoryResolveRequest> 
   department: 'departmentIds',
 };
 
-const RESULT_FIELD: Record<DirectoryEntityType, keyof DirectoryResolveResult> = {
-  patient: 'patients',
-  doctor: 'doctors',
-  ward: 'wards',
-  bed: 'beds',
-  item: 'items',
-  orderItem: 'orderItems',
-  test: 'tests',
-  imagingItem: 'imagingItems',
-  invoice: 'invoices',
-  employee: 'employees',
-  department: 'departments',
-};
+const RESULT_FIELD: Record<DirectoryEntityType, keyof DirectoryResolveResult> =
+  {
+    patient: 'patients',
+    doctor: 'doctors',
+    ward: 'wards',
+    bed: 'beds',
+    item: 'items',
+    orderItem: 'orderItems',
+    test: 'tests',
+    imagingItem: 'imagingItems',
+    invoice: 'invoices',
+    employee: 'employees',
+    department: 'departments',
+  };
 
 interface PendingBatch {
   ids: Map<DirectoryEntityType, Set<string>>;
@@ -98,7 +102,10 @@ export class DirectoryResolverService {
     });
   }
 
-  private settle(batch: PendingBatch, result: DirectoryResolveResult | null): void {
+  private settle(
+    batch: PendingBatch,
+    result: DirectoryResolveResult | null,
+  ): void {
     for (const [key, callbacks] of batch.waiters) {
       const separatorIndex = key.indexOf(':');
       const type = key.slice(0, separatorIndex) as DirectoryEntityType;
@@ -114,12 +121,22 @@ export class DirectoryResolverService {
    * affordance that shipped; found live 2026-09-02 across Nursing, OT, and every other
    * `<hms-entity-name>` consumer). Patient is the one type with a second human-readable
    * identifier worth surfacing (`patientNo`, e.g. "Asha Verma (PAT-2026-00001)") — matching what
-   * every patient-search picker in this app already shows; every other type shows the bare name.
+   * every patient-search picker in this app already shows. Doctors likewise show their login
+   * username as the identifier ("Asha Verma (dr.asha)"), while every other type shows the bare
+   * name.
    */
-  private formatName(type: DirectoryEntityType, entry: { displayName: string; patientNo?: string } | undefined): string | null {
+  private formatName(
+    type: DirectoryEntityType,
+    entry:
+      | { displayName: string; patientNo?: string; username?: string | null }
+      | undefined,
+  ): string | null {
     if (!entry) return null;
     if (type === 'patient' && entry.patientNo) {
       return `${entry.displayName} (${entry.patientNo})`;
+    }
+    if (type === 'doctor' && entry.username) {
+      return `${entry.displayName} (${entry.username})`;
     }
     return entry.displayName;
   }

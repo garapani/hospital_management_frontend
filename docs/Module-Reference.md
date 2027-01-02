@@ -145,7 +145,9 @@ mono raw-`id` fallback; re-resolves on id/type change. `directory-resolver.servi
 resolutions per session. `directory-api.service.ts` — the one endpoint:
 `POST /directory/resolve` with parallel `DirectoryResolveRequest` arrays; `DirectoryEntityType` =
 `patient | doctor | ward | bed | item | orderItem | test | imagingItem | invoice | employee |
-department`. Patients additionally carry `patientNo` (`formatName` → "Asha Verma (PAT-2026-00001)").
+department`. Patients additionally carry `patientNo` (`formatName` → "Asha Verma (PAT-2026-00001)")
+and doctors carry their login `username` (`formatName` → "Asha Verma (dr.asha)"); all other types
+render the bare display name.
 Consumers app-wide (patients, appointments, billing, payroll, orders, nursing, admissions, ot,
 maternity, vaccination, inventory, ward-supply, pharmacy, lab, radiology, ssu, reporting, audit,
 admin-dashboard, tenants, dashboard, insurance).

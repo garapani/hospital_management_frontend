@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { DirectoryResolverService } from './directory-resolver.service.js';
-import { DirectoryApiService, DirectoryResolveResult } from './directory-api.service.js';
+import {
+  DirectoryApiService,
+  DirectoryResolveResult,
+} from './directory-api.service.js';
 
 const EMPTY_RESULT: DirectoryResolveResult = {
   patients: {},
@@ -18,11 +21,17 @@ const EMPTY_RESULT: DirectoryResolveResult = {
 };
 
 describe('DirectoryResolverService', () => {
-  function setup(resolveResult: Partial<DirectoryResolveResult> | 'error' = {}) {
+  function setup(
+    resolveResult: Partial<DirectoryResolveResult> | 'error' = {},
+  ) {
     const directoryApi = {
-      resolve: jest.fn().mockReturnValue(
-        resolveResult === 'error' ? throwError(() => new Error('boom')) : of({ ...EMPTY_RESULT, ...resolveResult }),
-      ),
+      resolve: jest
+        .fn()
+        .mockReturnValue(
+          resolveResult === 'error'
+            ? throwError(() => new Error('boom'))
+            : of({ ...EMPTY_RESULT, ...resolveResult }),
+        ),
     } as unknown as DirectoryApiService;
 
     TestBed.configureTestingModule({
@@ -34,8 +43,12 @@ describe('DirectoryResolverService', () => {
 
   it('batches multiple resolve calls made in the same tick into a single API call', async () => {
     const { service, directoryApi } = setup({
-      patients: { 'patient-1': { displayName: 'Jane Doe', patientNo: 'PAT-1' } },
-      doctors: { 'doctor-1': { displayName: 'Dr. Smith' } },
+      patients: {
+        'patient-1': { displayName: 'Jane Doe', patientNo: 'PAT-1' },
+      },
+      doctors: {
+        'doctor-1': { displayName: 'Dr. Smith', username: 'dr.smith' },
+      },
     });
 
     const results: (string | null)[] = [];
@@ -47,15 +60,22 @@ describe('DirectoryResolverService', () => {
     await Promise.resolve();
 
     expect(directoryApi.resolve).toHaveBeenCalledTimes(1);
-    expect(directoryApi.resolve).toHaveBeenCalledWith({ patientIds: ['patient-1'], doctorIds: ['doctor-1'] });
+    expect(directoryApi.resolve).toHaveBeenCalledWith({
+      patientIds: ['patient-1'],
+      doctorIds: ['doctor-1'],
+    });
     expect(results).toContain('Jane Doe (PAT-1)');
-    expect(results).toContain('Dr. Smith');
+    expect(results).toContain('Dr. Smith (dr.smith)');
   });
 
-  it('appends patientNo for a resolved patient, but shows other types by name alone', async () => {
+  it('appends patientNo for patients and username for doctors, but shows other types by name alone', async () => {
     const { service } = setup({
-      patients: { 'patient-1': { displayName: 'Jane Doe', patientNo: 'PAT-1' } },
-      doctors: { 'doctor-1': { displayName: 'Dr. Smith' } },
+      patients: {
+        'patient-1': { displayName: 'Jane Doe', patientNo: 'PAT-1' },
+      },
+      doctors: {
+        'doctor-1': { displayName: 'Dr. Smith', username: 'dr.smith' },
+      },
       wards: { 'ward-1': { displayName: 'General Ward' } },
     });
 
@@ -69,8 +89,21 @@ describe('DirectoryResolverService', () => {
     await Promise.resolve();
 
     expect(patientName).toBe('Jane Doe (PAT-1)');
-    expect(doctorName).toBe('Dr. Smith');
+    expect(doctorName).toBe('Dr. Smith (dr.smith)');
     expect(wardName).toBe('General Ward');
+  });
+
+  it('shows a doctor by name alone when the account has no username', async () => {
+    const { service } = setup({
+      doctors: { 'doctor-1': { displayName: 'Dr. Smith', username: null } },
+    });
+
+    let doctorName: string | null = 'unset';
+    service.resolve('doctor', 'doctor-1').subscribe((n) => (doctorName = n));
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(doctorName).toBe('Dr. Smith');
   });
 
   it('resolves the six extended entity types added for the 2026-09-02 raw-UUID sweep', async () => {
@@ -84,12 +117,22 @@ describe('DirectoryResolverService', () => {
     });
 
     const results: Record<string, string | null> = {};
-    service.resolve('orderItem', 'oi-1').subscribe((n) => (results['orderItem'] = n));
+    service
+      .resolve('orderItem', 'oi-1')
+      .subscribe((n) => (results['orderItem'] = n));
     service.resolve('test', 'test-1').subscribe((n) => (results['test'] = n));
-    service.resolve('imagingItem', 'img-1').subscribe((n) => (results['imagingItem'] = n));
-    service.resolve('invoice', 'inv-1').subscribe((n) => (results['invoice'] = n));
-    service.resolve('employee', 'emp-1').subscribe((n) => (results['employee'] = n));
-    service.resolve('department', 'dept-1').subscribe((n) => (results['department'] = n));
+    service
+      .resolve('imagingItem', 'img-1')
+      .subscribe((n) => (results['imagingItem'] = n));
+    service
+      .resolve('invoice', 'inv-1')
+      .subscribe((n) => (results['invoice'] = n));
+    service
+      .resolve('employee', 'emp-1')
+      .subscribe((n) => (results['employee'] = n));
+    service
+      .resolve('department', 'dept-1')
+      .subscribe((n) => (results['department'] = n));
     await Promise.resolve();
     await Promise.resolve();
 
@@ -103,7 +146,9 @@ describe('DirectoryResolverService', () => {
 
   it('caches a resolved id and never calls the API for it again', async () => {
     const { service, directoryApi } = setup({
-      patients: { 'patient-1': { displayName: 'Jane Doe', patientNo: 'PAT-1' } },
+      patients: {
+        'patient-1': { displayName: 'Jane Doe', patientNo: 'PAT-1' },
+      },
     });
 
     service.resolve('patient', 'patient-1').subscribe();
