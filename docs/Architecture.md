@@ -68,18 +68,18 @@ license-manager dependency). Do not bump either major without re-checking.
 `src/main.ts` bootstraps `App` (`src/app/app.ts`) with `appConfig` (`src/app/app.config.ts`).
 Provider chain, in registration order:
 
-| Provider | Purpose |
-|---|---|
-| `provideBrowserGlobalErrorListeners()` | global error capture |
-| `provideRouter(appRoutes)` | router with the full route tree |
-| `provideAnimationsAsync()` | PrimeNG animation triggers (`@angular/animations` runtime dep is required) |
-| `provideHttpClient(withInterceptors([authInterceptor]))` | HTTP + the single registered interceptor |
-| `{ provide: API_BASE_URL, useValue: environment.apiBaseUrl }` | from `src/environments/environment.ts` (dev: `http://localhost:3005/api`; prod fileReplacements: `'/api'`) |
-| `{ provide: TENANT_ID, useFactory: resolveTenantId }` | subdomain → tenant id; `admin` subdomain → `PLATFORM_TENANT_ID` (`'__platform'`); base domains/IP/localhost → env default (`'demo'` dev); otherwise first hostname segment |
-| `provideAuthBootstrap()` | app initializer: silent refresh on startup when a refresh token survived reload |
-| `provideBrandingBootstrap()` | app initializer: fetch tenant branding before first paint (platform console skips) |
-| `providePrimeNG({ theme: { preset: VaidyaTealPreset, options: { darkModeSelector: false, cssLayer: { name: 'primeng', order: 'tailwind-base, primeng, tailwind-utilities' } } } })` | PrimeNG theming |
-| `MessageService` / `ConfirmationService` | global toast + confirm; rendered once in `shell/shell-chrome.html` (`<p-toast>`, `<p-confirmDialog>`) |
+| Provider                                                                                                                                                                            | Purpose                                                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `provideBrowserGlobalErrorListeners()`                                                                                                                                              | global error capture                                                                                                                                                       |
+| `provideRouter(appRoutes)`                                                                                                                                                          | router with the full route tree                                                                                                                                            |
+| `provideAnimationsAsync()`                                                                                                                                                          | PrimeNG animation triggers (`@angular/animations` runtime dep is required)                                                                                                 |
+| `provideHttpClient(withInterceptors([authInterceptor]))`                                                                                                                            | HTTP + the single registered interceptor                                                                                                                                   |
+| `{ provide: API_BASE_URL, useValue: environment.apiBaseUrl }`                                                                                                                       | from `src/environments/environment.ts` (dev: `http://localhost:3005/api`; prod fileReplacements: `'/api'`)                                                                 |
+| `{ provide: TENANT_ID, useFactory: resolveTenantId }`                                                                                                                               | subdomain → tenant id; `admin` subdomain → `PLATFORM_TENANT_ID` (`'__platform'`); base domains/IP/localhost → env default (`'demo'` dev); otherwise first hostname segment |
+| `provideAuthBootstrap()`                                                                                                                                                            | app initializer: silent refresh on startup when a refresh token survived reload                                                                                            |
+| `provideBrandingBootstrap()`                                                                                                                                                        | app initializer: fetch tenant branding before first paint (platform console skips)                                                                                         |
+| `providePrimeNG({ theme: { preset: VaidyaTealPreset, options: { darkModeSelector: false, cssLayer: { name: 'primeng', order: 'tailwind-base, primeng, tailwind-utilities' } } } })` | PrimeNG theming                                                                                                                                                            |
+| `MessageService` / `ConfirmationService`                                                                                                                                            | global toast + confirm; rendered once in `shell/shell-chrome.html` (`<p-toast>`, `<p-confirmDialog>`)                                                                      |
 
 Theming lives in `app.config.ts`: `VaidyaTealPreset = definePreset(Aura, {...})` seeds the
 `primary-*`/`surface-*` Tailwind color utilities (via `tailwindcss-primeui`) and PrimeNG semantic
@@ -124,23 +124,25 @@ have no leaf guard (shell guard only). `login` and `change-password` sit outside
 (change-password deliberately unguarded — the backend issues no tokens for must-change-password
 accounts). `{ path: '**', redirectTo: '' }` funnels unknown URLs to the root redirect guard.
 
-| Area | Route prefix(es) | Guard |
-|---|---|---|
-| Auth/onboarding | `/login`, `/change-password` | none |
-| Platform (Super Admin) | `/platform/dashboard`, `/platform/tenants(/…)`, `/platform/catalog`, `/platform/admins(/…)`, `/platform/audit` | `platformGuard` (parent) — no leaf guards |
-| Tenant shell | everything else | `tenantGuard` (parent) + per-leaf `permissionGuard` |
-| Landing resolution | `''` | `rootRedirectGuard` |
+| Area                   | Route prefix(es)                                                                                               | Guard                                               |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Auth/onboarding        | `/login`, `/change-password`                                                                                   | none                                                |
+| Platform (Super Admin) | `/platform/dashboard`, `/platform/tenants(/…)`, `/platform/catalog`, `/platform/admins(/…)`, `/platform/audit` | `platformGuard` (parent) — no leaf guards           |
+| Tenant shell           | everything else                                                                                                | `tenantGuard` (parent) + per-leaf `permissionGuard` |
+| Landing resolution     | `''`                                                                                                           | `rootRedirectGuard`                                 |
 
 The two shells share one chrome component: `shell/shell-chrome.ts/.html` renders the sidebar frame,
 top bar (notifications bell with unread count + recent list, user menu with initials, roles,
 self-service Change Password dialog), the global `<p-toast>`/`<p-confirmDialog>`, and
-`<router-outlet>`. Sidebar `<a>` nav links are **projected in** by the wrapping shell
-(`<ng-container shellNav>`), so `app-shell.html` (tenant nav, grouped under Dashboard / Clinical /
-Operations / Back Office / HR & Payroll / Administration section labels) and `platform-shell.html`
-(platform nav) each own their link set. Every nav link is individually gated by literal permission
-strings via `auth.hasPermission('...')` in the template (e.g. Invoices under `billing.read`,
-Vitals under `vitals.manage` — note the nav uses the *manage* string while the route guard is
-`vitals.read`; Billing Settings under `master-data.manage`, matching its route guard).
+`<router-outlet>`. The sidebar is searchable: `shell/nav-menu/` (`NavMenu`) renders a projected
+`NavSection[]` model with a "Find a screen…" filter, one clearly active item (`aria-current`), and
+exact/excluded-prefix matching so e.g. Ward Board never also highlights Admissions. The wrapping
+shells build those models in `app-shell.ts` (tenant; sections Overview / Finance / Clinical /
+Operations / Back Office / HR & Payroll / Administration) and `platform-shell.ts` (platform), each
+gated by literal permission strings via `auth.hasPermission('...')`. Noteworthy asymmetries are
+preserved: the Vitals nav item checks `vitals.manage` while its route guard is `vitals.read`; the
+Billing Settings item accepts `master-data.manage` OR `billing.read`; the Dashboard item shows for
+`appointment.read` OR `nursing.read`.
 
 ## Auth & session flow
 
@@ -180,7 +182,7 @@ Everything lives in `@org/auth` (`libs/auth/src/lib/`):
 - **Guards** (`auth.guard.ts`): `authGuard` (authenticated?), `permissionGuard(perm | perm[])`
   (any permission; false when unauthenticated, so it covers login too; redirects to `/login`),
   `platformGuard` / `tenantGuard` (authenticated + audience cross-check; wrong audience is sent to
-  the *other* console's landing, not `/login`). `isPlatformAdmin` is derived from the JWT
+  the _other_ console's landing, not `/login`). `isPlatformAdmin` is derived from the JWT
   `hospitalId === '__platform'`, not a role name.
 - **`hasPermission()`** reads the decoded JWT claims for **UI gating only** — the backend's
   PermissionGuard is the security boundary. This codebase follows that: write actions on screens
@@ -234,13 +236,13 @@ orderItem | test | imagingItem | invoice | employee | department`.
 ## Shared UI & styling vocabulary
 
 `src/styles.css` defines the layer order and the app's utility-class vocabulary (all inside
-`@layer tailwind-utilities` so templates can reference them and any *new* name must be defined here
+`@layer tailwind-utilities` so templates can reference them and any _new_ name must be defined here
 or it silently renders unstyled):
 
 - Surfaces: `.surface-panel`, `.surface-card`, `.surface-modal`, `.surface-input` (solid white on
   slate with crisp borders/shadows — not translucency).
-- Accent: `.accent-bg`, `.accent-text` (brand teal `primary-600` actions only; status colors are
-  reserved for state).
+- Accent: `.accent-bg`, `.accent-text`, `.accent-link` (brand teal actions only; status colors
+  are reserved for state). `.accent-link` adds the consistent hover underline for inline links.
 - Nav: `.nav-item`, `.nav-item-active`, `.nav-section-label`, `.brand-mark`.
 - Type: `.page-title`, `.page-subtitle`; fonts: Inter (body), Space Grotesk (`--font-display`),
   JetBrains Mono (clinical/financial digits).
@@ -249,12 +251,16 @@ or it silently renders unstyled):
 - Status rails: `.status-rail-success|warn|danger|info|secondary` (3px left border colored from
   `--status-*` CSS vars that mirror PrimeNG severity colors) — driven by the same
   `*StatusSeverity()` helpers that feed `p-tag` severities.
+- Interaction/accessibility: brand `:focus-visible` outlines on links and buttons, `.surface-input:focus`
+  rings, `.p-button-label { white-space: nowrap }` so toolbar buttons wrap as whole controls, and
+  the shell's "Skip to main content" link targets `#main-content`.
 
 > Note: CLAUDE.md/older docs refer to a `glass-*`/`gradient-*` vocabulary; the current
 > `styles.css` contains the `surface-*`/`accent-*`/`nav-*`/`status-rail-*` tokens above instead —
 > trust the file, not the older naming.
 
 Document/print & download helpers in `app/shared/` (each with a spec):
+
 - `download-blob.util.ts` — `downloadBlob(blob, filename)` forces a save (CSV/Excel/PDF exports).
   Used by `accounting/accounting-console.ts` (report exports) and
   `reporting/reporting-dashboard/reporting-dashboard.ts`.

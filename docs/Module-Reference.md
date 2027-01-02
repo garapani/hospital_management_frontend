@@ -27,14 +27,14 @@ Cross-cutting conventions (subscribe-with-error, lazy `p-table`, conditional que
 
 ### Platform console (PlatformShell)
 
-| Route | Component | Leaf guard |
-|---|---|---|
-| `/platform/dashboard` | `admin-dashboard/admin-dashboard.ts` → `AdminDashboard` | none (parent only) |
-| `/platform/tenants` | `tenants/tenant-list/tenant-list.ts` → `TenantList` | none |
-| `/platform/tenants/:id` | `tenants/tenant-detail/tenant-detail.ts` → `TenantDetail` | none |
-| `/platform/catalog` | `global-catalog/global-catalog-list.ts` → `GlobalCatalogList` | none |
-| `/platform/admins`, `/platform/admins/:id` | `users/user-list.ts`, `users/user-detail.ts` *(reused from tenant tree)* | none |
-| `/platform/audit` | `audit/audit-list.ts` → `AuditList` *(reused)* | none |
+| Route                                      | Component                                                                | Leaf guard         |
+| ------------------------------------------ | ------------------------------------------------------------------------ | ------------------ |
+| `/platform/dashboard`                      | `admin-dashboard/admin-dashboard.ts` → `AdminDashboard`                  | none (parent only) |
+| `/platform/tenants`                        | `tenants/tenant-list/tenant-list.ts` → `TenantList`                      | none               |
+| `/platform/tenants/:id`                    | `tenants/tenant-detail/tenant-detail.ts` → `TenantDetail`                | none               |
+| `/platform/catalog`                        | `global-catalog/global-catalog-list.ts` → `GlobalCatalogList`            | none               |
+| `/platform/admins`, `/platform/admins/:id` | `users/user-list.ts`, `users/user-detail.ts` _(reused from tenant tree)_ | none               |
+| `/platform/audit`                          | `audit/audit-list.ts` → `AuditList` _(reused)_                           | none               |
 
 No leaf `permissionGuard` in the platform tree: reaching it requires `platformGuard`, and a Super
 Admin holds every permission (`platform-shell.ts` comment — per-entry checks would be noise). The
@@ -44,72 +44,87 @@ reused user/audit components need no parameterization: the JWT's tenant scopes `
 
 ### Tenant console (AppShell)
 
-| Area (nav section) | Route | Component | Leaf guard |
-|---|---|---|---|
-| Dashboard | `/dashboard` | `dashboard/dashboard-home.ts` → `DashboardHome` | none (shell only) |
-| — | `/notifications` | `notifications/notification-list.ts` → `NotificationList` | none (shell only) |
-| Invoices | `/billing/invoices`, `/billing/invoices/:id` | `billing/invoice-list/…`, `billing/invoice-detail/…` | `BILLING_READ` |
-| Insurance | `/insurance` | `insurance/insurance-dashboard/…` → `InsuranceDashboard` | `INSURANCE_READ` |
-| Accounting | `/accounting` | `accounting/accounting-console.ts` → `AccountingConsole` | `ACCOUNTING_READ` |
-| Clinical | `/clinical/patients`, `/:id` | `patients/patient-list.ts`, `patients/patient-detail.ts` | `PATIENTS_READ` |
-| Clinical | `/clinical/appointments`, `/:id` | `appointments/appointment-list.ts`, `appointment-detail.ts` | `APPOINTMENTS_READ` |
-| Clinical | `/clinical/triage`, `/:id` | `triage/triage-list.ts`, `triage/triage-detail.ts` | `TRIAGE_READ` |
-| Clinical | `/clinical/vitals` | `vitals/vital-list.ts` → `VitalList` | `VITALS_READ` |
-| Clinical | `/clinical/encounters` | `encounters/encounter-list.ts` → `EncounterList` | `ENCOUNTER_READ` |
-| Clinical | `/clinical/nursing` | `nursing/nursing-console.ts` → `NursingConsole` | `NURSING_READ` |
-| Clinical | `/clinical/ot` | `ot/ot-list.ts` → `OtList` | `OT_READ` |
-| Clinical | `/clinical/maternity` | `maternity/maternity-list.ts` → `MaternityList` | `MATERNITY_READ` |
-| Clinical | `/clinical/vaccination` | `vaccination/vaccination-list.ts` → `VaccinationList` | `VACCINATION_READ` |
-| Clinical | `/clinical/orders`, `/:id` | `orders/order-list.ts`, `orders/order-detail.ts` | `ORDER_READ` |
-| Clinical | `/clinical/lab`, `/clinical/lab/:id` | `lab/lab-requisitions-list/…`, `lab/lab-requisition-detail/…` | `LAB_READ` |
-| Clinical | `/clinical/lab/catalog` | `lab/lab-tests/lab-tests.ts` → `LabTests` | `LAB_CATALOG_MANAGE` |
-| Clinical | `/clinical/radiology`, `/:id` | `radiology/radiology-requisitions-list.ts`, `radiology-requisition-detail.ts` | `RADIOLOGY_READ` |
-| Clinical | `/clinical/radiology/catalog` | `radiology/radiology-catalog.ts` → `RadiologyCatalog` | `RADIOLOGY_CATALOG_MANAGE` |
-| Clinical | `/clinical/pharmacy`, `/:id` | `pharmacy/pharmacy-dispensing-list.ts`, `pharmacy-dispensing-detail.ts` | `PHARMACY_READ` |
-| Operations | `/admissions`, `/admissions/:id` | `admissions/admission-list.ts`, `admission-detail.ts` | `ADMISSION_READ` |
-| Operations | `/admissions/ward-board` *(declared before `/:id`)* | `admissions/ward-board.ts` → `WardBoard` | `ADMISSION_READ` |
-| Operations | `/inventory`, `/inventory/purchase-orders`, `/inventory/purchase-orders/:id`, `/inventory/requisitions`, `/inventory/requisitions/:id` | `inventory/` subfolders (5 screens) | `INVENTORY_READ` |
-| Operations | `/cssd` | `cssd/cssd-console.ts` → `CssdConsole` | `CSSD_READ` |
-| Operations | `/ward-supply` | `ward-supply/ward-supply-console.ts` → `WardSupplyConsole` | `WARD_SUPPLY_READ` |
-| Operations | `/fixed-assets` | `fixed-assets/fixed-assets-console.ts` → `FixedAssetsConsole` | `FIXED_ASSET_READ` |
-| Back Office | `/fraction` | `fraction/fraction-console.ts` → `FractionConsole` | `FRACTION_READ` |
-| Back Office | `/helpdesk` | `helpdesk/helpdesk-list.ts` → `HelpdeskList` | `[HELPDESK_READ, HELPDESK_CREATE]` (OR) |
-| Back Office | `/helpdesk/:id` | `helpdesk/helpdesk-ticket-detail.ts` | `HELPDESK_READ` |
-| Back Office | `/ssu` | `ssu/ssu-list.ts` → `SsuList` | `SSU_READ` |
-| HR & Payroll | `/employees` | `employees/employee-list.ts` → `EmployeeList` | `EMPLOYEE_READ` |
-| HR & Payroll | `/payroll` | `payroll/payroll-list.ts` → `PayrollList` | `PAYROLL_READ` |
-| Administration | `/reporting` | `reporting/reporting-dashboard/…` → `ReportingDashboard` | `REPORTING_READ` |
-| Administration | `/admin/users`, `/admin/users/:id` | `users/user-list.ts`, `users/user-detail.ts` | `IDENTITY_ACCOUNTS_MANAGE` |
-| Administration | `/admin/master-data` | `master-data/master-data-list.ts` → `MasterDataList` | `MASTER_DATA_MANAGE` |
-| Administration | `/admin/billing-settings` | `billing/billing-settings/billing-settings.ts` | `MASTER_DATA_MANAGE` |
-| Administration | `/admin/audit` | `audit/audit-list.ts` → `AuditList` | `AUDIT_READ` |
-| Auth | `/login`, `/change-password` | `login/login.ts`, `change-password/change-password.ts` | none |
+| Area (nav section) | Route                                                                                                                                  | Component                                                                     | Leaf guard                              |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------- |
+| Dashboard          | `/dashboard`                                                                                                                           | `dashboard/dashboard-home.ts` → `DashboardHome`                               | none (shell only)                       |
+| —                  | `/notifications`                                                                                                                       | `notifications/notification-list.ts` → `NotificationList`                     | none (shell only)                       |
+| Invoices           | `/billing/invoices`, `/billing/invoices/:id`                                                                                           | `billing/invoice-list/…`, `billing/invoice-detail/…`                          | `BILLING_READ`                          |
+| Insurance          | `/insurance`                                                                                                                           | `insurance/insurance-dashboard/…` → `InsuranceDashboard`                      | `INSURANCE_READ`                        |
+| Accounting         | `/accounting`                                                                                                                          | `accounting/accounting-console.ts` → `AccountingConsole`                      | `ACCOUNTING_READ`                       |
+| Clinical           | `/clinical/patients`, `/:id`                                                                                                           | `patients/patient-list.ts`, `patients/patient-detail.ts`                      | `PATIENTS_READ`                         |
+| Clinical           | `/clinical/appointments`, `/:id`                                                                                                       | `appointments/appointment-list.ts`, `appointment-detail.ts`                   | `APPOINTMENTS_READ`                     |
+| Clinical           | `/clinical/triage`, `/:id`                                                                                                             | `triage/triage-list.ts`, `triage/triage-detail.ts`                            | `TRIAGE_READ`                           |
+| Clinical           | `/clinical/vitals`                                                                                                                     | `vitals/vital-list.ts` → `VitalList`                                          | `VITALS_READ`                           |
+| Clinical           | `/clinical/encounters`                                                                                                                 | `encounters/encounter-list.ts` → `EncounterList`                              | `ENCOUNTER_READ`                        |
+| Clinical           | `/clinical/nursing`                                                                                                                    | `nursing/nursing-console.ts` → `NursingConsole`                               | `NURSING_READ`                          |
+| Clinical           | `/clinical/ot`                                                                                                                         | `ot/ot-list.ts` → `OtList`                                                    | `OT_READ`                               |
+| Clinical           | `/clinical/maternity`                                                                                                                  | `maternity/maternity-list.ts` → `MaternityList`                               | `MATERNITY_READ`                        |
+| Clinical           | `/clinical/vaccination`                                                                                                                | `vaccination/vaccination-list.ts` → `VaccinationList`                         | `VACCINATION_READ`                      |
+| Clinical           | `/clinical/orders`, `/:id`                                                                                                             | `orders/order-list.ts`, `orders/order-detail.ts`                              | `ORDER_READ`                            |
+| Clinical           | `/clinical/lab`, `/clinical/lab/:id`                                                                                                   | `lab/lab-requisitions-list/…`, `lab/lab-requisition-detail/…`                 | `LAB_READ`                              |
+| Clinical           | `/clinical/lab/catalog`                                                                                                                | `lab/lab-tests/lab-tests.ts` → `LabTests`                                     | `LAB_CATALOG_MANAGE`                    |
+| Clinical           | `/clinical/radiology`, `/:id`                                                                                                          | `radiology/radiology-requisitions-list.ts`, `radiology-requisition-detail.ts` | `RADIOLOGY_READ`                        |
+| Clinical           | `/clinical/radiology/catalog`                                                                                                          | `radiology/radiology-catalog.ts` → `RadiologyCatalog`                         | `RADIOLOGY_CATALOG_MANAGE`              |
+| Clinical           | `/clinical/pharmacy`, `/:id`                                                                                                           | `pharmacy/pharmacy-dispensing-list.ts`, `pharmacy-dispensing-detail.ts`       | `PHARMACY_READ`                         |
+| Operations         | `/admissions`, `/admissions/:id`                                                                                                       | `admissions/admission-list.ts`, `admission-detail.ts`                         | `ADMISSION_READ`                        |
+| Operations         | `/admissions/ward-board` _(declared before `/:id`)_                                                                                    | `admissions/ward-board.ts` → `WardBoard`                                      | `ADMISSION_READ`                        |
+| Operations         | `/inventory`, `/inventory/purchase-orders`, `/inventory/purchase-orders/:id`, `/inventory/requisitions`, `/inventory/requisitions/:id` | `inventory/` subfolders (5 screens)                                           | `INVENTORY_READ`                        |
+| Operations         | `/cssd`                                                                                                                                | `cssd/cssd-console.ts` → `CssdConsole`                                        | `CSSD_READ`                             |
+| Operations         | `/ward-supply`                                                                                                                         | `ward-supply/ward-supply-console.ts` → `WardSupplyConsole`                    | `WARD_SUPPLY_READ`                      |
+| Operations         | `/fixed-assets`                                                                                                                        | `fixed-assets/fixed-assets-console.ts` → `FixedAssetsConsole`                 | `FIXED_ASSET_READ`                      |
+| Back Office        | `/fraction`                                                                                                                            | `fraction/fraction-console.ts` → `FractionConsole`                            | `FRACTION_READ`                         |
+| Back Office        | `/helpdesk`                                                                                                                            | `helpdesk/helpdesk-list.ts` → `HelpdeskList`                                  | `[HELPDESK_READ, HELPDESK_CREATE]` (OR) |
+| Back Office        | `/helpdesk/:id`                                                                                                                        | `helpdesk/helpdesk-ticket-detail.ts`                                          | `HELPDESK_READ`                         |
+| Back Office        | `/ssu`                                                                                                                                 | `ssu/ssu-list.ts` → `SsuList`                                                 | `SSU_READ`                              |
+| HR & Payroll       | `/employees`                                                                                                                           | `employees/employee-list.ts` → `EmployeeList`                                 | `EMPLOYEE_READ`                         |
+| HR & Payroll       | `/payroll`                                                                                                                             | `payroll/payroll-list.ts` → `PayrollList`                                     | `PAYROLL_READ`                          |
+| Administration     | `/reporting`                                                                                                                           | `reporting/reporting-dashboard/…` → `ReportingDashboard`                      | `REPORTING_READ`                        |
+| Administration     | `/admin/users`, `/admin/users/:id`                                                                                                     | `users/user-list.ts`, `users/user-detail.ts`                                  | `IDENTITY_ACCOUNTS_MANAGE`              |
+| Administration     | `/admin/master-data`                                                                                                                   | `master-data/master-data-list.ts` → `MasterDataList`                          | `MASTER_DATA_MANAGE`                    |
+| Administration     | `/admin/billing-settings`                                                                                                              | `billing/billing-settings/billing-settings.ts`                                | `MASTER_DATA_MANAGE`                    |
+| Administration     | `/admin/audit`                                                                                                                         | `audit/audit-list.ts` → `AuditList`                                           | `AUDIT_READ`                            |
+| Auth               | `/login`, `/change-password`                                                                                                           | `login/login.ts`, `change-password/change-password.ts`                        | none                                    |
 
-Sidebar nav links come from `shell/app-shell.html` (tenant; grouped under Dashboard / Clinical /
-Operations / Back Office / HR & Payroll / Administration) and `shell/platform-shell.html`
-(platform), each gated by literal permission strings. Noteworthy asymmetries: the Vitals nav item
-checks `vitals.manage` while the route guard is `vitals.read`; Billing Settings nav item sits under
-`master-data.manage` (its route guard); the Dashboard nav item shows for
-`appointment.read` OR `nursing.read`.
+Sidebar destinations come from the permission-gated `navSections` computed in `shell/app-shell.ts`
+(tenant; Overview / Finance / Clinical / Operations / Back Office / HR & Payroll / Administration)
+and `shell/platform-shell.ts` (platform), rendered by `shell/nav-menu/` with a screen filter.
+Noteworthy asymmetries: the Vitals nav item checks `vitals.manage` while the route guard is
+`vitals.read`; Billing Settings accepts `master-data.manage` or `billing.read`; the Dashboard nav
+item shows for `appointment.read` OR `nursing.read`. See Architecture.md for the nav model and
+exact/excluded-prefix active matching.
 
 ---
 
 ## App shell & shared infrastructure
 
 ### shell/
+
 Chrome shared by both consoles. `shell-chrome.ts/.html` (`ShellChrome`): sidebar frame + top bar +
-mobile drawer, the app-wide global hosts `<p-toast position="top-right">` and `<p-confirmDialog>`
+mobile drawer (close button + 40px top-bar controls), the app-wide global hosts `<p-toast position="top-right">` and `<p-confirmDialog>`
 (backed by root-provided `MessageService`/`ConfirmationService` in `app.config.ts`), notifications
 bell (unread badge, recent list, Mark-all-read — data from
 `notifications/notifications-api.service.ts` `getSummary()`; refetches on open), user menu
 (initials from `displayName ?? roles[0]`, every role listed, Change Password modal →
 `AuthService.changeOwnPassword` → `POST /accounts/me/password`, Logout → local `AuthService.logout`),
-and `<router-outlet>`. Nav links are projected by the wrapping shell via `<ng-container shellNav>`
-(so `app-shell.html` / `platform-shell.html` each own their link set). Branding read from
+and `<router-outlet>`. `app-shell.html` / `platform-shell.html` project `<hms-nav-menu>` into
+`<ng-container shellNav>` and own only the permission model for their links. Branding read from
 `branding/branding.service.ts` (logo + `displayName() ?? 'Vaidya'`). Both dropdowns close on
-outside click/Escape.
+outside click/Escape. In-shell screens must not mount their own `<p-toast>`/`<p-confirmDialog>`
+hosts — they would duplicate the shell hosts; login/change-password (outside the shell) keep a
+local toast host. The shell also renders a skip link to `#main-content`, and the patient search
+button stays available as an icon on mobile.
+
+### nav-menu/
+
+`nav-menu.ts/.html` (`NavMenu`) takes `[sections]` and renders the primary nav. It adds a
+"Find a screen…" filter (matches labels, routes, keywords and section names), a result count,
+recoverable no-results state, and active state via `isNavItemActive` (`nav-menu.model.ts`:
+exact routes, descendant routes, and excluded paths are all handled in one place). `AppShell` /
+`PlatformShell` inject `AuthService`, build `NavSection[]` in a `computed`, and include only
+permitted destinations.
 
 ### shared/ (utils)
+
 - `date.util.ts` — `todayLocal()`, `toLocalDateString()`, `toLocalDateTimeString()`: local-timezone
   (IST-correct) date helpers; exists because `toISOString().slice(0,10)` is UTC and wrong for
   Indian mornings. Users: appointments, maternity, vaccination, audit, employees.
@@ -122,6 +137,7 @@ outside click/Escape.
   (PDF report export), `reporting/reporting-dashboard` (events PDF export).
 
 ### directory/ (name resolution, not a routed page)
+
 `entity-name.ts` — `<hms-entity-name type id>` inline component: shows the resolved name, else a
 mono raw-`id` fallback; re-resolves on id/type change. `directory-resolver.service.ts` —
 `resolve(type, id): Observable<string|null>`: **coalesces every same-JS-tick call into one
@@ -135,6 +151,7 @@ maternity, vaccination, inventory, ward-supply, pharmacy, lab, radiology, ssu, r
 admin-dashboard, tenants, dashboard, insurance).
 
 ### branding/
+
 Per-tenant white-label, no component/template. `branding-api.service.ts` — public
 `GET /branding` (pre-login, resolved from `x-tenant-id`); platform-admin `GET /platform/tenants/
 :hospitalId/branding`, `PUT …/branding`, `POST …/branding/logo` (FormData `file`),
@@ -148,6 +165,7 @@ login page never flashes the default brand. Consumers: `login/login.ts`, `change
 `shell/shell-chrome.ts`; platform-admin CRUD consumed by `tenants/tenant-detail/tenant-detail.ts`.
 
 ### Root config files
+
 `main.ts` (bootstrapApplication), `app.ts`/`app.html` (`hms-root` + router-outlet),
 `app.config.ts` (providers — see Architecture.md), `app.routes.ts` (route tree above),
 `root-redirect.guard.ts` (audience-aware landing). Note: the `Permissions` enum is used only in
@@ -155,6 +173,7 @@ login page never flashes the default brand. Consumers: `login/login.ts`, `change
 `'rbac.manage'` in global-catalog — the latter is not in the enum).
 
 ### login/
+
 `login.ts` (`hms-login`): one screen for both consoles (`consoleLabel`/`consoleScope` from
 `TENANT_ID` vs `PLATFORM_TENANT_ID`). `resolveTenantLandingUrl(authService)` — exact-role table
 (`ROLE_LANDING_ROUTES`: Hospital Admin → `/admin/users`; Receptionist/Doctor/Nurse → `/dashboard`;
@@ -166,6 +185,7 @@ error. Outcome routing per `LoginOutcome`. `mustChangePassword` → navigate `/c
 `{ state: { username } }`. Branded via `BrandingService`.
 
 ### change-password/
+
 `change-password.ts` (`hms-change-password`): unauthenticated onboarding for must-change accounts
 (login 403 returns no tokens). Username prefilled from `history.state`. Calls
 `AuthService.changeInitialPassword` → `POST /auth/change-password`
@@ -174,6 +194,7 @@ refresh-on-401). Own `<p-toast>` (screen is outside the shell), min-8 new passwo
 password is incorrect". Deps: `@org/auth`, `../branding/branding.service.js`.
 
 ### dashboard/
+
 `dashboard-home.ts` (`DashboardHome`, `/dashboard`): role-shaped widget hub — 12 role booleans
 (`isReceptionist`, `isDoctor`, `isNurse`, `isPharmacist`, `isLabTechnician`,
 `isRadiologyTechnician`, `isBillingStaff`, `isInventoryManager`, `isHrPayrollAdmin`,
@@ -187,6 +208,7 @@ records, and a Hospital Admin cross-domain snapshot (staff/appointments/tickets 
 independent loading/error signals. Hospital Admin widget added by commit 071fc82.
 
 ### notifications/
+
 `notifications-api.service.ts` — `GET /notifications/summary` → `NotificationSummary
 {unreadCount, recentNotifications}` (consumed by shell-chrome, not this page);
 `PATCH /notifications/:id/read`; `POST /notifications/mark-all-read`;
@@ -200,6 +222,7 @@ imports in the component.
 ## Platform console (Super Admin)
 
 ### admin-dashboard
+
 Super Admin landing ("System overview and quick insights"): stat cards, **Tenants by Status** bar
 chart (chart.js; data computed live from tenant `status`), recent activity (audit), quick-action
 links, recent-tenants table. No module-owned service — injects `tenants/tenants-api.service.ts`
@@ -211,6 +234,7 @@ and errors independently (deliberately not one `Promise.all`). UI: client-side `
 No permission gating. Deps: tenants/users/audit services, `directory/entity-name.js`.
 
 ### tenants
+
 Platform tenant lifecycle. `tenants-api.service.ts`: `POST /tenants` (provision; returns tenant +
 one-time bootstrap Hospital Admin credentials); `GET /packages`; `PATCH /tenants/:hospitalId/
 package` `{packageCode}`; `GET /tenants` (unpaginated); `GET /tenants/:id`;
@@ -233,6 +257,7 @@ reactivate/restore single-click. Deps: `audit/audit.model.js` (types), `branding
 platform admins).
 
 ### global-catalog
+
 Platform catalogs tenants select from — **Departments** (code/name/appointments-applicable/active)
 and **Roles** (name/description/priority/cross-tenant/active). No own service: reuses
 `master-data/master-data-api.service.ts` — `GET|POST /catalogs/departments`,
@@ -250,6 +275,7 @@ Add buttons, Actions columns and edit controls for non-managers.
 ## Finance & Revenue
 
 ### billing
+
 Invoice list + detail + org settings. Files: `billing/invoices-api.service.ts`,
 `billing/billing-settings/billing-settings-api.service.ts`, `invoice-list/`, `invoice-detail/`,
 `billing-settings/`, `billing/invoice.model.ts` (`statusSeverity`, `invoiceReference`
@@ -259,6 +285,7 @@ Endpoints (`InvoicesApiService`): `GET /billing/invoices` (conditional `patientI
 `PATCH /billing/invoices/:id/cancel`; `POST /billing/invoices/:id/returns`.
 `BillingSettingsApiService`: `GET /billing/settings` (→ `BillingSettings | null`),
 `PATCH /billing/settings`.
+
 - `invoice-list.ts` (`InvoiceList`): lazy `p-table` (`[lazyLoadOnInit]="false"`, first load in
   **constructor**), remote debounced patient-search filter via `PatientsApiService.search`
   (min 2 chars) + Apply.
@@ -268,13 +295,15 @@ Endpoints (`InvoicesApiService`): `GET /billing/invoices` (conditional `patientI
   `takeUntilDestroyed`); guarded refresh drops late responses when the id changed.
 - `billing-settings.ts`: three `pInputText` fields — Hospital Legal Name, GSTIN, State Code; Save
   disabled until all present; no local toast (uses shell global).
-No blob exports in billing. Deps: `directory/entity-name.js`, `patients/patients-api.service.js`.
+  No blob exports in billing. Deps: `directory/entity-name.js`, `patients/patients-api.service.js`.
 
 ### accounting
+
 Chart of accounts + journal entries + financial reports in one three-tab console
 (`accounting/accounting-console.ts`; tabs via `<p-tabs>`; reports further selected by
 `reportKindOptions` `p-select`: Trial Balance / Income Statement / Balance Sheet).
 `accounting-api.service.ts`:
+
 - Accounts: `GET /accounting/accounts`; `POST /accounting/accounts`;
   `PATCH /accounting/accounts/:id`; `PATCH …/:id/deactivate`; `PATCH …/:id/reactivate`.
 - Journals: `GET /accounting/journals` (status/from/to/page/limit); `GET /accounting/journals/:id`;
@@ -283,17 +312,19 @@ Chart of accounts + journal entries + financial reports in one three-tab console
   `GET /accounting/reports/income-statement`; `GET /accounting/reports/balance-sheet` (`asOf`);
   exports via `getBlob` — `GET …/trial-balance|income-statement|balance-sheet/export.csv|.pdf|.xlsx`
   (commit `e97df99`).
-UI: journals `p-table` lazy (`[lazyLoadOnInit]="false"`), accounts + report tables non-lazy;
-dialogs for account/journal; confirmations through the shell-global `ConfirmationService`;
-client-side balanced-journal validation (integer-paise compare — `toPaise()`); local date math
-avoids `toISOString()` (IST); exports → `downloadBlob` (CSV/XLSX) + `openPdfBlobInNewTab` (PDF).
-Gating: `accounting.manage` (add/deactivate/post; "View only" otherwise). Deps: `@org/auth`,
-`shared/pdf-blob.util.js`, `shared/download-blob.util.js`.
+  UI: journals `p-table` lazy (`[lazyLoadOnInit]="false"`), accounts + report tables non-lazy;
+  dialogs for account/journal; confirmations through the shell-global `ConfirmationService`;
+  client-side balanced-journal validation (integer-paise compare — `toPaise()`); local date math
+  avoids `toISOString()` (IST); exports → `downloadBlob` (CSV/XLSX) + `openPdfBlobInNewTab` (PDF).
+  Gating: `accounting.manage` (add/deactivate/post; "View only" otherwise). Deps: `@org/auth`,
+  `shared/pdf-blob.util.js`, `shared/download-blob.util.js`.
 
 ### insurance
+
 Payer/policy/claim workflow on one tabbed dashboard (`insurance/insurance-dashboard/
 insurance-dashboard.ts`; `<p-tabs>` Payers/Policies/Claims, `activeTab` signal).
 `insurance-api.service.ts`:
+
 - Payers: `GET /insurance/payers`; `POST /insurance/payers`; `PATCH /insurance/payers/:id`;
   `PATCH …/:id/deactivate`; `PATCH …/:id/reactivate`.
 - Policies: `GET /insurance/policies` (patientId/page/limit); `POST /insurance/policies`;
@@ -302,15 +333,16 @@ insurance-dashboard.ts`; `<p-tabs>` Payers/Policies/Claims, `activeTab` signal).
 - Claims: `GET /insurance/claims` (patientId/status/page/limit); `POST /insurance/claims`;
   `POST /insurance/claims/:id/submit`; `POST …/approve` `{amountApproved}`;
   `POST …/reject` `{remarks}`; `POST …/pay`.
-Policies + Claims tables lazy (`[lazyLoadOnInit]="false"`); whole body inside
-`@if (hasPermission('insurance.read'))`; create/edit/transition buttons gated `insurance.manage`;
-status-conditional row actions (Draft→Submit, Submitted→Approve/Reject, Approved→Mark Paid);
-approve modal caps amount at `amountClaimed`; coverage check modal with Eligible/Not-Eligible tag;
-7 dialogs; `p-message` inline errors. Form modals take raw patient/policy/invoice IDs as free text
-(no search pickers). Model severity helpers `claimStatusSeverity`/`payerTypeSeverity`.
-Deps: `directory/entity-name.js`, `@org/auth`.
+  Policies + Claims tables lazy (`[lazyLoadOnInit]="false"`); whole body inside
+  `@if (hasPermission('insurance.read'))`; create/edit/transition buttons gated `insurance.manage`;
+  status-conditional row actions (Draft→Submit, Submitted→Approve/Reject, Approved→Mark Paid);
+  approve modal caps amount at `amountClaimed`; coverage check modal with Eligible/Not-Eligible tag;
+  7 dialogs; `p-message` inline errors. Form modals take raw patient/policy/invoice IDs as free text
+  (no search pickers). Model severity helpers `claimStatusSeverity`/`payerTypeSeverity`.
+  Deps: `directory/entity-name.js`, `@org/auth`.
 
 ### payroll
+
 Monthly payslip generation. `payroll/payroll-api.service.ts` (whole file):
 `POST /payroll/run` `{month, year, allowancePercent?, deductionPercent?, notes?}` → `{count}`;
 `GET /payroll/payslips` (page/limit; `month/year/status` appended only `!== undefined` — the file's
@@ -327,6 +359,7 @@ constructor); self-provides `MessageService`/`ConfirmationService` + local `<p-t
 ## Clinical — Front desk & ambulatory
 
 ### patients
+
 Patient Master Index + full patient chart. `patients-api.service.ts` (complete):
 `GET /patients` (named `search`; `page/limit` + conditional `q/phoneNumber/patientNo`) →
 `PaginatedResponse<Patient>`; `GET /patients/:id`; `POST /patients` (`CreatePatientDto` has
@@ -335,6 +368,7 @@ Patient Master Index + full patient chart. `patients-api.service.ts` (complete):
 (`getIdLabelPdf`); `GET /patients/:id/consents` (`getConsents` → `PatientConsent[]` and
 `PUT /patients/:id/consents` (`updateConsents`) for DPDP Registration/Treatment/Marketing
 decisions.
+
 - `patient-list.ts` (`PatientList`): lazy `p-table` (`[lazyLoadOnInit]="false"`; **first load in
   `ngOnInit`, not the constructor** — the exception to the convention); single free-text `q` search;
   Register Patient dialog (demographics + optional insurance provider/policy + govt ID + three
@@ -354,16 +388,18 @@ decisions.
   `billing.manage`), 200 rows each then pages client-side; Print ID Label →
   `openPdfBlobInNewTab`; Book Appointment → `/clinical/appointments?patientId=…&firstName=…`;
   Sign & Lock a note → `updateNote(id, {status:'Signed'})`.
-Deps (patient-detail): vitals/encounters/appointments/admissions/orders/billing services + models,
-`shared/pdf-blob.util.js`. Widely imported by other modules as the patient-search source.
+  Deps (patient-detail): vitals/encounters/appointments/admissions/orders/billing services + models,
+  `shared/pdf-blob.util.js`. Widely imported by other modules as the patient-search source.
 
 ### appointments
+
 OPD appointment scheduling; registers brand-new patients on the fly. `appointments-api.service.ts`
 (complete): `POST /appointments`; `GET /appointments` (conditional `date/doctorId/departmentId/
 patientId/status/page/limit`); `GET /appointments/:id`; `PUT /appointments/:id` (update);
 `POST /appointments/:id/cancel` `{cancelledRemarks}`; `POST …/check-in`; `POST …/complete`;
 `POST …/no-show`. Model: `APPOINTMENT_STATUSES` (Scheduled/CheckedIn/Completed/NoShow/Cancelled),
 `APPOINTMENT_TYPES`, `appointmentStatusSeverity`, `appointmentDisplayName`.
+
 - `appointment-list.ts`: lazy `p-table` (constructor first load), date default = `todayLocal()`;
   filters status/doctor/department/patient; New Appointment modal with Existing/New patient
   `p-selectButton` toggle; New-Patient mode duplicates-checks then creates (`allowDuplicate`); row
@@ -375,6 +411,7 @@ patientId/status/page/limit`); `GET /appointments/:id`; `PUT /appointments/:id` 
   `directory/entity-name.js` for doctor/department names; 404 → notFound.
 
 ### triage
+
 ER intake queue. `triage-api.service.ts` (complete): `POST /triage/entries`; `GET /triage/entries`
 (paginated — the active queue); `GET /triage/entries/:id`; `PATCH /triage/entries/:id`;
 `PATCH /triage/entries/:id/link-patient` `{patientId}`. Model: `ARRIVAL_MODES`
@@ -387,6 +424,7 @@ by **raw UUID typed into a text input** (no picker); `saveAssessment` only sends
 Deps: `@org/auth`, `@org/api-client` only — no cross-feature imports.
 
 ### vitals
+
 Patient-scoped vitals ("BP, pulse, temperature, SpO₂, and more"). `vitals-api.service.ts`
 (complete): `GET /vitals/patient/:patientId` (unpaginated array); `POST /vitals`;
 `PATCH /vitals/:id`; `DELETE /vitals/:id` (`voidVital`). `vital-list.ts`: search-first screen
@@ -397,6 +435,7 @@ field; `MessageService`/`ConfirmationService` render via the shell's global host
 carry-forward only — comments warn the old behavior produced fabricated vitals).
 
 ### encounters
+
 Per-patient clinical workspace. `encounters-api.service.ts` (complete — 9 methods, no encounter-list
 endpoint): notes `POST /encounters/notes`, `PATCH /encounters/notes/:id` (edit drafts; sign via
 `{status:'Signed'}` — backend rejects further edits to signed notes),
@@ -414,12 +453,14 @@ Deps: `patients`, `@org/auth`.
 ## Clinical — Inpatient & care
 
 ### admissions
+
 Inpatient ADT ("Admit, transfer and discharge inpatients"). `admissions-api.service.ts` (complete,
 9 methods): `POST /admissions`; `GET /admissions` (wardId/patientId/status/page/limit);
 `GET /admissions/active` (unpaginated, optional wardId); `GET /admissions/:id`;
 `PATCH /admissions/:id/transfer`; `PATCH /admissions/:id/discharge`;
 `POST /admissions/discharge-summaries`; `GET /admissions/discharge-summaries/by-admission/
 :admissionId`; `PATCH /admissions/discharge-summaries/:id/review` `{reviewedBy}`.
+
 - `admission-list.ts`: lazy table + **All/Active `p-selectbutton` toggle** (the only module using
   it); Active view fetches the full `/admissions/active` array and pages by client-side slice; New
   Admission dialog (server patient search, source, doctor, ward→available-bed cascade).
@@ -429,11 +470,12 @@ Inpatient ADT ("Admit, transfer and discharge inpatients"). `admissions-api.serv
 - `ward-board.ts`: per-ward bed-occupancy card grid (no p-table); **no auto-refresh** despite
   "Live bed occupancy" — reloads on ward select; defaults to the viewer's ward
   (`currentUser().wardId`) else first active ward.
-`admission.model.ts`: `admissionStatusSeverity`, `admissionSourceSeverity`, `summaryReviewSeverity`,
-`bedStatusSeverity`, `ADMISSION_STATUSES`/`ADMISSION_SOURCES`. Deps: `directory`, `patients`,
-`users` (Doctor directory), `master-data` (wards/beds).
+  `admission.model.ts`: `admissionStatusSeverity`, `admissionSourceSeverity`, `summaryReviewSeverity`,
+  `bedStatusSeverity`, `ADMISSION_STATUSES`/`ADMISSION_SOURCES`. Deps: `directory`, `patients`,
+  `users` (Doctor directory), `master-data` (wards/beds).
 
 ### nursing
+
 Nursing console (`nursing-console.ts`): Tasks / Medication Administration (MAR) / Shift Handoff
 tabs (`<p-tabs>`). `nursing-api.service.ts` (complete, 12 methods): tasks
 `GET /nursing/tasks` (admissionId/page/limit), `POST /nursing/tasks`,
@@ -443,17 +485,20 @@ tabs (`<p-tabs>`). `nursing-api.service.ts` (complete, 12 methods): tasks
 `POST /nursing/handoff-notes/:id/acknowledge`. Tasks + MAR tables lazy
 (`[lazyLoadOnInit]="false"`); handoff = note-card list + standalone `<p-paginator>`; constructor
 subscribes `queryParamMap` for the `?admissionId=` deep link (filters all lists + seeds the picker
-+ first load); patient picker resolves the single active admission via admissions-api; gating
-`nursing.manage` + per-status rules (Start on Pending, Administer/Skip on Scheduled, Acknowledge on
-unacknowledged); toasts/confirms via shell hosts. `nursing.model.ts`: NursingTask
-(Pending/InProgress/Completed/Cancelled), MedicationAdministration
-(Scheduled/Administered/Skipped), ShiftHandoffNote (Day/Evening/Night). Deps: `patients`,
-`admissions`, `directory`.
+
+- first load); patient picker resolves the single active admission via admissions-api; gating
+  `nursing.manage` + per-status rules (Start on Pending, Administer/Skip on Scheduled, Acknowledge on
+  unacknowledged); toasts/confirms via shell hosts. `nursing.model.ts`: NursingTask
+  (Pending/InProgress/Completed/Cancelled), MedicationAdministration
+  (Scheduled/Administered/Skipped), ShiftHandoffNote (Day/Evening/Night). Deps: `patients`,
+  `admissions`, `directory`.
 
 ### orders
+
 Patient-scoped order worklist. `orders-api.service.ts` (complete, 5 methods): `POST /orders`;
 `GET /orders` (**patientId required** + page/limit); `GET /orders/:id` → `OrderWithItems`;
 `PATCH /orders/:orderId/items/:itemId/complete`; `PATCH …/:itemId/cancel` `{cancelReason}`.
+
 - `order-list.ts`: lazy table rendered only when `canSearchPatients` (`patients.read` — a
   Pharmacist has order.read but not patients.read); New Order dialog (multi-line items with
   itemType/description/priority); subscribes `queryParamMap` — `?patientId=` deep link seeds the
@@ -464,10 +509,11 @@ Patient-scoped order worklist. `orders-api.service.ts` (complete, 5 methods): `P
   on Pending items; **self-provides** `MessageService`/`ConfirmationService` (component-scoped
   toast/confirm hosts that shadow the shell's); lab cascade category→test (specimenType prefilled),
   radiology type→item.
-`order.model.ts`: `orderItemStatusSeverity/orderItemTypeSeverity/orderPrioritySeverity` +
-ORDER_ITEM_TYPES/PRIORITIES/STATUSES. Deps: `directory`, `patients`, `lab`, `radiology`.
+  `order.model.ts`: `orderItemStatusSeverity/orderItemTypeSeverity/orderPrioritySeverity` +
+  ORDER_ITEM_TYPES/PRIORITIES/STATUSES. Deps: `directory`, `patients`, `lab`, `radiology`.
 
 ### ot
+
 OT surgery scheduling. `ot-api.service.ts` (complete, 6 methods): `GET /ot/surgeries`
 (status/patientId/page/limit); `GET /ot/surgeries/:id`; `POST /ot/surgeries`;
 `POST /ot/surgeries/:id/start|complete|cancel`. `ot-list.ts`: lazy table
@@ -479,6 +525,7 @@ Scheduled, Complete on InProgress, gated `ot.manage`. Deps: `directory`, `patien
 anesthesiologistId.
 
 ### maternity
+
 Antenatal records + delivery outcomes. `maternity-api.service.ts` (complete, 4 methods):
 `GET /maternity/records` (patientId/admissionId/page/limit); `GET /maternity/records/:id`
 (defined, not called by the UI); `POST /maternity/records`; `POST /maternity/records/:id/delivery`.
@@ -490,6 +537,7 @@ rejects `''`); delivery-date default seeded with `todayLocal()`; gated `maternit
 `admissions`, `directory`, `shared/date.util.js`.
 
 ### vaccination
+
 Vaccination log (append-only). `vaccination-api.service.ts` (complete, 2 methods):
 `GET /vaccination/records` (patientId/vaccine/page/limit); `POST /vaccination/records`.
 `vaccination-list.ts`: lazy table + Record Vaccination dialog (patient search, vaccine, dose,
@@ -497,6 +545,7 @@ administered date defaulted to `todayLocal()`); only button gated `vaccination.m
 field, no `p-tag`. Deps: `patients`, `directory`, `shared/date.util.js`.
 
 ### cssd
+
 Sterile instrument catalog + sterilization cycles console (two tabs). `cssd-api.service.ts`
 (complete, 9 methods): instruments `GET /cssd/instruments` (**not paginated**), `POST
 /cssd/instruments`, `PATCH /cssd/instruments/:id` (service-only — no edit UI),
@@ -513,6 +562,7 @@ statuses InProgress/Completed/Failed.
 ## Diagnostics & Pharmacy
 
 ### lab
+
 Lab requisition workflow (Pending → SampleCollected → ResultsEntered → Verified, + Cancelled) and
 browse-only test catalog. `lab-api.service.ts` (complete): `GET /lab/requisitions`
 (orderItemId/status/page/limit); `GET /lab/requisitions/:id`;
@@ -523,6 +573,7 @@ browse-only test catalog. `lab-api.service.ts` (complete): `GET /lab/requisition
 `GET /lab/requisitions/:id/results`; `PATCH /lab/requisitions/:id/verify` (empty body);
 `PATCH …/:id/cancel` (service exists, **no UI caller**); catalog `GET /lab/categories`,
 `GET /lab/categories/:categoryId/tests`, `GET /lab/tests/:testId/components`.
+
 - `lab-requisitions-list.ts`: lazy table (default filter Pending) + Order Item ID / status filters.
 - `lab-requisition-detail.ts`: `paramMap`; Collect Sample / Enter Results (dialog; per-component
   POSTs via `concatMap`; live out-of-range warning `computeIsAbnormal`; numeric input only when
@@ -531,11 +582,12 @@ browse-only test catalog. `lab-api.service.ts` (complete): `GET /lab/requisition
   Report (Verified) → `openPdfBlobInNewTab`.
 - `lab-tests.ts`: catalog browse — categories as `<p-tabs>`, non-lazy test table (name/code/
   specimen/price); **no create/edit UI and no component display**.
-Gates: `lab.catalog.manage` (catalog link), `lab.result.enter`, `lab.result.verify`.
-`lab.model.ts` LAB_REQUISITION_STATUSES + severity map. Deps: `directory`,
-`shared/pdf-blob.util.js`.
+  Gates: `lab.catalog.manage` (catalog link), `lab.result.enter`, `lab.result.verify`.
+  `lab.model.ts` LAB_REQUISITION_STATUSES + severity map. Deps: `directory`,
+  `shared/pdf-blob.util.js`.
 
 ### radiology
+
 Imaging requisition workflow (Pending → Scanned → ReportEntered → Verified, + Cancelled) +
 browse-only catalog. `radiology-api.service.ts` (complete): `GET /radiology/requisitions`
 (orderItemId/status/imagingItemId/page/limit); `GET /radiology/requisitions/:id`;
@@ -544,6 +596,7 @@ browse-only catalog. `radiology-api.service.ts` (complete): `GET /radiology/requ
 `POST …/:id/report` `{reportText, indication?, reportEnteredBy?}` (reportEnteredBy = JWT sub);
 `PATCH …/:id/verify` (empty body); `PATCH …/:id/cancel` `{cancelReason}`; `GET /radiology/types`;
 `GET /radiology/types/:imagingTypeId/items`.
+
 - `radiology-requisitions-list.ts`: lazy table; subscribes `queryParamMap` (`?orderItemId=` change
   re-fetches under reuse); status / order-item / imaging-item filters.
 - `radiology-requisition-detail.ts`: `paramMap`; Mark Scanned / Enter or Edit Report (dialog,
@@ -551,12 +604,13 @@ browse-only catalog. `radiology-api.service.ts` (complete): `GET /radiology/requ
   only); Print Requisition Label + View Report → `openPdfBlobInNewTab`.
 - `radiology-catalog.ts`: read-only imaging-type `p-select` → item table (name/procedureCode/
   displaySequence/price INR); request-token guard against stale responses.
-Gates: `radiology.report.enter`, `radiology.report.verify`, `radiology.requisition.create`
-(cancel — gated by the *create* permission), `radiology.catalog.manage` (catalog link); catalog
-body wrapped in `hasPermission('radiology.read')`. `radiology.model.ts` RADIOLOGY_STATUSES +
-NON_TERMINAL_RADIOLOGY_STATUSES. Deps: `directory`, `shared/pdf-blob.util.js`.
+  Gates: `radiology.report.enter`, `radiology.report.verify`, `radiology.requisition.create`
+  (cancel — gated by the _create_ permission), `radiology.catalog.manage` (catalog link); catalog
+  body wrapped in `hasPermission('radiology.read')`. `radiology.model.ts` RADIOLOGY_STATUSES +
+  NON_TERMINAL_RADIOLOGY_STATUSES. Deps: `directory`, `shared/pdf-blob.util.js`.
 
 ### pharmacy
+
 Pharmacy dispensing. `pharmacy-dispensing-api.service.ts` (complete): `GET /pharmacy/dispensings`
 (orderItemId/status/page/limit); `GET /pharmacy/dispensings/pending-items` (pharmacist worklist —
 pharmacists lack patient search, per model comment); `GET /pharmacy/dispensings/:id`;
@@ -565,36 +619,39 @@ pharmacists lack patient search, per model comment); `GET /pharmacy/dispensings/
 confirm warns "cannot be undone… use Reverse afterwards"); `PATCH …/:id/cancel`
 `{cancelReason?}` (Pending only); `PATCH …/:id/reverse` `{reversalReason}` (Dispensed only, reason
 required).
+
 - `pharmacy-dispensing-list.ts`: lazy table + New Dispensing dialog — order-item picker from the
   pending-items worklist (patient names via DirectoryResolver), inventory cascade
   Category → Sub-category → Item (`switchMap`-cancelled); gated `pharmacy.dispensing.create`.
 - `pharmacy-dispensing-detail.ts`: `paramMap`; Dispense / Cancel / Reverse; Print Dispensing Label
   → `openPdfBlobInNewTab`; gates `pharmacy.dispensing.create` (cancel) +
   `pharmacy.dispensing.dispense` (dispense/reverse).
-Status model: Pending/Dispensed/Cancelled/Reversed; `quantity` serialized as string by TypeORM.
-Deps: `inventory`, `directory` (resolver + entity-name), `shared/pdf-blob.util.js`.
+  Status model: Pending/Dispensed/Cancelled/Reversed; `quantity` serialized as string by TypeORM.
+  Deps: `inventory`, `directory` (resolver + entity-name), `shared/pdf-blob.util.js`.
 
 ---
 
 ## Operations
 
 ### inventory
+
 Catalog + purchase orders + stock requisitions (5 screens under subfolders). `inventory-api.service.ts`
 (lines 1–203 are interfaces only — methods start at 209):
+
 - Catalog: `GET /inventory/categories`; `POST /inventory/categories`; `GET /inventory/categories/
-  :categoryId/sub-categories`; `POST /inventory/sub-categories`; `GET /inventory/sub-categories/
-  :subCategoryId/items` (the item-list source — per sub-category, no other filters);
+:categoryId/sub-categories`; `POST /inventory/sub-categories`; `GET /inventory/sub-categories/
+:subCategoryId/items` (the item-list source — per sub-category, no other filters);
   `POST /inventory/items`; `GET /inventory/vendors`; `POST /inventory/vendors`;
   `GET /inventory/purchase-orders/stock-balances/low-stock` (only stock/balance endpoint).
 - Purchase orders: `GET /inventory/purchase-orders` (vendorId/page/limit); `GET
-  /inventory/purchase-orders/:id`; `POST /inventory/purchase-orders`;
+/inventory/purchase-orders/:id`; `POST /inventory/purchase-orders`;
   `PATCH …/:id/cancel` `{cancelReason}`; `POST /inventory/purchase-orders/items/
-  :purchaseOrderItemId/goods-receipt` (quantity/batch/expiry/unit-cost).
+:purchaseOrderItemId/goods-receipt` (quantity/batch/expiry/unit-cost).
 - Requisitions: `POST /inventory/requisitions`; `PATCH /inventory/requisitions/:id/cancel`;
   `GET /inventory/requisitions` (departmentId/page/limit); `GET /inventory/requisitions/:id`;
   `POST /inventory/requisitions/items/:stockRequisitionItemId/fulfill` `{quantity}`.
-File-header note: numeric columns (reorderLevel, orderedQuantity…) serialize from Postgres as
-strings and are copied as-is; `inventory.model.ts` has `requisitionLineRemaining` coercing qty.
+  File-header note: numeric columns (reorderLevel, orderedQuantity…) serialize from Postgres as
+  strings and are copied as-is; `inventory.model.ts` has `requisitionLineRemaining` coercing qty.
 - `inventory-item-list/inventory-item-list.ts`: catalog browser — cascading category→sub-category
   selects; Add Category/Sub-category/Item dialogs; **low-stock amber banner** (top 5, "+N more",
   best-effort); non-lazy table; gates `inventory.catalog.manage`.
@@ -609,11 +666,13 @@ strings and are copied as-is; `inventory.model.ts` has `requisitionLineRemaining
 - `stock-requisition-detail/stock-requisition-detail.ts`: lines with remaining-qty math; per-line
   Fulfill dialog (max = remaining) + Cancel; `paramMap`; gates `inventory.requisition.create`
   (cancel) + `inventory.dispatch.fulfill` (fulfill).
-Cascading category→sub-category loads app-wide use `Subject` + `switchMap` + `catchError(→EMPTY)`
-+ `takeUntilDestroyed` so stale responses can't overwrite newer picks. Deps: `master-data`
-(departments), `directory/entity-name.js` (item names).
+  Cascading category→sub-category loads app-wide use `Subject` + `switchMap` + `catchError(→EMPTY)`
+
+* `takeUntilDestroyed` so stale responses can't overwrite newer picks. Deps: `master-data`
+  (departments), `directory/entity-name.js` (item names).
 
 ### ward-supply
+
 Department ("ward") sub-store console. `ward-supply-api.service.ts` (complete):
 `GET /ward-supply/stock` (optional departmentId); `GET /ward-supply/transactions`
 (departmentId/itemId/transactionType/page/limit); `POST /ward-supply/stock/receive`;
@@ -626,6 +685,7 @@ Deps: `inventory`, `master-data` (Department), `directory/entity-name.js`.
 `ward-supply.model.ts`: transaction type 'Receive' | 'Consume'.
 
 ### fixed-assets
+
 Fixed-asset register + straight-line depreciation valuation. `fixed-assets-api.service.ts`
 (complete): categories `GET /fixed-assets/categories`, `POST /fixed-assets/categories` `{name}`,
 `PATCH /fixed-assets/categories/:id/deactivate|reactivate`; assets `GET /fixed-assets`
@@ -638,6 +698,7 @@ purchaseCost/salvageValue/usefulLifeYears/monthsInService/annual+accumulated dep
 gated `fixed-asset.manage`; Valuation ungated. Self-contained (no feature imports).
 
 ### fraction
+
 Doctor revenue-share rules + recorded shares. `fraction-api.service.ts` (complete):
 `GET /fraction/rules` (optional doctorId); `POST /fraction/rules`;
 `PATCH /fraction/rules/:id/deactivate|reactivate`; `GET /fraction/entries` (optional invoiceId);
@@ -655,10 +716,12 @@ Rule: doctorId required, departmentId optional (null = "All"), fractionPercent 0
 ## Support & Back office
 
 ### helpdesk
+
 Internal support tickets. `helpdesk-api.service.ts` (complete): `GET /helpdesk/tickets`
 (status/priority/q/page/limit); `GET /helpdesk/tickets/:id`; `POST /helpdesk/tickets`; `POST
 /helpdesk/tickets/:id/assign` `{assigneeAccountId}`; `POST …/:id/start`; `POST …/:id/resolve`;
 `POST …/:id/close`. Status enum value `'InProgress'` (label "In Progress").
+
 - `helpdesk-list.ts`: lazy table; constructor first load **gated `if (this.canRead)`** — a
   create-only role sees the New Ticket button + an explanatory panel and never hits the 403-prone
   GET; separate gates `helpdesk.read` (list/search) vs `helpdesk.create` (New Ticket; the Helpdesk
@@ -668,9 +731,10 @@ Internal support tickets. `helpdesk-api.service.ts` (complete): `GET /helpdesk/t
   `ASSIGNABLE_ROLES = ['Helpdesk Agent','Hospital Admin','Super Admin']` — three
   `/accounts/directory` lookups merged with forkJoin + dedupe); Start/Resolve/Close gated
   `helpdesk.manage`; **self-hosts `<p-toast>`** with component-provided `MessageService`.
-Deps: `users` (directory), `@org/auth`.
+  Deps: `users` (directory), `@org/auth`.
 
 ### ssu
+
 Social Service Unit — subsidy/charity-care cases. `ssu-api.service.ts` (complete):
 `GET /ssu/cases` (patientId/status/page/limit); `GET /ssu/cases/:id` (defined, **never called** —
 no detail component); `POST /ssu/cases`; `POST /ssu/cases/:id/approve` `{decisionNotes?}`;
@@ -687,6 +751,7 @@ fallback. Deps: `patients`, `directory/entity-name.js`.
 ## HR & Payroll
 
 ### employees
+
 HR employee master (the payroll base). `employees-api.service.ts` (interfaces live in the service
 file): `GET /employees` (`q` free-text + page/limit) → `Paginated<T>`; `POST /employees`;
 `PATCH /employees/:id`; `PATCH /employees/:id/deactivate|reactivate`. **No `getOne` — no detail
@@ -702,6 +767,7 @@ reactivation doesn't; gated `employee.manage`. Deps: `master-data`, `shared/date
 ## Administration (tenant)
 
 ### users (staff accounts)
+
 Account administration, reused for platform admins. `users-api.service.ts`: `GET /accounts`
 (limit/offset → `{items,total}`); `GET /accounts/:id` → `UserWithRoles`; `POST /accounts`
 `{username, email, displayName, roleName, password?}` (create; result may carry one-time
@@ -719,6 +785,7 @@ unlock, reset-password dialog; subscribes `route.paramMap`; error redirect via
 no `@org/auth` import in the module.
 
 ### master-data
+
 Tenant master data. `master-data-api.service.ts` (screen + shared):
 `GET|POST /departments`, `PATCH /departments/:id/deactivate|reactivate` (no update-dept endpoint);
 `GET|POST /wards`, `PATCH /wards/:id/deactivate|reactivate` (no update-ward); `GET /wards/:wardId/
@@ -733,6 +800,7 @@ managed in a per-ward "Manage Beds" modal; deactivate/reactivate per entity via
 Widely consumed app-wide (admissions, appointments, employees, inventory, ward-supply, users).
 
 ### audit
+
 Read-only audit-trail search ("Read-only compliance and debugging view of system events").
 `audit-api.service.ts`: `search(query)` → `GET /audit` with conditional params
 `startDate/endDate/tableName/action('create'|'update'|'delete')/changedByAccountId/recordId/
@@ -748,6 +816,7 @@ employee, departments→department; unmapped → raw recordId. Uses `shared/date
 (`toLocalDateTimeString`). Routes `/admin/audit` (AUDIT_READ) and `/platform/audit` (reuse).
 
 ### reporting
+
 Operational metrics + event history. `reporting-api.service.ts`: `GET /reporting/dashboard/
 overview` (date-filtered KPI + series read model used by the screen); `GET /reporting/dashboard/
 event-counts`; `GET /reporting/dashboard/revenue`; `GET /reporting/events` (eventType/page/limit/
@@ -770,6 +839,7 @@ PaymentRecorded, DepositReceived, InvoiceReturned, PatientAdmitted, BedTransferr
 ## Shared libraries
 
 ### `@org/api-client` (`libs/api-client/src`)
+
 Exports (`index.ts`): `ApiClientService`, `API_BASE_URL`, `TENANT_ID`, `ApiError`.
 `ApiClientService` (`lib/api-client.service.ts`): `get<T>`, `getBlob` (binary), `post<T>`,
 `patch<T>`, `put<T>`, `delete<T>`; `options.params?: Record<string, string|number|boolean>`.
@@ -780,18 +850,20 @@ normalize via an arrow-field `normalizeError` → `ApiError { status, message, b
 dependency on `@org/auth` (import direction only). Deps: `@angular/common`, `@angular/core`, `rxjs`.
 
 ### `@org/auth` (`libs/auth/src`)
+
 Exports: `AuthService`, `authInterceptor`, `authGuard`, `permissionGuard`, `platformGuard`,
 `tenantGuard`, `provideAuthBootstrap`, `AccessTokenClaims`, `LoginOutcome`, `decodeAccessToken`,
 `Permissions`, `Permission`, `isValidPermission`, `PLATFORM_TENANT_ID`, `PLATFORM_LANDING_URL`,
 `TENANT_LANDING_URL`.
+
 - `Permissions` (`permissions.ts`) — typed `as const` mirror of the backend's JWT permission
   strings (`billing.read`, `lab.catalog.manage`, `identity.accounts.manage`,
   `system-admin.tenants.manage`, …) plus `isValidPermission`.
 - `AccessTokenClaims` (`access-token-claims.ts`): `sub, hospitalId, roles[], permissions[],
-  type:'access', exp?, iat?, wardId?, displayName?`.
+type:'access', exp?, iat?, wardId?, displayName?`.
 - `decodeAccessToken` (`decode-access-token.ts`): base64url → UTF-8 re-decode (TextDecoder) so
   `displayName` survives; validates claims shape; never a signature check. `isTokenExpired(claims,
-  bufferSeconds = 30)`.
+bufferSeconds = 30)`.
 - `TokenStorage` (`token-storage.ts`): access token in memory; refresh + CSRF tokens in
   `sessionStorage` (`auth.refreshToken`, `auth.csrfToken`).
 - `AuthService` (`auth.service.ts`): `claims` signal → `currentUser`, `isAuthenticated` computed,
@@ -855,7 +927,7 @@ parentheses.)
 15. Concurrency-safe paging: `loadTrigger → switchMap` + `takeUntilDestroyed`; `firstRecord` updates
     only on the winning response (`ot/ot-list.ts`, `maternity/maternity-list.ts`, `ssu/ssu-list.ts`).
 16. Irreversible/expensive actions confirm via `ConfirmationService` (`pharmacy/
-    pharmacy-dispensing-detail.ts`, `maternity/maternity-list.ts`, `lab/lab-requisition-detail`,
+pharmacy-dispensing-detail.ts`, `maternity/maternity-list.ts`, `lab/lab-requisition-detail`,
     `tenants/tenant-detail/tenant-detail.ts` — typed confirmation for purge).
 
 ---
